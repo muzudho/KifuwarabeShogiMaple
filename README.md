@@ -34,6 +34,25 @@ quit
 
 GUI と対局の進行は OasisShogi が担当します。両プロジェクトの接続には USI を使います。
 
+## 指さない手の学習・評価（研究用）
+
+`initialSfen`（省略時は平手初期局面）と USI 文字列配列 `moves` を持つ JSON 棋譜を使います。`Analyse-Game.py` の出力も使用できます。
+
+```powershell
+dotnet run -c Release -- --avoid-policy train train-game.json artifacts/avoid-model.json artifacts/train-report.json
+dotnet run -c Release -- --avoid-policy evaluate test-game.json artifacts/avoid-model.json artifacts/test-report.json
+```
+
+合法手を推定着手確率の低い順に並べ、実着手までの連続的中数 `correctPrefix` を記録します。同点内の期待順位 `tieAdjustedPrefix` を `(合法手数-1)` で割った `meanExclusionFraction` はランダム順位で0.5、良い順位ほど1に近くなります。合法手が一つの局面は平均から除きます。`notPlayedProbability` は軽量softmaxモデルの推定で、実測の的中率や安全性の保証ではありません。
+
+学習は各局面の予測後に行います。評価は重みを固定します。学習・評価の棋譜は対局単位で分け、同じ棋譜や同一対局のコピーを両方に入れないでください。相手側だけを調べる場合はレポートの `side` で集計します。駒種、移動先・移動元（先後正規化）、捕獲、成り、駒打ち、王手を学習し、深い狙いの理解は未実装です。
+
+USI の `setoption name AvoidPolicyFile value <モデルJSONのパス>` で自分の着手にも使用します。最有力手との推定確率比の対数に20を掛け、最大100cpの減点として根の評価へ足します。候補は削除せず、詰みの評価を優先し、時間切れは従来の合法手へ退避します。未設定なら従来の選択です。これは模倣に基づく候補評価で、棋力改善は未検証です。Floodgate目標R2000への効果は別途対局で評価します。
+
+```powershell
+python Scripts/Test-AvoidPolicy.py dotnet artifacts/avoid-policy-check/KifuwarabeShogiMaple.dll
+```
+
 ## 配布物の生成と確認
 
 ```powershell

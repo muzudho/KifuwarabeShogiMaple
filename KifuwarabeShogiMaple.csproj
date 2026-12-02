@@ -12,4 +12,7 @@
     <Compile Remove="artifacts/**/*.cs" />
     <None Update="README.md" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
+  <ItemGroup>
+    <Folder Include="docs-internal\owner-muzudho\" />
+  </ItemGroup>
 </Project>

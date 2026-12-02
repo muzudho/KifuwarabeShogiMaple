@@ -1,6 +1,13 @@
 using System.Globalization;
 
 CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
+if(args.FirstOrDefault()=="--avoid-policy")
+{
+    try { AvoidPolicy.Run(args); }
+    catch(Exception e) when(e is FormatException or System.Text.Json.JsonException or IOException or InvalidOperationException or KeyNotFoundException)
+    { Console.Error.WriteLine(e.Message); Environment.ExitCode=1; }
+    return;
+}
 if(args.Contains("--probe-legality"))
 {
     int count=0;
@@ -48,10 +55,23 @@ while (Console.ReadLine() is { } line)
         case "usi":
             Console.WriteLine("id name Kifuwarabe Shogi Maple v0.1.1");
             Console.WriteLine("id author muzudho");
+            Console.WriteLine("option name AvoidPolicyFile type string default <empty>");
             Console.WriteLine("usiok");
             break;
         case "isready":
             Console.WriteLine("readyok");
+            break;
+        case "setoption":
+            if(words.Length>=3 && words[1]=="name" && words[2]=="AvoidPolicyFile")
+            {
+                try
+                {
+                    string path=words.Length>=5 && words[3]=="value"?string.Join(" ",words[4..]):"";
+                    Position.Policy=path is "" or "<empty>"?null:AvoidPolicy.Load(path);
+                }
+                catch(Exception e) when(e is IOException or FormatException or System.Text.Json.JsonException)
+                { Console.WriteLine("info string policy load failed: "+e.Message); }
+            }
             break;
         case "usinewgame":
             position = Position.Start();

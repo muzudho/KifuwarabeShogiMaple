@@ -126,6 +126,18 @@ internal sealed class Position
     }
 
     public bool BlackToMove => black;
+    public static AvoidPolicy? Policy { get; set; }
+    public IEnumerable<Move> AllLegalMoves() => LegalMoves();
+    public Position After(Move move) => Apply(move);
+    public string[] PolicyFeatures(Move move)
+    {
+        int Orient(int square) => black ? square : 80-square;
+        var piece = move.Drop != PieceKind.Empty ? move.Drop : board[move.From].Kind;
+        return ["piece:"+piece, "to:"+piece+":"+Orient(move.To),
+            "from:"+piece+":"+(move.From < 0 ? -1 : Orient(move.From)),
+            "capture:"+board[move.To].Kind, "promote:"+move.Promote,
+            "drop:"+(move.Drop != PieceKind.Empty), "check:"+Apply(move).InCheck(!black)];
+    }
     public int LastScore { get; private set; }
     public long LastNodes { get; private set; }
     [ThreadStatic] private static long? searchDeadline;
@@ -156,6 +168,12 @@ internal sealed class Position
                 if(score>score1){score1=score;best=move;LastScore=score;}
             }
             LastDepth=1;
+            var penalties = Policy?.Penalties(this, roots) ?? new Dictionary<Move,int>();
+            if (penalties.Count > 0)
+            {
+                best = roots.OrderByDescending(m => Apply(m).Material(black)+(Apply(m).InCheck(!black)?20:0)+penalties[m]).First();
+                LastScore=Apply(best.Value).Material(black)+(Apply(best.Value).InCheck(!black)?20:0)+penalties[best.Value];
+            }
             Move? deeper=best; int score2=int.MinValue;
             foreach(var move in roots)
             {
@@ -170,6 +188,8 @@ internal sealed class Position
                     worst=Math.Min(worst,value);
                 }
                 if(!any)worst=next.InCheck(!black)?100000:next.Material(black);
+                // 学習値は候補の減点。詰みの証明は学習値より優先する。
+                if(Math.Abs(worst)<90000)worst+=penalties.GetValueOrDefault(move);
                 if(worst>score2){score2=worst;deeper=move;}
             }
             // 途中の候補と全候補を比較しない。二手読み全体の完了時だけ採用する。
