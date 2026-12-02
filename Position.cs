@@ -125,29 +125,71 @@ internal sealed class Position
         return new(board, hands, turn == "b");
     }
 
-    public Move? BestMove()
+    public bool BlackToMove => black;
+    public int LastScore { get; private set; }
+    public long LastNodes { get; private set; }
+    [ThreadStatic] private static long? searchDeadline;
+    public int LastDepth { get; private set; }
+    public bool LastTimedOut { get; private set; }
+    private static void CheckSearchTime()
     {
-        Move? best = null;
-        var bestScore = int.MinValue;
-        foreach (var move in LegalMoves())
+        if (searchDeadline is long d && System.Diagnostics.Stopwatch.GetTimestamp() >= d)
+            throw new TimeoutException("research search budget");
+    }
+    public Move? BestMove(int milliseconds = 200)
+    {
+        if (milliseconds < 0 || milliseconds > 1000) throw new ArgumentOutOfRangeException(nameof(milliseconds));
+        LastNodes=0; LastScore=0; LastDepth=0; LastTimedOut=false;
+        // 時間切れでも未検証手やresignへ置換せず、最初の合法手を保持する。
+        Move? best=LegalMoves().Select(m=>(Move?)m).FirstOrDefault();
+        if (best is null) return null;
+        LastScore=Apply(best.Value).Material(black);
+        var prior=searchDeadline;
+        searchDeadline=System.Diagnostics.Stopwatch.GetTimestamp()+(long)(milliseconds/1000.0*System.Diagnostics.Stopwatch.Frequency);
+        try
         {
-            var next = Apply(move);
-            var score = next.Material(black) + (next.InCheck(!black) ? 20 : 0);
-            if (score <= bestScore) continue;
-            best = move;
-            bestScore = score;
+            var roots=new List<Move>(); int score1=int.MinValue;
+            foreach(var move in LegalMoves())
+            {
+                CheckSearchTime(); roots.Add(move); LastNodes++;
+                var next=Apply(move); int score=next.Material(black)+(next.InCheck(!black)?20:0);
+                if(score>score1){score1=score;best=move;LastScore=score;}
+            }
+            LastDepth=1;
+            Move? deeper=best; int score2=int.MinValue;
+            foreach(var move in roots)
+            {
+                CheckSearchTime(); var next=Apply(move); int worst=int.MaxValue; bool any=false;
+                foreach(var reply in next.LegalMoves())
+                {
+                    CheckSearchTime();any=true;LastNodes++;
+                    var after=next.Apply(reply);
+                    // 詰みを通常の駒損へ丸めない。相手の応手後は自分の手番。
+                    int value=after.InCheck(black) && !after.LegalMoves().Any()
+                        ? -100000 : after.Material(black)+(after.InCheck(!black)?20:0);
+                    worst=Math.Min(worst,value);
+                }
+                if(!any)worst=next.InCheck(!black)?100000:next.Material(black);
+                if(worst>score2){score2=worst;deeper=move;}
+            }
+            // 途中の候補と全候補を比較しない。二手読み全体の完了時だけ採用する。
+            CheckSearchTime();best=deeper;LastScore=score2;LastDepth=2;
         }
+        catch(TimeoutException){LastTimedOut=true;}
+        finally{searchDeadline=prior;}
         return best;
     }
 
     private IEnumerable<Move> LegalMoves(bool allowDrops = true)
     {
+        CheckSearchTime();
         for (var from = 0; from < board.Length; from++)
         {
             var piece = board[from];
             if (!piece.Exists || piece.Black != black) continue;
             for (var to = 0; to < board.Length; to++)
             {
+                CheckSearchTime();
                 var target = board[to];
                 if ((target.Exists && target.Black == black) || target.Kind == PieceKind.King || !CanReach(piece, from, to)) continue;
                 var distance = FarRank(to);
@@ -169,6 +211,7 @@ internal sealed class Position
             if (hands[Side(black), (int)kind] == 0) continue;
             for (var to = 0; to < board.Length; to++)
             {
+                CheckSearchTime();
                 if (board[to].Exists || DeadRank(kind, FarRank(to)) || kind == PieceKind.Pawn && PawnInFile(to % 9)) continue;
                 var drop = new Move(-1, to, kind);
                 var next = Apply(drop);

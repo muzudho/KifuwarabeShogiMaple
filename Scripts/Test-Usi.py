@@ -18,6 +18,7 @@ def send(command):
     process.stdin.flush()
 def expect(prefix):
     line = lines.get(timeout=120)
+    while line.startswith("info "): line = lines.get(timeout=120)
     assert line.startswith(prefix), (prefix, line)
     return line
 def bestmove():
@@ -25,7 +26,7 @@ def bestmove():
     assert re.fullmatch(r"bestmove (?:[1-9][a-i][1-9][a-i]\+?|[PLNSGBR]\*[1-9][a-i]|resign)", line), line
 try:
     send("usi")
-    expect("id name Kifuwarabe Shogi Maple v0.1.0")
+    expect("id name Kifuwarabe Shogi Maple v0.1.1")
     expect("id author ")
     expect("usiok")
     send("isready"); expect("readyok")

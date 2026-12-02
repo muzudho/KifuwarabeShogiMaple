@@ -1,7 +1,9 @@
 param([string]$Runtime = 'win-x64')
 $ErrorActionPreference = 'Stop'
 $repo = Split-Path $PSScriptRoot -Parent
-$name = "KifuwarabeShogiMaple-v0.1.0-$Runtime"
+[xml]$project = Get-Content -Raw -LiteralPath (Join-Path $repo 'KifuwarabeShogiMaple.csproj')
+$version = [string]$project.Project.PropertyGroup.Version
+$name = "KifuwarabeShogiMaple-v$version-$Runtime"
 $destination = Join-Path $repo "artifacts/$name"
 if (Test-Path -LiteralPath $destination) { throw "Output already exists: $destination" }
 dotnet publish (Join-Path $repo 'KifuwarabeShogiMaple.csproj') -c Release -r $Runtime --self-contained true -o $destination

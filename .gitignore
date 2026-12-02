@@ -9,3 +9,12 @@ artifacts/
 /docs-internal/owner-*/
 *.local.json
 *.log
+
+# Research process state and temporary output
+research-cycle.lock
+*.tmp
+*.binlog
+research-output/
+
+__pycache__/
+*.pyc
