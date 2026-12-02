@@ -3,3 +3,9 @@ obj/
 .vs/
 *.user
 *.suo
+
+# Release output and private developer notes
+artifacts/
+/docs-internal/owner-*/
+*.local.json
+*.log

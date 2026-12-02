@@ -10,7 +10,7 @@ while (Console.ReadLine() is { } line)
     switch (words[0])
     {
         case "usi":
-            Console.WriteLine("id name Kifuwarabe Shogi Maple");
+            Console.WriteLine("id name Kifuwarabe Shogi Maple v0.1.0");
             Console.WriteLine("id author muzudho");
             Console.WriteLine("usiok");
             break;
