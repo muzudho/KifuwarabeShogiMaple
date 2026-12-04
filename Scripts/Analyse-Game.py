@@ -2,11 +2,13 @@
 import argparse, collections, copy, hashlib, html, json, pathlib, re
 p=argparse.ArgumentParser();p.add_argument('record',type=pathlib.Path);p.add_argument('--game-id');p.add_argument('--output',type=pathlib.Path,required=True);a=p.parse_args()
 raw=a.record.read_bytes(); record=json.loads(raw)
-if record.get('format')=='oasisshogi-record': c=record;game=record.get('gameId','');sfen=c['initialSfen'];result=c.get('result',{}).get('code')
+if record.get('format')=='oasisshogi-record':
+ assert record.get('gameStartedAt'), 'Only games that reached START can be public analyses'
+ c=record;game=record.get('gameId','');sfen=c['initialSfen'];result=c.get('result',{}).get('code')
 else:
  c=record['configuration']['content'];c=json.loads(c) if isinstance(c,str) else c
  game=a.game_id or '';sfen=c.get('sfen') or 'lnsgkgsnl/1r5b1/ppppppppp/9/9/9/PPPPPPPPP/1B5R1/LNSGKGSNL b - 1';result=c.get('result')
-assert game and result and result not in ('error','interrupted'), 'Only identified completed games can be public analyses'
+assert game and result and result not in ('error','interrupted','pairing-rejected'), 'Only identified completed games can be public analyses'
 rows,turn,holding,_=sfen.split();board=[]
 for row in rows.split('/'):
  cells=[];prom=False

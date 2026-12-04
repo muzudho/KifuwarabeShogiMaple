@@ -64,7 +64,7 @@ python ./Scripts/Test-Usi.py ./artifacts/KifuwarabeShogiMaple-v0.1.0-win-x64/Kif
 
 ## Engine Switching（開発・実戦運用）
 
-表示名は Kifuwarabe Shogi Maple Engine Switching。GameOasis.Shared/EngineSwitching を使う USI ラッパーをゲームオアシスの OasisShogi.Tools.UsiEngineSwitch に実装しています。１～９系を設定でき、EngineSlot=auto は最初の isready で次局要求を採用します。配布は Scripts/EngineSwitching.ps1、対局は Scripts/Run-Practice.ps1、詳細は docs-internal/ResearchCycle.md を参照してください。v0.1.1 は USI info の観測用更新で、まだ GitHub Release ではありません。
+表示名は Kifuwarabe Shogi Maple Engine Switching。GameOasis.Shared/EngineSwitching を使う USI ラッパーを OasisShogi リポジトリーの OasisShogi.Tools.UsiEngineSwitch に実装しています。１～９系を設定でき、EngineSlot=auto は最初の isready で次局要求を採用します。配布は Scripts/EngineSwitching.ps1、対局は Scripts/Run-Practice.ps1、詳細は docs-internal/ResearchCycle.md を参照してください。v0.1.1 は USI info の観測用更新で、まだ GitHub Release ではありません。
 
 
 ## 2026-12-03 の研究版

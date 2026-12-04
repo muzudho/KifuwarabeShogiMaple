@@ -6,8 +6,9 @@ import subprocess
 import sys
 import threading
 
-exe = pathlib.Path(sys.argv[1]).resolve()
-process = subprocess.Popen([str(exe)], cwd=exe.parent, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, encoding="utf-8")
+exe = pathlib.Path(sys.argv[-1]).resolve()
+command = ['dotnet', str(exe)] if sys.argv[1] == 'dotnet' else [str(exe)]
+process = subprocess.Popen(command, cwd=exe.parent, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, encoding="utf-8")
 lines = queue.Queue()
 def read_output():
     for line in process.stdout:
@@ -17,8 +18,9 @@ def send(command):
     process.stdin.write(command + "\n")
     process.stdin.flush()
 def expect(prefix):
-    line = lines.get(timeout=120)
-    while line.startswith("info "): line = lines.get(timeout=120)
+    line = lines.get(timeout=15)
+    while line.startswith("info ") or (prefix == "usiok" and line.startswith("option ")):
+        line = lines.get(timeout=15)
     assert line.startswith(prefix), (prefix, line)
     return line
 def bestmove():
