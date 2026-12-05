@@ -420,6 +420,20 @@ D:\github.com\muzudho\KifuwarabeShogiMaple\docs\owner-muzudho\ジム寄稿_定�
 このファイルを入力すると、サンプルとしてプレビューとして使える HTML が出力されるようなツールを作って欲しいんだぜ（＾～＾）  
 
 
+HTMLプレビュー
+[『定跡』の顔画像付きプレビュー](/D:/github.com/muzudho/warabenture/output/gym-journal/joseki-dialogue-preview.html)を作ったぜ。原稿の69発言が順番どおり入り、４人の顔画像、段落、Markdownの行末２スペースによる改行も確認した。画像とスタイルはHTMLに埋め込んであるから、ファイルひとつで開けるぜ。
+
+加筆後は、ワラベンチャーのフォルダーでこのコマンドをもう一度実行すれば更新できるぜ。
+
+```powershell
+npm run preview:gym-dialogue -- "D:/github.com/muzudho/KifuwarabeShogiMaple/docs/owner-muzudho/ジム寄稿_定跡.md" "D:/github.com/muzudho/warabenture/output/gym-journal/joseki-dialogue-preview.html"
+```
+
+
+不確かなところは削ったりしたぜ、どうだぜ（＾～＾）？  
+D:\github.com\muzudho\KifuwarabeShogiMaple\docs\owner-muzudho\ジム寄稿_定跡.md  
+
+
 
 
 
