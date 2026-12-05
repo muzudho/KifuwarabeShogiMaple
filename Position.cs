@@ -129,6 +129,14 @@ internal sealed class Position
     public static AvoidPolicy? Policy { get; set; }
     public IEnumerable<Move> AllLegalMoves() => LegalMoves();
     public Position After(Move move) => Apply(move);
+    internal int ResearchEvaluation => Material(black);
+    internal bool ResearchInCheck => InCheck(black);
+    // 子局面を評価せず、手の捕獲・成り情報だけで順序を決める。
+    internal int ResearchOrderScore(Move move) => PieceValues[(int)board[move.To].Kind]*2 +
+        (move.Promote ? PieceValues[(int)Promoted(board[move.From].Kind)]-PieceValues[(int)board[move.From].Kind] : 0);
+    internal string ResearchKey => (black ? "b:" : "w:") +
+        string.Join(',', board.Select(p => (p.Black ? 1 : -1)*(int)p.Kind)) + ":" +
+        string.Join(',', hands.Cast<int>());
     public string[] PolicyFeatures(Move move)
     {
         int Orient(int square) => black ? square : 80-square;

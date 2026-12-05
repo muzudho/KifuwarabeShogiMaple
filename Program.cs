@@ -1,6 +1,11 @@
 using System.Globalization;
 
 CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
+if(args.FirstOrDefault()=="--budget-research")
+{
+    BudgetResearch.Run();
+    return;
+}
 if(args.FirstOrDefault()=="--avoid-policy")
 {
     try { AvoidPolicy.Run(args); }

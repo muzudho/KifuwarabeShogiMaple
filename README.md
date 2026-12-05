@@ -1,5 +1,7 @@
 # KifuwarabeShogiMaple
 
+研究用の「当然予算法」（A200 / A′300 / 変更版B300）の比較コマンドと検証結果は [docs-internal/ObviousBudgetMethod.md](docs-internal/ObviousBudgetMethod.md) を参照してください。実戦版への採用とは分けて記録しています。
+
 きふわらべ Maple は、C# と .NET 8 で作る将棋の USI 思考エンジンです。ノート PC 上での開発を前提とし、初期版は駒の損得と王手を評価して１手を選びます。学習モデル、GPU、外部 DLL は不要です。
 
 ## Windows 用の配布版

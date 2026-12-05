@@ -12,20 +12,20 @@
     }
   ],
   "next": "王手から読む５手対策の負荷と、王手を掛けずに詰めろを作る別の反例を検証する。",
-  "nextLesson": 4,
-  "trialRequest": "maple-checking-mate-staged-reuse-trial-20261205-0240",
+  "nextLesson": 6,
+  "trialRequest": "maple-in-check-three-ply-trial-20261205-0440",
   "runtime": "D:/Projects/KifuwarabeShogiMaple",
-  "trialStatus": "slot 8 accepted with verified live child, deployed DLL and first completed server game",
+  "trialStatus": "slot 9 accepted with verified live child, deployed DLL and first completed server game",
   "nextTactic": 4,
   "schemaVersion": 1,
   "publishedAt": "2026-12-04T03:43:38+09:00",
   "validation": "Shared publication: Go approach-capture article HTTPS200 exact SHA verified 03:44 JST. No new Shogi publication or deployment.",
-  "trialDllSha256": "c3a897dc3f4d4f1db235f43e7677bfd58a84ce18bdbf4352d09fdb2832f38e62",
+  "trialDllSha256": "9723676d9af66d04f0eca7a511128ec929f40ebc70353820fe9d590a0256a499",
   "latestTacticUrl": "https://warabenture.com/shogi/tactics/3/",
-  "candidateNextSlot": 8,
-  "candidateNextDllSha256": "c3a897dc3f4d4f1db235f43e7677bfd58a84ce18bdbf4352d09fdb2832f38e62",
-  "candidateNextStatus": "slot 8 in live trial",
-  "previousTrialRequest": "maple-checking-mate-root48-trial-20261205-0010",
+  "candidateNextSlot": 9,
+  "candidateNextDllSha256": "9723676d9af66d04f0eca7a511128ec929f40ebc70353820fe9d590a0256a499",
+  "candidateNextStatus": "slot 9 in live trial",
+  "previousTrialRequest": "maple-checking-mate-staged-reuse-trial-20261205-0240",
   "connectionReview": {
     "checkedAt": "2026-12-03T10:25:00+09:00",
     "latestRecordAt": "2026-12-03T06:02:11+09:00",
@@ -36,10 +36,10 @@
     "requiresGuiReview": true
   },
   "latestObservedCompletedGame": {
-    "gameId": "wdoor+floodgate-300-10F+KifuwarabeMaple+komadokun_depth10+20261205033007",
-    "plies": 60,
+    "gameId": "wdoor+floodgate-300-10F+Zengoma_v2+KifuwarabeMaple+20261205190009",
+    "plies": 54,
     "result": "white-win",
-    "analysisEvidence": "\\\\TAKAHASHI-NAS\\Share\\muzudho-with-ai-agent\\KifuwarabeGoPolypropylene\\research-20261205-0325\\maple-slot8-first-completed.json",
+    "analysisEvidence": "\\\\TAKAHASHI-NAS\\Share\\muzudho-with-ai-agent\\KifuwarabeGoPolypropylene\\research-20261205-1910\\maple-slot9-zengoma-completed.json",
     "childSlotVerified": true
   },
   "latestStartError": {
@@ -47,10 +47,10 @@
     "analysisEvidence": "\\\\TAKAHASHI-NAS\\Share\\muzudho-with-ai-agent\\KifuwarabeGoPolypropylene\\research-20261204-1710\\maple-start-error-summary.json"
   },
   "latestLiveTrialConfirmation": {
-    "slot": 8,
-    "requestId": "maple-checking-mate-staged-reuse-trial-20261205-0240",
-    "evidence": "\\\\TAKAHASHI-NAS\\Share\\muzudho-with-ai-agent\\KifuwarabeGoPolypropylene\\research-20261205-0310\\maple-slot8-live-confirmed.json",
+    "slot": 9,
+    "requestId": "maple-in-check-three-ply-trial-20261205-0440",
+    "evidence": "\\\\TAKAHASHI-NAS\\Share\\muzudho-with-ai-agent\\KifuwarabeGoPolypropylene\\research-20261205-0510\\maple-slot9-live-confirmed.json",
     "firstCompletedServerGameVerified": true,
-    "firstCompletedGameEvidence": "\\\\TAKAHASHI-NAS\\Share\\muzudho-with-ai-agent\\KifuwarabeGoPolypropylene\\research-20261205-0325\\maple-slot8-first-completed.json"
+    "firstCompletedGameEvidence": "\\\\TAKAHASHI-NAS\\Share\\muzudho-with-ai-agent\\KifuwarabeGoPolypropylene\\research-20261205-0540\\maple-slot9-first-completed.json"
   }
 }
