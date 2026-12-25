@@ -1,5 +1,5 @@
 [CmdletBinding()]
-param([string]$RootDirectory='D:\Projects\KifuwarabeShogiMaple')
+param([string]$RootDirectory='D:\Projects\KifuwarabeShogiMapleBots\remote-match-switch')
 $ErrorActionPreference='Stop'
 $root=[IO.Path]::GetFullPath($RootDirectory)
 $gate=$null; $process=$null; $log=$null

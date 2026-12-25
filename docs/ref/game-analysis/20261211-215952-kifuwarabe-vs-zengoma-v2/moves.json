@@ -1,0 +1,25 @@
+{
+  "initialSfen": "lnsgkgsnl/1r5b1/ppppppppp/9/9/9/PPPPPPPPP/1B5R1/LNSGKGSNL b - 1",
+  "moves": [
+    "9g9f",
+    "6a7b",
+    "9f9e",
+    "9c9d",
+    "9e9d",
+    "8a9c",
+    "9d9c+",
+    "9a9b",
+    "9c8b",
+    "7b6b",
+    "9i9b+",
+    "4a3b",
+    "8b7a",
+    "6b7b",
+    "7a7b",
+    "3a4b",
+    "R*9a",
+    "5a5b",
+    "9a6a+"
+  ],
+  "result": "black-win"
+}

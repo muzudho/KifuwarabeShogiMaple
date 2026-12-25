@@ -1,0 +1,32 @@
+{
+  "initialSfen": "lnsgkgsnl/1r5b1/ppppppppp/9/9/9/PPPPPPPPP/1B5R1/LNSGKGSNL b - 1",
+  "moves": [
+    "2g2f",
+    "9a9b",
+    "2f2e",
+    "7a7b",
+    "2e2d",
+    "2c2d",
+    "2h2d",
+    "6a7a",
+    "P*2c",
+    "7a6b",
+    "2c2b+",
+    "3a2b",
+    "2d2b+",
+    "6b6a",
+    "S*9a",
+    "6a7a",
+    "9a8b+",
+    "7a6a",
+    "8b7b",
+    "6a7b",
+    "2b7b",
+    "S*6a",
+    "R*7a",
+    "4a5b",
+    "7a6a+",
+    "5a4b",
+    "7b5b"
+  ]
+}

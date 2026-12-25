@@ -2,7 +2,7 @@
 param(
     [Parameter(Mandatory)][ValidateSet('Status','Deploy','Request')][string]$Action,
     [ValidateRange(1,9)][int]$Slot = 2,
-    [string]$RootDirectory = 'D:\Projects\KifuwarabeShogiMaple',
+    [string]$RootDirectory = 'D:\Projects\KifuwarabeShogiMapleBots\remote-match-switch',
     [string]$SourceDirectory,
     [string]$RequestId = ([guid]::NewGuid().ToString('N'))
 )
@@ -36,7 +36,15 @@ $gate = [IO.FileStream]::new((Join-Path $root 'engine-switch.lock'),[IO.FileMode
 try {
     $config = Get-Content -Raw -LiteralPath $configuration | ConvertFrom-Json
     if (@($config.engines).Count -lt $Slot) { throw 'Slot is not configured' }
-    $destination = Inside (Join-Path $root ($Slot.ToString() + '系'))
+    $executable = [IO.Path]::GetFullPath([string]$config.engines[$Slot-1].path,$root)
+    $destination = Split-Path $executable -Parent
+    if ((Split-Path $root -Leaf) -eq 'remote-match-switch') {
+        $expected = Join-Path (Split-Path $root -Parent) ('pod-remote-match\{0:D2}' -f $Slot)
+        if ($destination -ne $expected) { throw 'Configured engine path does not match the remote pod' }
+    } else { $destination = Inside $destination }
+    if ((Test-Path -LiteralPath $destination) -and (Get-Item -LiteralPath $destination).LinkType) {
+        throw 'Deployment requires the physical pod directory'
+    }
     if ($Action -eq 'Deploy') {
         if (-not $SourceDirectory) { throw 'SourceDirectory is required' }
         Assert-Unused $destination

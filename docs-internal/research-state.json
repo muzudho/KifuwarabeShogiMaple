@@ -9,23 +9,33 @@
       "article": "https://warabenture.com/shogi/game-analysis/20261203-043002-go-test16n1536sb-vs-kifuwarabe/",
       "recordSha256": "d3fc43f722bd5a524e8ab6ab0af99960b8f117793cb2310569df3e9d3e8a8b2d",
       "gameId": "wdoor+floodgate-300-10F+go_test16n1536sb+KifuwarabeMaple+20261203043002"
+    },
+    {
+      "article": "https://warabenture.com/shogi/tactics/4/",
+      "recordSha256": "5a9e25a5535e5b2eff9134b6bdd611b16aa4f31fc4ec5e5a3f5a26c60848f789",
+      "gameId": "wdoor+floodgate-300-10F+KifuwarabeMaple+YukashitaOu+20261211193011"
+    },
+    {
+      "article": "https://warabenture.com/shogi/tactics/5/",
+      "recordSha256": "01598211441c5c089f295692f866455e0685567392a78af72a00a929e89af1eb",
+      "gameId": "wdoor+floodgate-300-10F+KifuwarabeMaple+Zengoma_v2+20261211200004"
     }
   ],
-  "next": "王手から読む５手対策の負荷と、王手を掛けずに詰めろを作る別の反例を検証する。",
+  "next": "3系の対局を蓄積し、受けの回帰と五手詰めの発生局面を調べる。",
   "nextLesson": 6,
-  "trialRequest": "maple-in-check-three-ply-trial-20261205-0440",
-  "runtime": "D:/Projects/KifuwarabeShogiMaple",
-  "trialStatus": "slot 9 accepted with verified live child, deployed DLL and first completed server game",
-  "nextTactic": 4,
+  "trialRequest": "maple-five-ply-three-replies-20261212-0756",
+  "runtime": "D:/Projects/KifuwarabeShogiMapleBots/remote-match-switch",
+  "trialStatus": "slot 3 accepted with verified live child and first completed server game",
+  "nextTactic": 6,
   "schemaVersion": 1,
   "publishedAt": "2026-12-04T03:43:38+09:00",
   "validation": "Shared publication: Go approach-capture article HTTPS200 exact SHA verified 03:44 JST. No new Shogi publication or deployment.",
-  "trialDllSha256": "9723676d9af66d04f0eca7a511128ec929f40ebc70353820fe9d590a0256a499",
+  "trialDllSha256": "69781c683cd13335758858dbd1bcc86e7ef8c5c99697d10096d4cfc604d0002a",
   "latestTacticUrl": "https://warabenture.com/shogi/tactics/3/",
-  "candidateNextSlot": 9,
-  "candidateNextDllSha256": "9723676d9af66d04f0eca7a511128ec929f40ebc70353820fe9d590a0256a499",
-  "candidateNextStatus": "slot 9 in live trial",
-  "previousTrialRequest": "maple-checking-mate-staged-reuse-trial-20261205-0240",
+  "candidateNextSlot": 3,
+  "candidateNextDllSha256": "69781c683cd13335758858dbd1bcc86e7ef8c5c99697d10096d4cfc604d0002a",
+  "candidateNextStatus": "slot 3 in live trial",
+  "previousTrialRequest": "maple-forced-reply-mate-20261211-2041",
   "connectionReview": {
     "checkedAt": "2026-12-03T10:25:00+09:00",
     "latestRecordAt": "2026-12-03T06:02:11+09:00",
@@ -36,21 +46,27 @@
     "requiresGuiReview": true
   },
   "latestObservedCompletedGame": {
-    "gameId": "wdoor+floodgate-300-10F+Zengoma_v2+KifuwarabeMaple+20261205190009",
-    "plies": 54,
+    "gameId": "wdoor+floodgate-300-10F+KifuwarabeMaple+OYAMA0_2+20261212090002",
+    "recordSha256": "c4b2a9b9e996f3b96cebe4a8ad522898d0e113ce1d77137b53f5f4951b5888e8",
+    "plies": 48,
     "result": "white-win",
-    "analysisEvidence": "\\\\TAKAHASHI-NAS\\Share\\muzudho-with-ai-agent\\KifuwarabeGoPolypropylene\\research-20261205-1910\\maple-slot9-zengoma-completed.json",
-    "childSlotVerified": true
+    "runningPrimary": 3
   },
   "latestStartError": {
     "gameId": "wdoor+floodgate-300-10F+knext+KifuwarabeMaple+20261204170011",
     "analysisEvidence": "\\\\TAKAHASHI-NAS\\Share\\muzudho-with-ai-agent\\KifuwarabeGoPolypropylene\\research-20261204-1710\\maple-start-error-summary.json"
   },
   "latestLiveTrialConfirmation": {
-    "slot": 9,
-    "requestId": "maple-in-check-three-ply-trial-20261205-0440",
-    "evidence": "\\\\TAKAHASHI-NAS\\Share\\muzudho-with-ai-agent\\KifuwarabeGoPolypropylene\\research-20261205-0510\\maple-slot9-live-confirmed.json",
-    "firstCompletedServerGameVerified": true,
-    "firstCompletedGameEvidence": "\\\\TAKAHASHI-NAS\\Share\\muzudho-with-ai-agent\\KifuwarabeGoPolypropylene\\research-20261205-0540\\maple-slot9-first-completed.json"
-  }
+    "requestId": "maple-five-ply-three-replies-20261212-0756",
+    "wrapperPid": 4556,
+    "enginePid": 28928,
+    "runningPrimary": 3,
+    "dllSha256": "69781c683cd13335758858dbd1bcc86e7ef8c5c99697d10096d4cfc604d0002a",
+    "serverGameConfirmed": true,
+    "evidence": "\\\\TAKAHASHI-NAS\\Share\\muzudho-with-ai-agent\\KifuwarabeGoPolypropylene\\research-20261212-0826-cgos-later\\maple-switch-observation.json",
+    "firstCompletedGameId": "wdoor+floodgate-300-10F+KifuwarabeMaple+OYAMA0_2+20261212090002",
+    "firstCompletedGameSha256": "c4b2a9b9e996f3b96cebe4a8ad522898d0e113ce1d77137b53f5f4951b5888e8",
+    "firstCompletedGameEvidence": "\\\\TAKAHASHI-NAS\\Share\\muzudho-with-ai-agent\\KifuwarabeGoPolypropylene\\research-20261212-0911-cgos-later\\maple-first-slot3-server-game.json"
+  },
+  "candidateNextRequest": "maple-five-ply-three-replies-20261212-0756"
 }

@@ -434,6 +434,53 @@ npm run preview:gym-dialogue -- "D:/github.com/muzudho/KifuwarabeShogiMaple/docs
 D:\github.com\muzudho\KifuwarabeShogiMaple\docs\owner-muzudho\ジム寄稿_定跡.md  
 
 
+さらに調整したぜ、どうだぜ（＾～＾）？  
+D:\github.com\muzudho\KifuwarabeShogiMaple\docs\owner-muzudho\ジム寄稿_定跡.md  
+
+
+さらに調整したぜ（＾～＾）  
+マークダウンの仕様にある書き方をするから、プレビューツールもそれにある程度対応してくれだぜ（＾～＾）  
+D:\github.com\muzudho\KifuwarabeShogiMaple\docs\owner-muzudho\ジム寄稿_定跡.md  
+
+
+「黒吉うるさいぜ」を足して置いたぜ（＾～＾）  
+これで原稿はできたんじゃないか、ワラベンチャーで公開してくれだぜ（＾～＾）  
+D:\github.com\muzudho\KifuwarabeShogiMaple\docs\owner-muzudho\ジム寄稿_定跡.md  
+
+
+記事の更新サンキューだぜ（＾▽＾）  
+ワラベンチャーのトップページなんだが、  
+リンクが囲碁セクションでは左、将棋セクションは右と来たので  
+きふわらべジム通信のリンクは左かな、と思ったら右だったぜ（＾～＾）  
+交互の方が良くないかだぜ（＾～＾）？  
+どう思う（＾～＾）？  
+
+
+じゃあ、交互にしてくれだぜ（＾～＾）  
+
+
+トップページのトップセクションから見ると、囲碁から逆な気もするな、どう思う（＾～＾）？  
+
+
+じゃあ、囲碁から交互にしてくれだぜ（＾～＾）  
+
+
+（＾～＾）
+サンキューだぜ（＾▽＾）  
+ほんで、  
+https://warabenture.com/shogi/lessons/5/  
+の記事で［９系］って言葉が出てくるんだが、読者には分からないと思うんだぜ（＾～＾）  
+［メープル v0.1.0］とか、何か通し番号を付けれるといいんかな（＾～＾）？  
+どう思う（＾～＾）？  
+
+
+じゃあ、単純に［メープル＃９］みたいに書くかだぜ（＾～＾）？  
+番号は、試験、本番分けずに通し番号でどうだぜ（＾～＾）？  
+バージョン番号とも別だぜ（＾～＾）  
+
+
+じゃあそれでお願いするぜ（＾～＾）  
+囲碁の方でも［ポリプロピレン＃１］みたいにしてくれだぜ（＾～＾）  
 
 
 
