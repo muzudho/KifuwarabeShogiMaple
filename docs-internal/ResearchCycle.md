@@ -4,9 +4,9 @@
 
 ## 実配置と境界
 
-「成長段階設計（Growth-Stage Design）」を採用。設計と各段階の入口は [GrowthStageDesign.md](../docs/GrowthStageDesign.md) を参照。Foundation・PolicyはStepごとに分かれ、初期段階のプロジェクトには後のソースを含めない。実戦用プロジェクト名は `KifuwarabeShogiMaple.Step12_CurrentEngine`。配布物の実行ファイル名と配布先は変えない。
+「成長段階設計（Growth-Stage Design）」を採用。設計と各段階の入口は [GrowthStageDesign.md](../docs/GrowthStageDesign.md) を参照。Foundation・PolicyはStepごとに分かれ、初期段階のプロジェクトには後のソースを含めない。共有ソースと実戦用プロジェクト名は `KifuwarabeShogiMaple.Latest` に固定。Step01〜12は必要な共有ソースをsrc配下のリンクとして表示する学習用の入口。配布物の実行ファイル名と配布先は変えない。
 
-ソリューション `KifuwarabeShogiMaple.slnx` はリポジトリーのルートに置き、プロジェクトは `Step000_Basic/KifuwarabeShogiMaple.Step12_CurrentEngine/` にまとめる。C#ソースは同プロジェクトの `src/` 専用。今後は `Step000_Basic/KifuwarabeShogiMaple.Step12_CurrentEngine/src/Engine/Foundation/Step05_LegalPosition/Position.cs`、`Step000_Basic/KifuwarabeShogiMaple.Step12_CurrentEngine/src/Program.cs` などを参照・編集する。`.csproj`、`bin/`、`obj/` はプロジェクトフォルダー直下にあり、ソースのコンパイル対象は `src/**/*.cs`。 `src/Engine/Foundation/` は盤面・合法手・履歴などの基盤、`src/Engine/Policy/` は評価・探索・指し方の方策、`src/Protocol/` はUSI通信、`src/Development/Research/` と `src/Development/Regression/` は研究・検証。棋譜からの学習・評価は `AvoidPolicyResearch.cs` に分離してあり、`Engine` は開発用コマンドに依存しない。過去の研究記録の配置は当時のもの。隔離コピーを作る場合も現在のプロジェクトフォルダーをコピー元にする。
+ソリューション `KifuwarabeShogiMaple.slnx` はリポジトリーのルートに置き、共有ソースの実体は `KifuwarabeShogiMaple.Latest/` にまとめる。C#ソースは同プロジェクトの `src/` 専用。各Stepのsrc/Program.csから必要な共有ファイルをリンクして使う。今後は `KifuwarabeShogiMaple.Latest/src/Engine/Foundation/Step05_LegalPosition/Position.cs`、`KifuwarabeShogiMaple.Latest/src/Program.cs` などを参照・編集する。`.csproj`、`bin/`、`obj/` はプロジェクトフォルダー直下にあり、ソースのコンパイル対象は `src/**/*.cs`。 `src/Engine/Foundation/` は盤面・合法手・履歴などの基盤、`src/Engine/Policy/` は評価・探索・指し方の方策、`src/Protocol/` はUSI通信、`src/Development/Research/` と `src/Development/Regression/` は研究・検証。棋譜からの学習・評価は `AvoidPolicyResearch.cs` に分離してあり、`Engine` は開発用コマンドに依存しない。過去の研究記録の配置は当時のもの。隔離コピーを作る場合も現在のプロジェクトフォルダーをコピー元にする。
 
 2026-12-05 利用者指定の「当然予算法」は [ObviousBudgetMethod.md](ObviousBudgetMethod.md) を参照。予算だけの増加とアルゴリズム変更の効果をA/A′/Bで分ける。隔離の `--budget-research` と `Scripts/Compare-Budgets.py` を追加したが、実戦８系とは別の基準実装で、初回試験だけでは配布しない。次回研究では同書の保留評価結果と採用条件を確認する。
 

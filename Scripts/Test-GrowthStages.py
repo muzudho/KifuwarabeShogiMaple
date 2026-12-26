@@ -102,6 +102,8 @@ assert re.fullmatch(r'depth=\d+ nodes=\d+ score=-?\d+ timedOut=(True|False)', se
 
 # A runnable step must not compile sources from a later growth stage.
 solution = ET.parse(ROOT / 'KifuwarabeShogiMaple.slnx')
+latest = solution.find('Project')
+assert latest is not None and latest.attrib['Path'] == 'KifuwarabeShogiMaple.Latest/KifuwarabeShogiMaple.Latest.csproj'
 folder = solution.find('Folder')
 assert folder is not None and folder.attrib['Name'] == '/Step000_Basic/'
 projects = folder.findall('Project')
@@ -114,6 +116,8 @@ for entry in projects:
     for item in ET.parse(project).findall('.//Compile'):
         files = list(project.parent.glob(item.attrib['Include']))
         assert files, (project, item.attrib['Include'])
+        if 'KifuwarabeShogiMaple.Latest/src/' in item.attrib['Include']:
+            assert item.get('Link', '').startswith('src/'), (project, item.attrib)
         for source in files:
             relative = source.resolve().as_posix().split('/src/', 1)[1]
             for later in re.findall(r'(?:^|/)Step(\d+)_', relative):

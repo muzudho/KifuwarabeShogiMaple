@@ -8,7 +8,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="src/**/*.cs" />
-    <Compile Include="../KifuwarabeShogiMaple.Step12_CurrentEngine/src/Engine/Policy/Step01_Resign/*.cs" />
-    <Compile Include="../KifuwarabeShogiMaple.Step12_CurrentEngine/src/Protocol/Step01_Resign/*.cs" />
+    <Compile Include="../../KifuwarabeShogiMaple.Latest/src/Engine/Policy/Step01_Resign/*.cs" Link="src/Engine/Policy/Step01_Resign/%(Filename)%(Extension)" />
+    <Compile Include="../../KifuwarabeShogiMaple.Latest/src/Protocol/Step01_Resign/*.cs" Link="src/Protocol/Step01_Resign/%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>

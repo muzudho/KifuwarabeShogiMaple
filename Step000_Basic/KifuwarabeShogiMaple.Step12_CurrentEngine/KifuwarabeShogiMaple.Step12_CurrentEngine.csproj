@@ -1,4 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../../KifuwarabeShogiMaple.Latest/Version.props" />
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <AssemblyName>KifuwarabeShogiMaple</AssemblyName>
@@ -7,12 +8,29 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
-    <Version>0.1.1</Version>
-    <AssemblyVersion>0.1.1.0</AssemblyVersion>
-    <FileVersion>0.1.1.0</FileVersion>
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="src/**/*.cs" />
+    <Compile Include="../../KifuwarabeShogiMaple.Latest/src/LatestApplication.cs" Link="src/LatestApplication.cs" />
+    <Compile Include="../../KifuwarabeShogiMaple.Latest/src/Development/*.cs" Link="src/Development/%(Filename)%(Extension)" />
+    <Compile Include="../../KifuwarabeShogiMaple.Latest/src/Development/Examples/*.cs" Link="src/Development/Examples/%(Filename)%(Extension)" />
+    <Compile Include="../../KifuwarabeShogiMaple.Latest/src/Development/Regression/*.cs" Link="src/Development/Regression/%(Filename)%(Extension)" />
+    <Compile Include="../../KifuwarabeShogiMaple.Latest/src/Development/Research/*.cs" Link="src/Development/Research/%(Filename)%(Extension)" />
+    <Compile Include="../../KifuwarabeShogiMaple.Latest/src/Engine/Foundation/Step02_EmptyBoard/*.cs" Link="src/Engine/Foundation/Step02_EmptyBoard/%(Filename)%(Extension)" />
+    <Compile Include="../../KifuwarabeShogiMaple.Latest/src/Engine/Foundation/Step03_InitialPosition/*.cs" Link="src/Engine/Foundation/Step03_InitialPosition/%(Filename)%(Extension)" />
+    <Compile Include="../../KifuwarabeShogiMaple.Latest/src/Engine/Foundation/Step04_SfenBoard/*.cs" Link="src/Engine/Foundation/Step04_SfenBoard/%(Filename)%(Extension)" />
+    <Compile Include="../../KifuwarabeShogiMaple.Latest/src/Engine/Foundation/Step05_LegalPosition/*.cs" Link="src/Engine/Foundation/Step05_LegalPosition/%(Filename)%(Extension)" />
+    <Compile Include="../../KifuwarabeShogiMaple.Latest/src/Engine/Foundation/Step08_RepetitionHistory/*.cs" Link="src/Engine/Foundation/Step08_RepetitionHistory/%(Filename)%(Extension)" />
+    <Compile Include="../../KifuwarabeShogiMaple.Latest/src/Engine/Policy/Step01_Resign/*.cs" Link="src/Engine/Policy/Step01_Resign/%(Filename)%(Extension)" />
+    <Compile Include="../../KifuwarabeShogiMaple.Latest/src/Engine/Policy/Step06_RandomMove/*.cs" Link="src/Engine/Policy/Step06_RandomMove/%(Filename)%(Extension)" />
+    <Compile Include="../../KifuwarabeShogiMaple.Latest/src/Engine/Policy/Step07_MaterialGain/*.cs" Link="src/Engine/Policy/Step07_MaterialGain/%(Filename)%(Extension)" />
+    <Compile Include="../../KifuwarabeShogiMaple.Latest/src/Engine/Policy/Step09_PracticeOptions/*.cs" Link="src/Engine/Policy/Step09_PracticeOptions/%(Filename)%(Extension)" />
+    <Compile Include="../../KifuwarabeShogiMaple.Latest/src/Engine/Policy/Step10_LearnedEvaluation/*.cs" Link="src/Engine/Policy/Step10_LearnedEvaluation/%(Filename)%(Extension)" />
+    <Compile Include="../../KifuwarabeShogiMaple.Latest/src/Engine/Policy/Step11_Search/*.cs" Link="src/Engine/Policy/Step11_Search/%(Filename)%(Extension)" />
+    <Compile Include="../../KifuwarabeShogiMaple.Latest/src/Protocol/Step01_Resign/*.cs" Link="src/Protocol/Step01_Resign/%(Filename)%(Extension)" />
+    <Compile Include="../../KifuwarabeShogiMaple.Latest/src/Protocol/Step06_RandomMove/*.cs" Link="src/Protocol/Step06_RandomMove/%(Filename)%(Extension)" />
+    <Compile Include="../../KifuwarabeShogiMaple.Latest/src/Protocol/Step07_MaterialGain/*.cs" Link="src/Protocol/Step07_MaterialGain/%(Filename)%(Extension)" />
+    <Compile Include="../../KifuwarabeShogiMaple.Latest/src/Protocol/Step12_CurrentEngine/*.cs" Link="src/Protocol/Step12_CurrentEngine/%(Filename)%(Extension)" />
     <None Include="../../README.md" Link="README.md" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

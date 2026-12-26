@@ -1,9 +1,9 @@
 param([string]$Runtime = 'win-x64')
 $ErrorActionPreference = 'Stop'
 $repo = Split-Path $PSScriptRoot -Parent
-$projectPath = Join-Path $repo 'Step000_Basic/KifuwarabeShogiMaple.Step12_CurrentEngine/KifuwarabeShogiMaple.Step12_CurrentEngine.csproj'
-[xml]$project = Get-Content -Raw -LiteralPath $projectPath
-$version = [string]$project.Project.PropertyGroup.Version
+$projectPath = Join-Path $repo 'KifuwarabeShogiMaple.Latest/KifuwarabeShogiMaple.Latest.csproj'
+[xml]$versionProperties = Get-Content -Raw -LiteralPath (Join-Path $repo 'KifuwarabeShogiMaple.Latest/Version.props')
+$version = [string]$versionProperties.Project.PropertyGroup.Version
 $name = "KifuwarabeShogiMaple-v$version-$Runtime"
 $destination = Join-Path $repo "artifacts/$name"
 if (Test-Path -LiteralPath $destination) { throw "Output already exists: $destination" }

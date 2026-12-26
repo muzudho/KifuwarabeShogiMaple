@@ -41,8 +41,8 @@ dotnet run --project Step000_Basic/KifuwarabeShogiMaple.Step01_Resign -c Release
 
 このプロジェクトの `src/Program.cs` は `new ResignUsiProgram().Run();` の１行です。最初に読む共有ソースは次の２つだけです。
 
-- `Step000_Basic/KifuwarabeShogiMaple.Step12_CurrentEngine/src/Protocol/Step01_Resign/ResignUsiProgram.cs`
-- `Step000_Basic/KifuwarabeShogiMaple.Step12_CurrentEngine/src/Engine/Policy/Step01_Resign/ResignPolicy.cs`
+- `KifuwarabeShogiMaple.Latest/src/Protocol/Step01_Resign/ResignUsiProgram.cs`
+- `KifuwarabeShogiMaple.Latest/src/Engine/Policy/Step01_Resign/ResignPolicy.cs`
 
 `usi`、`isready`、`position startpos`、`go`、`quit` を入力すると、接続確認から `bestmove resign` までを追えます。盤面を解釈せず、探索も研究用オプションも読み込みません。最初の段階は通常の `go` を使う投了用プログラムです。長考・先読みの保留や実戦用オプションは後の実戦用段階で扱います。
 
@@ -107,12 +107,27 @@ dotnet run --project Step000_Basic/KifuwarabeShogiMaple.Step11_Search -c Release
 
 ## 後の段階を見せない仕組み
 
-ソリューションは１つです。01〜12の各プロジェクトは `src/Program.cs` と `.csproj` を持ちます。`.csproj` の `Compile Include` が共通ソースの必要な段階だけを指定します。共通ソースをプロジェクトごとにコピーしません。
+ソリューションは１つです。固定名の `KifuwarabeShogiMaple.Latest` が共有ソースの実体を持ち、`Step000_Basic` 内には01〜12の実行入口を置きます。Latestを含めると13プロジェクトです。段階が増えても、共有ソースの所有者名は変えません。
+
+各Stepは自分の `src/Program.cs` と `.csproj` を持ちます。`.csproj` の `Compile Include` がLatestの必要な段階だけを指定し、`Link` がVisual Studio上の表示先をそのStepの `src/` 配下に指定します。これはWindowsの `.lnk` ファイルではなく、プロジェクト内のリンク表示です。共有ソースの編集先はどのStepから開いても同じ実体です。
+
+```text
+KifuwarabeShogiMaple.Latest/
+  src/Engine/Policy/Step01_Resign/ResignPolicy.cs   実体
+Step000_Basic/
+  KifuwarabeShogiMaple.Step01_Resign/
+    src/Program.cs                              このStepの入口
+    src/Engine/Policy/Step01_Resign/ResignPolicy.cs リンク表示
+```
+
+リンクの行はVisual Studio上の見え方であり、同じファイルをもう１つ保存するわけではありません。
 
 - ResignにはFoundation自体を含めません。
 - RandomMoveには履歴、評価、探索、学習、研究用コマンドを含めません。
 - MaterialGainはRandomMoveへ駒の点数と候補の絞り込みだけを加えます。
-- 既存の `KifuwarabeShogiMaple.Step12_CurrentEngine` プロジェクトは全段階を含み、従来のUSIオプション・研究コマンドを引き続き扱います。
+- Latestは共有ソース全体をビルドし、従来のUSIオプション・研究コマンドを引き続き扱います。
+- Step12は現在の段階の共有ファイルを明示的に選び、自分の１行のProgramから共通の `LatestApplication` を呼びます。Latest側のProgramも同じ起動処理を使います。
+- LatestとStep12は `KifuwarabeShogiMaple.Latest/Version.props` を共有し、配布物の名前は `KifuwarabeShogiMaple.exe` / `.dll` のままです。配布スクリプトはLatestを使用します。
 
 通常の局面再生はLegalPositionの `FromCommand(words)`、履歴を記録する再生はRepetitionHistoryで追加する `FromCommand(words, trackRepetitions)` に分けました。最初の合法手段階は後の履歴用フラグを知りません。実戦用Positionの既存メソッド群は `partial` で共有しており、すべてを継承に置き換えたわけではありません。
 
