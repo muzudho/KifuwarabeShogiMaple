@@ -21,7 +21,7 @@
 ## 再現コマンド
 
 ```powershell
-dotnet build KifuwarabeShogiMaple/KifuwarabeShogiMaple.csproj -c Release -o artifacts/budget-research
+dotnet build Step000_Basic/KifuwarabeShogiMaple.Step12_CurrentEngine/KifuwarabeShogiMaple.Step12_CurrentEngine.csproj -c Release -o artifacts/budget-research
 python Scripts/Compare-Budgets.py artifacts/budget-research/KifuwarabeShogiMaple.dll
 python Scripts/Compare-Budgets.py artifacts/budget-research/KifuwarabeShogiMaple.dll --positions artifacts/budget-research/positions.json --output artifacts/budget-research/comparison.json --max-plies 64
 python Scripts/Compare-Budgets.py artifacts/budget-research/KifuwarabeShogiMaple.dll --positions artifacts/budget-research/holdout-positions.json --output artifacts/budget-research/holdout-time.json --max-plies 64 --equal-time-ms 10

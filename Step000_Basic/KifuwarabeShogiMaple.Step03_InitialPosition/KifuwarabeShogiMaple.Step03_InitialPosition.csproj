@@ -8,7 +8,8 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="src/**/*.cs" />
-    <Compile Include="../KifuwarabeShogiMaple/src/Engine/Policy/Step01_Resign/*.cs" />
-    <Compile Include="../KifuwarabeShogiMaple/src/Protocol/Step01_Resign/*.cs" />
+    <Compile Include="../KifuwarabeShogiMaple.Step12_CurrentEngine/src/Engine/Foundation/Step02_EmptyBoard/*.cs" />
+    <Compile Include="../KifuwarabeShogiMaple.Step12_CurrentEngine/src/Engine/Foundation/Step03_InitialPosition/*.cs" />
+    <Compile Include="../KifuwarabeShogiMaple.Step12_CurrentEngine/src/Development/Examples/BoardText.cs" />
   </ItemGroup>
 </Project>

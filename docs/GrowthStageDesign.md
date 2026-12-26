@@ -4,39 +4,45 @@
 
 読者には今の段階で必要なコードだけを見せます。設計者は先の段階を試作してから境界を決めますが、前の段階へ未来用の設定フラグや研究コードを持ち込みません。各段階は、その後のソースをコンパイル対象に含めずに実行できます。
 
+## 名前を変えずに増やせるグループ
+
+プロジェクトは固定名の `Step000_Basic/` にまとめます。ソリューション上でも同名のフォルダーにまとめています。000はグループを識別する番号で、実行する成長段階ではありません。現在は子プロジェクト01〜12をすべて用意しています。
+
+将来は `Step100_Tactics` などの別グループを追加できます。`Step01_to_12_Basic` のような現在の範囲を名前に含めないため、段階が増えても既存グループを改名する必要がありません。子プロジェクトと共有ソースのStep01〜Step12という番号はそのままです。
+
 ## 全体の通し番号
 
 段階番号はFoundation・Policy・Protocolで共通です。同じ番号は必ず同じ成長段階を指します。例えばPolicyとProtocolの `Step01_Resign` は、どちらも「投了する」の段階です。責務が分かれているため置き場所は２つですが、別の段階ではありません。
 
 | 番号 | 成長段階 | 置き場所 | 試すプロジェクト |
 |---|---|---|---|
-| 01 | 投了する | Policy・Protocol / `Step01_Resign` | `KifuwarabeShogiMaple.Resign` |
-| 02 | 空の盤を持つ | Foundation / `Step02_EmptyBoard` | `KifuwarabeShogiMaple.EmptyBoard` |
-| 03 | 平手初期配置を置く | Foundation / `Step03_InitialPosition` | `KifuwarabeShogiMaple.InitialPosition` |
-| 04 | SFENの駒配置を読む | Foundation / `Step04_SfenBoard` | `KifuwarabeShogiMaple.SfenBoard` |
-| 05 | 合法手を生成する | Foundation / `Step05_LegalPosition` | 次の06で利用 |
-| 06 | ランダムに指す | Policy・Protocol / `Step06_RandomMove` | `KifuwarabeShogiMaple.RandomMove` |
-| 07 | 駒得で候補を絞る | Policy・Protocol / `Step07_MaterialGain` | `KifuwarabeShogiMaple.MaterialGain` |
-| 08 | 局面履歴を記録する | Foundation / `Step08_RepetitionHistory` | 実戦用プロジェクト |
-| 09 | 初歩的な選択の工夫を加える | Policy / `Step09_PracticeOptions` | 実戦用プロジェクト |
-| 10 | 学習済みモデルで評価する | Policy / `Step10_LearnedEvaluation` | 実戦用プロジェクト |
-| 11 | 応手や詰みを調べる | Policy / `Step11_Search` | 実戦用プロジェクト |
-| 12 | 実戦用のUSI機能を揃える | Protocol / `Step12_CurrentEngine` | `KifuwarabeShogiMaple` |
+| 01 | 投了する | Policy・Protocol / `Step01_Resign` | `KifuwarabeShogiMaple.Step01_Resign` |
+| 02 | 空の盤を持つ | Foundation / `Step02_EmptyBoard` | `KifuwarabeShogiMaple.Step02_EmptyBoard` |
+| 03 | 平手初期配置を置く | Foundation / `Step03_InitialPosition` | `KifuwarabeShogiMaple.Step03_InitialPosition` |
+| 04 | SFENの駒配置を読む | Foundation / `Step04_SfenBoard` | `KifuwarabeShogiMaple.Step04_SfenBoard` |
+| 05 | 合法手を生成する | Foundation / `Step05_LegalPosition` | `KifuwarabeShogiMaple.Step05_LegalMove` |
+| 06 | ランダムに指す | Policy・Protocol / `Step06_RandomMove` | `KifuwarabeShogiMaple.Step06_RandomMove` |
+| 07 | 駒得で候補を絞る | Policy・Protocol / `Step07_MaterialGain` | `KifuwarabeShogiMaple.Step07_MaterialGain` |
+| 08 | 局面履歴を記録する | Foundation / `Step08_RepetitionHistory` | `KifuwarabeShogiMaple.Step08_RepetitionHistory` |
+| 09 | 初歩的な選択の工夫を加える | Policy / `Step09_PracticeOptions` | `KifuwarabeShogiMaple.Step09_PracticeOptions` |
+| 10 | 学習済みモデルで評価する | Policy / `Step10_LearnedEvaluation` | `KifuwarabeShogiMaple.Step10_LearnedEvaluation` |
+| 11 | 応手や詰みを調べる | Policy / `Step11_Search` | `KifuwarabeShogiMaple.Step11_Search` |
+| 12 | 実戦用のUSI機能を揃える | Protocol / `Step12_CurrentEngine` | `KifuwarabeShogiMaple.Step12_CurrentEngine` |
 
-これは読む順番です。後の番号がすべての先行段階へ依存するという意味ではありません。必要な土台と上乗せする方策の依存関係は、下の表で別に示します。実行用プロジェクト名は変更せず、既存の起動コマンドを保ちます。
+これは読む順番です。後の番号がすべての先行段階へ依存するという意味ではありません。必要な土台と上乗せする方策の依存関係は、下の表で別に示します。実行用プロジェクト名にも同じ通し番号を付けます。実戦用の出力名は `KifuwarabeShogiMaple.exe` / `.dll` に固定しています。
 
 ## 最初に実行するもの
 
 すべてリポジトリーのルートで実行します。
 
 ```powershell
-dotnet run --project KifuwarabeShogiMaple.Resign -c Release
+dotnet run --project Step000_Basic/KifuwarabeShogiMaple.Step01_Resign -c Release
 ```
 
 このプロジェクトの `src/Program.cs` は `new ResignUsiProgram().Run();` の１行です。最初に読む共有ソースは次の２つだけです。
 
-- `KifuwarabeShogiMaple/src/Protocol/Step01_Resign/ResignUsiProgram.cs`
-- `KifuwarabeShogiMaple/src/Engine/Policy/Step01_Resign/ResignPolicy.cs`
+- `Step000_Basic/KifuwarabeShogiMaple.Step12_CurrentEngine/src/Protocol/Step01_Resign/ResignUsiProgram.cs`
+- `Step000_Basic/KifuwarabeShogiMaple.Step12_CurrentEngine/src/Engine/Policy/Step01_Resign/ResignPolicy.cs`
 
 `usi`、`isready`、`position startpos`、`go`、`quit` を入力すると、接続確認から `bestmove resign` までを追えます。盤面を解釈せず、探索も研究用オプションも読み込みません。最初の段階は通常の `go` を使う投了用プログラムです。長考・先読みの保留や実戦用オプションは後の実戦用段階で扱います。
 
@@ -53,12 +59,21 @@ dotnet run --project KifuwarabeShogiMaple.Resign -c Release
 番号は読む順番です。InitialPositionはSFENを知らず、SfenBoardもInitialPositionを使う必要はありません。盤には駒記号を置くまでとし、駒のルールはLegalPositionで初めて登場します。SFEN配置だけの表示では玉がない空の盤も許容し、対局用のPositionへ変換するときに両玉などを検証します。
 
 ```powershell
-dotnet run --project KifuwarabeShogiMaple.EmptyBoard -c Release
-dotnet run --project KifuwarabeShogiMaple.InitialPosition -c Release
-dotnet run --project KifuwarabeShogiMaple.SfenBoard -c Release -- "4k4/9/9/9/4+P4/9/9/9/4K4"
+dotnet run --project Step000_Basic/KifuwarabeShogiMaple.Step02_EmptyBoard -c Release
+dotnet run --project Step000_Basic/KifuwarabeShogiMaple.Step03_InitialPosition -c Release
+dotnet run --project Step000_Basic/KifuwarabeShogiMaple.Step04_SfenBoard -c Release -- "4k4/9/9/9/4+P4/9/9/9/4K4"
 ```
 
 盤を文字で表示する処理は `Development/Examples/BoardText.cs` に置き、USIの標準出力には混ぜません。これらは昔のエンジンのコピーではなく、実戦用Positionの初期配置とSFEN読込にも使う共通の積み木です。
+
+05は指定局面の合法手を一手ずつ表示します。08は履歴の各時点で、同じ局面が何回現れたかを表示します。省略時の08の例は、２つの玉が移動して元の局面へ戻るものです。履歴の番号はその入力の先頭を0とします。
+
+```powershell
+dotnet run --project Step000_Basic/KifuwarabeShogiMaple.Step05_LegalMove -c Release
+dotnet run --project Step000_Basic/KifuwarabeShogiMaple.Step08_RepetitionHistory -c Release
+```
+
+05と08は、第１引数に `"startpos moves 7g7f 3c3d"` のような局面指定を渡せます。
 
 ## 方策の成長
 
@@ -72,22 +87,32 @@ dotnet run --project KifuwarabeShogiMaple.SfenBoard -c Release -- "4k4/9/9/9/4+P
 | `Step11_Search` | 応手や詰みを調べる既存の実戦用選択 | 前段の評価・工夫、RepetitionHistory |
 
 ```powershell
-dotnet run --project KifuwarabeShogiMaple.RandomMove -c Release
-dotnet run --project KifuwarabeShogiMaple.MaterialGain -c Release
+dotnet run --project Step000_Basic/KifuwarabeShogiMaple.Step06_RandomMove -c Release
+dotnet run --project Step000_Basic/KifuwarabeShogiMaple.Step07_MaterialGain -c Release
 ```
 
 `RandomMovePolicy : ResignPolicy` は「一手を選ぶ」を上書きします。合法手がないときは土台の投了へ戻ります。`MaterialGainPolicy : RandomMovePolicy` は「候補の一覧」だけを上書きし、同点候補からのランダム選択は下の段階へ任せます。これが上乗せする方策（副木）です。
 
 MaterialGainを使わずRandomMoveを起動すれば、盤面やUSI受付を書き直さずに駒得の判断を外せます。一方、LegalPositionを外すと合法手を選ぶこと自体が成立しません。こちらが必要な基盤（主木）の関係です。
 
+09は全合法手と絞り込んだ候補の件数、および残した候補を表示します。10は各候補の確率と減点を表示します。11は探索で選んだ一手、深さ、節点数、点数、時間切れの有無を表示します。これらは一度結果を表示して終了する確認用の入口です。USIで繰り返し対局する入口は01・06・07・12です。
+
+```powershell
+dotnet run --project Step000_Basic/KifuwarabeShogiMaple.Step09_PracticeOptions -c Release
+dotnet run --project Step000_Basic/KifuwarabeShogiMaple.Step10_LearnedEvaluation -c Release
+dotnet run --project Step000_Basic/KifuwarabeShogiMaple.Step11_Search -c Release
+```
+
+10の `ExampleData/sample-policy.json` は評価の変化を見るために手で書いた説明用の重みです。学習で得た重みではありません。10は第２引数に別のモデルJSONを渡せます。11も第２引数にモデルJSONを渡せば、その評価を探索に使用します。どちらも第１引数は局面指定です。
+
 ## 後の段階を見せない仕組み
 
-ソリューションは１つです。６つの段階用プロジェクトは、短い `src/Program.cs` と `.csproj` を持ちます。`.csproj` の `Compile Include` が共通ソースの必要な段階だけを指定します。共通ソースをプロジェクトごとにコピーしません。
+ソリューションは１つです。01〜12の各プロジェクトは `src/Program.cs` と `.csproj` を持ちます。`.csproj` の `Compile Include` が共通ソースの必要な段階だけを指定します。共通ソースをプロジェクトごとにコピーしません。
 
 - ResignにはFoundation自体を含めません。
 - RandomMoveには履歴、評価、探索、学習、研究用コマンドを含めません。
 - MaterialGainはRandomMoveへ駒の点数と候補の絞り込みだけを加えます。
-- 既存の `KifuwarabeShogiMaple` プロジェクトは全段階を含み、従来のUSIオプション・研究コマンドを引き続き扱います。
+- 既存の `KifuwarabeShogiMaple.Step12_CurrentEngine` プロジェクトは全段階を含み、従来のUSIオプション・研究コマンドを引き続き扱います。
 
 通常の局面再生はLegalPositionの `FromCommand(words)`、履歴を記録する再生はRepetitionHistoryで追加する `FromCommand(words, trackRepetitions)` に分けました。最初の合法手段階は後の履歴用フラグを知りません。実戦用Positionの既存メソッド群は `partial` で共有しており、すべてを継承に置き換えたわけではありません。
 
@@ -96,8 +121,8 @@ MaterialGainを使わずRandomMoveを起動すれば、盤面やUSI受付を書�
 ```powershell
 dotnet build KifuwarabeShogiMaple.slnx -c Release -m:1
 python Scripts/Test-GrowthStages.py
-python Scripts/Test-Usi.py dotnet KifuwarabeShogiMaple/bin/Release/net8.0/KifuwarabeShogiMaple.dll
-python Scripts/Test-AvoidPolicy.py dotnet KifuwarabeShogiMaple/bin/Release/net8.0/KifuwarabeShogiMaple.dll
+python Scripts/Test-Usi.py dotnet Step000_Basic/KifuwarabeShogiMaple.Step12_CurrentEngine/bin/Release/net8.0/KifuwarabeShogiMaple.dll
+python Scripts/Test-AvoidPolicy.py dotnet Step000_Basic/KifuwarabeShogiMaple.Step12_CurrentEngine/bin/Release/net8.0/KifuwarabeShogiMaple.dll
 ```
 
 段階追加時も、先行段階のプロジェクトが後のファイルなしでビルド・実行できることを保ちます。

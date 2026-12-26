@@ -1,15 +1,18 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>Exe</OutputType>
+    <AssemblyName>KifuwarabeShogiMaple</AssemblyName>
+    <RootNamespace>KifuwarabeShogiMaple</RootNamespace>
     <TargetFramework>net8.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <Version>0.1.1</Version>
+    <AssemblyVersion>0.1.1.0</AssemblyVersion>
+    <FileVersion>0.1.1.0</FileVersion>
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="src/**/*.cs" />
-    <Compile Include="../KifuwarabeShogiMaple/src/Engine/Foundation/Step02_EmptyBoard/*.cs" />
-    <Compile Include="../KifuwarabeShogiMaple/src/Engine/Foundation/Step04_SfenBoard/*.cs" />
-    <Compile Include="../KifuwarabeShogiMaple/src/Development/Examples/BoardText.cs" />
+    <None Include="../../README.md" Link="README.md" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

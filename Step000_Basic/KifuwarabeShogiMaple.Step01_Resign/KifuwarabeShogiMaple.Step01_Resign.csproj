@@ -5,12 +5,10 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
-    <Version>0.1.1</Version>
-    <AssemblyVersion>0.1.1.0</AssemblyVersion>
-    <FileVersion>0.1.1.0</FileVersion>
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="src/**/*.cs" />
-    <None Include="../README.md" Link="README.md" CopyToPublishDirectory="PreserveNewest" />
+    <Compile Include="../KifuwarabeShogiMaple.Step12_CurrentEngine/src/Engine/Policy/Step01_Resign/*.cs" />
+    <Compile Include="../KifuwarabeShogiMaple.Step12_CurrentEngine/src/Protocol/Step01_Resign/*.cs" />
   </ItemGroup>
 </Project>

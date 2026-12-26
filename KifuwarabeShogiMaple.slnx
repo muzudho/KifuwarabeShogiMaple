@@ -1,9 +1,16 @@
 <Solution>
-  <Project Path="KifuwarabeShogiMaple/KifuwarabeShogiMaple.csproj" />
-  <Project Path="KifuwarabeShogiMaple.Resign/KifuwarabeShogiMaple.Resign.csproj" />
-  <Project Path="KifuwarabeShogiMaple.EmptyBoard/KifuwarabeShogiMaple.EmptyBoard.csproj" />
-  <Project Path="KifuwarabeShogiMaple.InitialPosition/KifuwarabeShogiMaple.InitialPosition.csproj" />
-  <Project Path="KifuwarabeShogiMaple.SfenBoard/KifuwarabeShogiMaple.SfenBoard.csproj" />
-  <Project Path="KifuwarabeShogiMaple.RandomMove/KifuwarabeShogiMaple.RandomMove.csproj" />
-  <Project Path="KifuwarabeShogiMaple.MaterialGain/KifuwarabeShogiMaple.MaterialGain.csproj" />
+  <Folder Name="/Step000_Basic/">
+    <Project Path="Step000_Basic/KifuwarabeShogiMaple.Step01_Resign/KifuwarabeShogiMaple.Step01_Resign.csproj" />
+    <Project Path="Step000_Basic/KifuwarabeShogiMaple.Step02_EmptyBoard/KifuwarabeShogiMaple.Step02_EmptyBoard.csproj" />
+    <Project Path="Step000_Basic/KifuwarabeShogiMaple.Step03_InitialPosition/KifuwarabeShogiMaple.Step03_InitialPosition.csproj" />
+    <Project Path="Step000_Basic/KifuwarabeShogiMaple.Step04_SfenBoard/KifuwarabeShogiMaple.Step04_SfenBoard.csproj" />
+    <Project Path="Step000_Basic/KifuwarabeShogiMaple.Step05_LegalMove/KifuwarabeShogiMaple.Step05_LegalMove.csproj" />
+    <Project Path="Step000_Basic/KifuwarabeShogiMaple.Step06_RandomMove/KifuwarabeShogiMaple.Step06_RandomMove.csproj" />
+    <Project Path="Step000_Basic/KifuwarabeShogiMaple.Step07_MaterialGain/KifuwarabeShogiMaple.Step07_MaterialGain.csproj" />
+    <Project Path="Step000_Basic/KifuwarabeShogiMaple.Step08_RepetitionHistory/KifuwarabeShogiMaple.Step08_RepetitionHistory.csproj" />
+    <Project Path="Step000_Basic/KifuwarabeShogiMaple.Step09_PracticeOptions/KifuwarabeShogiMaple.Step09_PracticeOptions.csproj" />
+    <Project Path="Step000_Basic/KifuwarabeShogiMaple.Step10_LearnedEvaluation/KifuwarabeShogiMaple.Step10_LearnedEvaluation.csproj" />
+    <Project Path="Step000_Basic/KifuwarabeShogiMaple.Step11_Search/KifuwarabeShogiMaple.Step11_Search.csproj" />
+    <Project Path="Step000_Basic/KifuwarabeShogiMaple.Step12_CurrentEngine/KifuwarabeShogiMaple.Step12_CurrentEngine.csproj" />
+  </Folder>
 </Solution>

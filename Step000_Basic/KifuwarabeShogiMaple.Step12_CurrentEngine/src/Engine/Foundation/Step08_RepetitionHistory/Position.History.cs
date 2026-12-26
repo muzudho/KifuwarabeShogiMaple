@@ -23,8 +23,11 @@ internal sealed partial class Position
         string.Join(',', board.Select(p => (p.Black ? 1 : -1) * (int)p.Kind)) + ":" +
         string.Join(',', hands.Cast<int>());
     // USIで渡された局面履歴を保持する。着手候補から外す判断は Policy 側で行う。
-    private sealed record RepetitionEntry(string Key, bool? MoverBlack, bool Check);
+    internal sealed record RepetitionEntry(string Key, bool? MoverBlack, bool Check);
     private List<RepetitionEntry>? repetitionHistory;
+
+    internal IReadOnlyList<RepetitionEntry> RepetitionHistory => repetitionHistory is null
+        ? Array.Empty<RepetitionEntry>() : repetitionHistory.AsReadOnly();
 
     // 次の局面を追加した時点で同一局面が４回にならないことを確かめる。
     internal static bool IsBeforeFourfold(IReadOnlyDictionary<string, int> history, string key,

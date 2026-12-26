@@ -2,13 +2,29 @@
 from pathlib import Path
 import re
 import subprocess
+import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
+PROJECTS = {
+    'Search': 'KifuwarabeShogiMaple.Step11_Search',
+    'LearnedEvaluation': 'KifuwarabeShogiMaple.Step10_LearnedEvaluation',
+    'PracticeOptions': 'KifuwarabeShogiMaple.Step09_PracticeOptions',
+    'RepetitionHistory': 'KifuwarabeShogiMaple.Step08_RepetitionHistory',
+    'LegalMove': 'KifuwarabeShogiMaple.Step05_LegalMove',
+    'Resign': 'KifuwarabeShogiMaple.Step01_Resign',
+    'EmptyBoard': 'KifuwarabeShogiMaple.Step02_EmptyBoard',
+    'InitialPosition': 'KifuwarabeShogiMaple.Step03_InitialPosition',
+    'SfenBoard': 'KifuwarabeShogiMaple.Step04_SfenBoard',
+    'RandomMove': 'KifuwarabeShogiMaple.Step06_RandomMove',
+    'MaterialGain': 'KifuwarabeShogiMaple.Step07_MaterialGain',
+    '': 'KifuwarabeShogiMaple.Step12_CurrentEngine',
+}
 
 
 def run(stage, *args, input=None, ok=True):
-    name = 'KifuwarabeShogiMaple' + ('.' + stage if stage else '')
-    dll = ROOT / name / 'bin/Release/net8.0' / (name + '.dll')
+    name = PROJECTS[stage]
+    assembly = name if stage else 'KifuwarabeShogiMaple'
+    dll = ROOT / 'Step000_Basic' / name / 'bin/Release/net8.0' / (assembly + '.dll')
     result = subprocess.run(['dotnet', str(dll), *args], input=input,
                             capture_output=True, text=True, encoding='utf-8', timeout=15)
     assert (result.returncode == 0) == ok, (stage, result.stderr)
@@ -58,4 +74,50 @@ for stage in ['RandomMove', 'MaterialGain']:
     reset = run(stage, input=f'position sfen {mate}\nusinewgame\ngo\nquit\n')
     assert 'resign' not in reset and reset.startswith('bestmove '), (stage, reset)
 
-print('PASS: empty/initial/SFEN boards, malformed SFEN, three USI stages, legal replay, material capture, resignation fallback, new-game reset')
+legal = run('LegalMove').splitlines()
+assert len(legal) == 30 and len(set(legal)) == 30, legal
+assert '7g7f' in legal and '2g2f' in legal
+history = run('RepetitionHistory').splitlines()
+assert len(history) == 5, history
+assert history[0].startswith('0: occurrence=1 mover=start'), history
+assert history[4].startswith('4: occurrence=2 mover=white'), history
+practice = run('PracticeOptions').splitlines()
+counts = re.fullmatch(r'legal=(\d+) candidates=(\d+)', practice[0])
+assert counts and int(counts[1]) == 30, practice
+assert 0 < int(counts[2]) < 30 and len(practice[1:]) == int(counts[2]), practice
+assert set(practice[1:]) <= set(legal), practice
+assert '9i9h' not in practice[1:] and '1i1h' not in practice[1:]
+evaluations = {}
+for line in run('LearnedEvaluation').splitlines():
+    row = re.fullmatch(r'(\S+) probability=([\d.]+) penalty=(-?\d+)', line)
+    assert row, line
+    evaluations[row[1]] = (float(row[2]), int(row[3]))
+assert set(evaluations) == set(legal), evaluations
+assert abs(sum(p for p, _ in evaluations.values()) - 1) < 0.0001
+assert evaluations['9g9f'][0] < evaluations['7g7f'][0]
+assert evaluations['9g9f'][1] < 0 and evaluations['7g7f'][1] == 0
+search = run('Search').splitlines()
+assert search[0].removeprefix('bestmove ') in legal, search
+assert re.fullmatch(r'depth=\d+ nodes=\d+ score=-?\d+ timedOut=(True|False)', search[1]), search
+
+# A runnable step must not compile sources from a later growth stage.
+solution = ET.parse(ROOT / 'KifuwarabeShogiMaple.slnx')
+folder = solution.find('Folder')
+assert folder is not None and folder.attrib['Name'] == '/Step000_Basic/'
+projects = folder.findall('Project')
+assert len(projects) == 12
+numbers = []
+for entry in projects:
+    project = ROOT / entry.attrib['Path']
+    number = int(re.search(r'\.Step(\d+)_', project.stem)[1])
+    numbers.append(number)
+    for item in ET.parse(project).findall('.//Compile'):
+        files = list(project.parent.glob(item.attrib['Include']))
+        assert files, (project, item.attrib['Include'])
+        for source in files:
+            relative = source.resolve().as_posix().split('/src/', 1)[1]
+            for later in re.findall(r'(?:^|/)Step(\d+)_', relative):
+                assert int(later) <= number, (project, source)
+assert sorted(numbers) == list(range(1, 13)), numbers
+
+print('PASS: all twelve stages, board parsing, USI lifecycle, legal moves, history, filtered candidates, model scores, search, and independent source boundaries')
