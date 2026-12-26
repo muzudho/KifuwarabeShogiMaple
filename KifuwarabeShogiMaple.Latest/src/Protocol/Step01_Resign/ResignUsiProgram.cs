@@ -21,9 +21,11 @@ internal class ResignUsiProgram
         switch (words[0])
         {
             case "usi":
-                Console.WriteLine("id name " + Name);
-                Console.WriteLine("id author muzudho");
-                Console.WriteLine("usiok");
+                Console.WriteLine($"""
+                    id name {Name}
+                    id author muzudho
+                    usiok
+                    """);
                 break;
             case "isready":
                 Console.WriteLine("readyok");
@@ -32,7 +34,7 @@ internal class ResignUsiProgram
                 if (words.Length > 1 && words[1] == "mate")
                     Console.WriteLine("checkmate notimplemented");
                 else
-                    Console.WriteLine("bestmove " + ChooseMove());
+                    Console.WriteLine($"bestmove {ChooseMove()}");
                 break;
             case "quit":
                 return false;

@@ -174,8 +174,10 @@ internal static class ForcedMateInThreeRegression
             checkTwoReplyMateInThree: true, checkThreeReplyMateInThree: true, checkMateInThreeWithHistory: true);
         if (safe == null || (repeated.LastScore == 99997 && safe.Value == forbiddenAttack))
             throw new InvalidOperationException("fourth occurrence must not be reported as mate in three");
-        Console.WriteLine("PASS: legal repeated checking move cannot be a three-move mate proof");
-        Console.WriteLine("PASS: history-safe mate, actual repeated-history fixture, fourth-occurrence boundaries and zero budget");
+        Console.WriteLine("""
+            PASS: legal repeated checking move cannot be a three-move mate proof
+            PASS: history-safe mate, actual repeated-history fixture, fourth-occurrence boundaries and zero budget
+            """);
     }
 
     private static string Flip(string move)

@@ -28,28 +28,30 @@ internal static class UsiProtocol
             switch (words[0])
             {
                 case "usi":
-                    Console.WriteLine("id name Kifuwarabe Shogi Maple v0.1.1");
-                    Console.WriteLine("id author muzudho");
-                    Console.WriteLine("option name AvoidPolicyFile type string default <empty>");
-                    Console.WriteLine("option name random-move type check default false");
-                    Console.WriteLine("option name KeepCornerLances type check default false");
-                    Console.WriteLine("option name AdvanceCentralPawns type check default false");
-                    Console.WriteLine("option name AvoidImmediateCapture type check default false");
-                    Console.WriteLine("option name PreferProtectedPawnExchange type check default false");
-                    Console.WriteLine("option name PreferCaptures type spin default 0 min 0 max 2");
-                    Console.WriteLine("option name PreferPromotions type check default false");
-                    Console.WriteLine("option name ImmediateMateFirstPass type check default false");
-                    Console.WriteLine("option name AvoidImmediateMateOnTimeout type check default false");
-                    Console.WriteLine("option name AvoidPerpetualCheckLoss type check default false");
-                    Console.WriteLine("option name ScoreQuietFourfoldRepetition type check default false");
-                    Console.WriteLine("option name ScoreNonPerpetualFourfoldRepetition type check default false");
-                    Console.WriteLine("option name ReviewBishopExchange type check default false");
-                    Console.WriteLine("option name CheckForcedMateInThree type check default false");
-                    Console.WriteLine("option name CheckTwoReplyMateInThree type check default false");
-                    Console.WriteLine("option name CheckThreeReplyMateInThree type check default false");
-                    Console.WriteLine("option name CheckFourReplyMateInThree type check default false");
-                    Console.WriteLine("option name CheckMateInThreeWithHistory type check default false");
-                    Console.WriteLine("usiok");
+                    Console.WriteLine("""
+                        id name Kifuwarabe Shogi Maple v0.1.1
+                        id author muzudho
+                        option name AvoidPolicyFile type string default <empty>
+                        option name random-move type check default false
+                        option name KeepCornerLances type check default false
+                        option name AdvanceCentralPawns type check default false
+                        option name AvoidImmediateCapture type check default false
+                        option name PreferProtectedPawnExchange type check default false
+                        option name PreferCaptures type spin default 0 min 0 max 2
+                        option name PreferPromotions type check default false
+                        option name ImmediateMateFirstPass type check default false
+                        option name AvoidImmediateMateOnTimeout type check default false
+                        option name AvoidPerpetualCheckLoss type check default false
+                        option name ScoreQuietFourfoldRepetition type check default false
+                        option name ScoreNonPerpetualFourfoldRepetition type check default false
+                        option name ReviewBishopExchange type check default false
+                        option name CheckForcedMateInThree type check default false
+                        option name CheckTwoReplyMateInThree type check default false
+                        option name CheckThreeReplyMateInThree type check default false
+                        option name CheckFourReplyMateInThree type check default false
+                        option name CheckMateInThreeWithHistory type check default false
+                        usiok
+                        """);
                     break;
                 case "isready":
                     Console.WriteLine("readyok");
