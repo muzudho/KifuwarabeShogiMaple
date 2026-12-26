@@ -1,10 +1,10 @@
 using System.Globalization;
 
 CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
-if(args.Contains("--probe-protected-pawn-exchange")) { BeginnerPawnExchangeRegression.Run(); return; }
-if(args.Contains("--probe-forced-mate-in-three")) { ForcedMateInThreeRegression.Run(); return; }
-if(args.Contains("--probe-non-perpetual-repetition")) { NonPerpetualRepetitionRegression.Run(); return; }
-if(args.Contains("--probe-bishop-exchange"))
+if (args.Contains("--probe-protected-pawn-exchange")) { BeginnerPawnExchangeRegression.Run(); return; }
+if (args.Contains("--probe-forced-mate-in-three")) { ForcedMateInThreeRegression.Run(); return; }
+if (args.Contains("--probe-non-perpetual-repetition")) { NonPerpetualRepetitionRegression.Run(); return; }
+if (args.Contains("--probe-bishop-exchange"))
 {
     var board = Position.FromCommand("startpos moves 9g9f 9a9b 9f9e 7a7b 8g8f 6a7a 8f8e 7a6a 7g7f".Split(' '));
     var ordinary = board.BestMove(1000);
@@ -32,52 +32,78 @@ if(args.Contains("--probe-bishop-exchange"))
         throw new InvalidOperationException("bishop exchange short deadline");
     Console.WriteLine("PASS: bishop exchange, color reversal, and zero-budget legality");
     return;
-}if(args.Contains("--probe-quiet-repetition")){QuietFourfoldRegression.Run();return;}
-if(args.FirstOrDefault()=="--budget-research")
+}
+if (args.Contains("--probe-quiet-repetition")) { QuietFourfoldRegression.Run(); return; }
+if (args.FirstOrDefault() == "--budget-research")
 {
     BudgetResearch.Run();
     return;
 }
-if(args.FirstOrDefault()=="--avoid-policy")
+if (args.FirstOrDefault() == "--avoid-policy")
 {
-    try { AvoidPolicy.Run(args); }
-    catch(Exception e) when(e is FormatException or System.Text.Json.JsonException or IOException or InvalidOperationException or KeyNotFoundException)
-    { Console.Error.WriteLine(e.Message); Environment.ExitCode=1; }
+    try
+    {
+        AvoidPolicy.Run(args);
+    }
+    catch (Exception e) when (e is FormatException or System.Text.Json.JsonException or IOException or InvalidOperationException or KeyNotFoundException)
+    {
+        Console.Error.WriteLine(e.Message);
+        Environment.ExitCode = 1;
+    }
     return;
 }
-if(args.Contains("--probe-perpetual-check")){PerpetualResearch.Run(args.Length>1?args[1]:null);return;}
-if(args.Contains("--probe-legality"))
+if (args.Contains("--probe-perpetual-check")) { PerpetualResearch.Run(args.Length > 1 ? args[1] : null); return; }
+if (args.Contains("--probe-legality"))
 {
-    int count=0;
-    void Verify(string sfen,string[] moves,bool expected)
+    int count = 0;
+    void Verify(string sfen, string[] moves, bool expected)
     {
-        bool legal=true;try{Position.FromCommand(("sfen "+sfen+" moves "+string.Join(" ",moves)).Split(' '));}
-        catch(FormatException){legal=false;}
-        if(legal!=expected)throw new Exception("legality mismatch: "+string.Join(" ",moves));count++;
+        bool legal = true;
+        try
+        {
+            Position.FromCommand(("sfen " + sfen + " moves " + string.Join(" ", moves)).Split(' '));
+        }
+        catch (FormatException) { legal = false; }
+        if (legal != expected)
+            throw new Exception("legality mismatch: " + string.Join(" ", moves));
+        count++;
     }
-    Verify("k8/4P4/9/9/9/9/9/9/4K4 b - 1",new[]{"5b5a+"},true);
-    Verify("k8/4P4/9/9/9/9/9/9/4K4 b - 1",new[]{"5b5a"},false);
-    Verify("k8/9/9/9/4P4/9/9/9/4K4 b P 1",new[]{"P*5d"},false);
-    Verify("k8/9/9/9/4P4/9/9/9/4K4 b P 1",new[]{"P*4d"},true);
-    Verify("k8/9/9/9/4P4/9/9/9/4K4 b P 1",new[]{"P*4a"},false);
-    Verify("k3r4/9/9/9/9/9/9/4G4/4K4 b - 1",new[]{"5h4h"},false);
-    Verify("k3r4/9/9/9/9/9/9/4G4/4K4 b - 1",new[]{"5h5g"},true);
-    Verify("k3r4/9/9/9/9/9/9/9/4K4 b - 1",new[]{"5i5h"},false);
-    Verify("k3r4/9/9/9/9/9/9/9/4K4 b - 1",new[]{"5i4i"},true);
-    Verify("k8/9/4p4/4R4/9/9/9/9/4K4 b - 1",new[]{"5d5c","9a8a","P*4d"},true);
-    Console.WriteLine("PASS: "+count+" promotion/drop/nifu/king-safety/captured-hand checks");return;
+    Verify("k8/4P4/9/9/9/9/9/9/4K4 b - 1", new[] { "5b5a+" }, true);
+    Verify("k8/4P4/9/9/9/9/9/9/4K4 b - 1", new[] { "5b5a" }, false);
+    Verify("k8/9/9/9/4P4/9/9/9/4K4 b P 1", new[] { "P*5d" }, false);
+    Verify("k8/9/9/9/4P4/9/9/9/4K4 b P 1", new[] { "P*4d" }, true);
+    Verify("k8/9/9/9/4P4/9/9/9/4K4 b P 1", new[] { "P*4a" }, false);
+    Verify("k3r4/9/9/9/9/9/9/4G4/4K4 b - 1", new[] { "5h4h" }, false);
+    Verify("k3r4/9/9/9/9/9/9/4G4/4K4 b - 1", new[] { "5h5g" }, true);
+    Verify("k3r4/9/9/9/9/9/9/9/4K4 b - 1", new[] { "5i5h" }, false);
+    Verify("k3r4/9/9/9/9/9/9/9/4K4 b - 1", new[] { "5i4i" }, true);
+    Verify("k8/9/4p4/4R4/9/9/9/9/4K4 b - 1", new[] { "5d5c", "9a8a", "P*4d" }, true);
+    Console.WriteLine("PASS: " + count + " promotion/drop/nifu/king-safety/captured-hand checks");
+    return;
 }
-if(args.Contains("--probe-budget"))
+if (args.Contains("--probe-budget"))
 {
-    foreach(int limit in new[]{0,1,200})
+    foreach (int limit in new[] { 0, 1, 200 })
     {
-        var b=Position.Start(); var timer=System.Diagnostics.Stopwatch.StartNew();
-        var m=b.BestMove(limit);timer.Stop();
-        if(m is null)throw new Exception("fallback missing");
-        Position.FromCommand(new[]{"startpos","moves",m.Value.ToUsi()});
-        if(limit==0 && (!b.LastTimedOut || b.LastDepth!=0))throw new Exception("zero budget fallback");
-        if(timer.ElapsedMilliseconds>1000)throw new Exception("budget overrun");
-        Console.WriteLine(System.Text.Json.JsonSerializer.Serialize(new {Limit=limit,Move=m.Value.ToUsi(),b.LastDepth,b.LastTimedOut,Ms=timer.ElapsedMilliseconds}));
+        var b = Position.Start();
+        var timer = System.Diagnostics.Stopwatch.StartNew();
+        var m = b.BestMove(limit);
+        timer.Stop();
+        if (m is null)
+            throw new Exception("fallback missing");
+        Position.FromCommand(new[] { "startpos", "moves", m.Value.ToUsi() });
+        if (limit == 0 && (!b.LastTimedOut || b.LastDepth != 0))
+            throw new Exception("zero budget fallback");
+        if (timer.ElapsedMilliseconds > 1000)
+            throw new Exception("budget overrun");
+        Console.WriteLine(System.Text.Json.JsonSerializer.Serialize(new
+        {
+            Limit = limit,
+            Move = m.Value.ToUsi(),
+            b.LastDepth,
+            b.LastTimedOut,
+            Ms = timer.ElapsedMilliseconds
+        }));
     }
     return;
 }
@@ -101,7 +127,8 @@ string? pendingInfo = null;
 while (Console.ReadLine() is { } line)
 {
     var words = line.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
-    if (words.Length == 0) continue;
+    if (words.Length == 0)
+        continue;
     switch (words[0])
     {
         case "usi":
@@ -135,19 +162,60 @@ while (Console.ReadLine() is { } line)
             if (words is ["setoption", "name", "PreferCaptures", "value", var captureValue])
             {
                 if (int.TryParse(captureValue, out var captureMode) && captureMode is >= 0 and <= 2)
-                    beginner = beginner with { PreferCaptures = (CapturePreference)captureMode };
+                    beginner = beginner with
+                    {
+                        PreferCaptures = (CapturePreference)captureMode
+                    };
                 else if (bool.TryParse(captureValue, out var captureEnabled))
-                    beginner = beginner with { PreferCaptures = captureEnabled ? CapturePreference.Any : CapturePreference.Off };
+                    beginner = beginner with
+                    {
+                        PreferCaptures = captureEnabled ? CapturePreference.Any : CapturePreference.Off
+                    };
                 break;
             }
             if (words is ["setoption", "name", var beginnerName, "value", var beginnerValue]
                 && bool.TryParse(beginnerValue, out var beginnerEnabled))
             {
-                if (beginnerName == "KeepCornerLances") { beginner = beginner with { KeepCornerLances = beginnerEnabled }; break; }
-                if (beginnerName == "AdvanceCentralPawns") { beginner = beginner with { AdvanceCentralPawns = beginnerEnabled }; break; }
-                if (beginnerName == "AvoidImmediateCapture") { beginner = beginner with { AvoidImmediateCapture = beginnerEnabled }; break; }
-                if (beginnerName == "PreferProtectedPawnExchange") { beginner = beginner with { PreferProtectedPawnExchange = beginnerEnabled }; break; }
-                if (beginnerName == "PreferPromotions") { beginner = beginner with { PreferPromotions = beginnerEnabled }; break; }
+                if (beginnerName == "KeepCornerLances")
+                {
+                    beginner = beginner with
+                    {
+                        KeepCornerLances = beginnerEnabled
+                    };
+                    break;
+                }
+                if (beginnerName == "AdvanceCentralPawns")
+                {
+                    beginner = beginner with
+                    {
+                        AdvanceCentralPawns = beginnerEnabled
+                    };
+                    break;
+                }
+                if (beginnerName == "AvoidImmediateCapture")
+                {
+                    beginner = beginner with
+                    {
+                        AvoidImmediateCapture = beginnerEnabled
+                    };
+                    break;
+                }
+                if (beginnerName == "PreferProtectedPawnExchange")
+                {
+                    beginner = beginner with
+                    {
+                        PreferProtectedPawnExchange = beginnerEnabled
+                    };
+                    break;
+                }
+                if (beginnerName == "PreferPromotions")
+                {
+                    beginner = beginner with
+                    {
+                        PreferPromotions = beginnerEnabled
+                    };
+                    break;
+                }
             }
             if (words is ["setoption", "name", "CheckMateInThreeWithHistory", "value", var historyMate]
                 && bool.TryParse(historyMate, out var checkHistoryMate))
@@ -228,15 +296,17 @@ while (Console.ReadLine() is { } line)
                 randomMove = enabled;
                 break;
             }
-            if(words.Length>=3 && words[1]=="name" && words[2]=="AvoidPolicyFile")
+            if (words.Length >= 3 && words[1] == "name" && words[2] == "AvoidPolicyFile")
             {
                 try
                 {
-                    string path=words.Length>=5 && words[3]=="value"?string.Join(" ",words[4..]):"";
-                    Position.Policy=path is "" or "<empty>"?null:AvoidPolicy.Load(path);
+                    string path = words.Length >= 5 && words[3] == "value" ? string.Join(" ", words[4..]) : "";
+                    Position.Policy = path is "" or "<empty>" ? null : AvoidPolicy.Load(path);
                 }
-                catch(Exception e) when(e is IOException or FormatException or System.Text.Json.JsonException)
-                { Console.WriteLine("info string policy load failed: "+e.Message); }
+                catch (Exception e) when (e is IOException or FormatException or System.Text.Json.JsonException)
+                {
+                    Console.WriteLine("info string policy load failed: " + e.Message);
+                }
             }
             break;
         case "usinewgame":
@@ -296,8 +366,10 @@ while (Console.ReadLine() is { } line)
 
 void PublishBestMove()
 {
-    if (pending is null) return;
-    if (pendingInfo is not null) Console.WriteLine(pendingInfo);
+    if (pending is null)
+        return;
+    if (pendingInfo is not null)
+        Console.WriteLine(pendingInfo);
     Console.WriteLine(pending);
     pendingInfo = null;
     pending = null;
@@ -308,15 +380,17 @@ static int ThinkBudget(string[] words, bool black)
 {
     long? Value(string key)
     {
-        int index=Array.IndexOf(words,key);
-        return index>=0 && index+1<words.Length && long.TryParse(words[index+1],out long n) && n>=0 ? n : null;
+        int index = Array.IndexOf(words, key);
+        return index >= 0 && index + 1 < words.Length && long.TryParse(words[index + 1], out long n) && n >= 0 ? n : null;
     }
-    long? explicitTime=Value("movetime");
-    if(explicitTime is long ms)return (int)Math.Min(200, ms-ms/10-(ms>0?1:0));
-    long? remaining=Value(black?"btime":"wtime");
-    long overtime=Value("byoyomi")??0, increment=Value(black?"binc":"winc")??0;
-    if(remaining is null && overtime==0 && increment==0)return 200;
+    long? explicitTime = Value("movetime");
+    if (explicitTime is long ms)
+        return (int)Math.Min(200, ms - ms / 10 - (ms > 0 ? 1 : 0));
+    long? remaining = Value(black ? "btime" : "wtime");
+    long overtime = Value("byoyomi") ?? 0, increment = Value(black ? "binc" : "winc") ?? 0;
+    if (remaining is null && overtime == 0 && increment == 0)
+        return 200;
     // 上限を先に絞り、巨大なUSI数値を足してオーバーフローしない。
-    long share=Math.Min(1000,(remaining??0)/30)+Math.Min(1000,overtime)+Math.Min(1000,increment);
-    return (int)Math.Min(200,Math.Max(0,share-share/10-1));
+    long share = Math.Min(1000, (remaining ?? 0) / 30) + Math.Min(1000, overtime) + Math.Min(1000, increment);
+    return (int)Math.Min(200, Math.Max(0, share - share / 10 - 1));
 }

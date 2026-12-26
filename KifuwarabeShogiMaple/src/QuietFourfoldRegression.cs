@@ -16,24 +16,24 @@ internal static class QuietFourfoldRegression
         2d2c 7a6a
         """.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
         Position Root(int ply, bool track) =>
-            Position.FromCommand(new[]{"startpos","moves"}.Concat(moves.Take(ply)).ToArray(),track);
-        var before = Root(90,true);
-        var draw = before.BestMove(1000,scoreQuietFourfoldRepetition:true);
-        if(draw is null || before.LastTimedOut || before.LastScore<=0 || draw.Value.ToUsi() is "2d2c" or "2d2f")
+            Position.FromCommand(new[] { "startpos", "moves" }.Concat(moves.Take(ply)).ToArray(), track);
+        var before = Root(90, true);
+        var draw = before.BestMove(1000, scoreQuietFourfoldRepetition: true);
+        if (draw is null || before.LastTimedOut || before.LastScore <= 0 || draw.Value.ToUsi() is "2d2c" or "2d2f")
             throw new Exception("Advance while the position is favourable");
-        var defender = Root(91,true);
-        var chosen = defender.BestMove(1000,scoreQuietFourfoldRepetition:true);
-        if(chosen?.ToUsi()!="7a6a" || defender.LastScore!=0 || defender.LastTimedOut)
+        var defender = Root(91, true);
+        var chosen = defender.BestMove(1000, scoreQuietFourfoldRepetition: true);
+        if (chosen?.ToUsi() != "7a6a" || defender.LastScore != 0 || defender.LastTimedOut)
             throw new Exception("A completed quiet repetition is a draw");
-        var old = Root(91,false);
+        var old = Root(91, false);
         var off = old.BestMove(1000);
-        if(off is null || !old.AllLegalMoves().Contains(off.Value))
+        if (off is null || !old.AllLegalMoves().Contains(off.Value))
             throw new Exception("The disabled option must retain a legal move");
-        var early = Root(20,true);
-        var earlyOff = Root(20,false);
-        var a=early.BestMove(1000,scoreQuietFourfoldRepetition:true);
-        var b=earlyOff.BestMove(1000);
-        if(a!=b || early.LastScore!=earlyOff.LastScore || early.LastTimedOut || earlyOff.LastTimedOut)
+        var early = Root(20, true);
+        var earlyOff = Root(20, false);
+        var a = early.BestMove(1000, scoreQuietFourfoldRepetition: true);
+        var b = earlyOff.BestMove(1000);
+        if (a != b || early.LastScore != earlyOff.LastScore || early.LastTimedOut || earlyOff.LastTimedOut)
             throw new Exception("Ordinary position was changed");
         Console.WriteLine("PASS: quiet third/fourth repetition, opponent reply, and ordinary position");
     }

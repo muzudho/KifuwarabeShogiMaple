@@ -4,6 +4,8 @@
 
 ## 実配置と境界
 
+ソリューション `KifuwarabeShogiMaple.slnx` はリポジトリーのルートに置き、プロジェクトは `KifuwarabeShogiMaple/` にまとめる。C#ソースは同プロジェクトの `src/` 専用。今後は `KifuwarabeShogiMaple/src/Position.cs`、`KifuwarabeShogiMaple/src/Program.cs` などを参照・編集する。`.csproj`、`bin/`、`obj/` はプロジェクトフォルダー直下にあり、ソースのコンパイル対象は `src/**/*.cs`。過去の研究記録の配置は当時のもの。隔離コピーを作る場合も現在のプロジェクトフォルダーをコピー元にする。
+
 2026-12-05 利用者指定の「当然予算法」は [ObviousBudgetMethod.md](ObviousBudgetMethod.md) を参照。予算だけの増加とアルゴリズム変更の効果をA/A′/Bで分ける。隔離の `--budget-research` と `Scripts/Compare-Budgets.py` を追加したが、実戦８系とは別の基準実装で、初回試験だけでは配布しない。次回研究では同書の保留評価結果と採用条件を確認する。
 
 - 実配置ルートは D:/Projects/KifuwarabeShogiMapleBots/remote-match-switch。表示名は Kifuwarabe Shogi Maple Engine Switching。

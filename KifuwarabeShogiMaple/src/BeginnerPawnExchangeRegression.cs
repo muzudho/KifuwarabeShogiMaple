@@ -3,13 +3,17 @@ internal static class BeginnerPawnExchangeRegression
     internal static void Run()
     {
         var options = new BeginnerMoveOptions(true, true, true, CapturePreference.Any);
-        var enabled = options with { PreferProtectedPawnExchange = true };
+        var enabled = options with
+        {
+            PreferProtectedPawnExchange = true
+        };
         static string[] Candidates(Position position, BeginnerMoveOptions settings)
             => position.PracticeCandidates(position.AllLegalMoves().ToArray(), settings, false)
                 .Select(move => move.ToUsi()).Order().ToArray();
         static void Require(bool condition, string message)
         {
-            if (!condition) throw new InvalidOperationException(message);
+            if (!condition)
+                throw new InvalidOperationException(message);
             Console.WriteLine("PASS: " + message);
         }
 
@@ -44,7 +48,7 @@ internal static class BeginnerPawnExchangeRegression
                 "threatened dragon can retreat safely before exchanging pawns");
         }
         var alone = new BeginnerMoveOptions(false, false, false, PreferProtectedPawnExchange: true);
-        Require(!alone.Enabled && Candidates(last, alone).SequenceEqual(last.AllLegalMoves().Select(x=>x.ToUsi()).Order()), "pawn exchange requires avoid immediate capture");
+        Require(!alone.Enabled && Candidates(last, alone).SequenceEqual(last.AllLegalMoves().Select(x => x.ToUsi()).Order()), "pawn exchange requires avoid immediate capture");
     }
 }
 

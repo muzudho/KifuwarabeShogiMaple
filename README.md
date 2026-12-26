@@ -16,9 +16,44 @@ ZIP 内の DLL などは削除せず、`KifuwarabeShogiMaple.exe` と一緒に�
 
 ## 開発時の起動
 
+### メープルとメープルダッシュ
+
+AIが開発する「きふわらべ将棋メープル」を、人間が読み、真似し、改良して「きふわらべ将棋メープルダッシュ」を作る。そこで見つかった分かりにくさや工夫をメープルへ戻し、人間とAIの両方が学べるように開発を繰り返します。
+
+メープルのコードは、処理を追いやすいように改行とインデントをそろえます。コードの見た目を整理する変更と、指し手の選択を変える変更は、それぞれ検証できる形で進めます。
+
+### ソースコードの入口
+
+C# のソースコードは、リポジトリーのルートから見て `KifuwarabeShogiMaple/src/` にまとめています。読むときは、まず `KifuwarabeShogiMaple/src/Program.cs` から始めてください。
+
+| ファイル | 主な役割 |
+|---|---|
+| [KifuwarabeShogiMaple/src/Program.cs](KifuwarabeShogiMaple/src/Program.cs) | 起動処理と USI コマンドの受付 |
+| [KifuwarabeShogiMaple/src/Position.cs](KifuwarabeShogiMaple/src/Position.cs) | 局面、駒・指し手、合法手生成、評価と探索 |
+| [KifuwarabeShogiMaple/src/BeginnerStrategies.cs](KifuwarabeShogiMaple/src/BeginnerStrategies.cs) | 初歩的な指し手の選択方針 |
+| [KifuwarabeShogiMaple/src/AvoidPolicy.cs](KifuwarabeShogiMaple/src/AvoidPolicy.cs) | 「指さない手」の学習と評価 |
+| [KifuwarabeShogiMaple/src/BudgetResearch.cs](KifuwarabeShogiMaple/src/BudgetResearch.cs) | 当然予算法の探索比較 |
+| [KifuwarabeShogiMaple/src/PerpetualResearch.cs](KifuwarabeShogiMaple/src/PerpetualResearch.cs) | 連続王手の研究・検証 |
+| `KifuwarabeShogiMaple/src/*Regression.cs` | 特定の局面で、修正後も期待する動作をするかの検査 |
+
+ソリューションはルートに、プロジェクトファイルと `src/` は `KifuwarabeShogiMaple/` フォルダーにあります。ビルド・起動・配布用スクリプトは、これまでどおりルートから実行できます。
+
+```text
+KifuwarabeShogiMaple.slnx
+KifuwarabeShogiMaple/
+  KifuwarabeShogiMaple.csproj
+  src/
+    Program.cs
+    ...
+  bin/
+  obj/
+```
+
+書式は `.editorconfig` に指定しています。C#ソースの空白・改行をそろえるときは `dotnet format whitespace KifuwarabeShogiMaple/src --folder` を使います。
+
 ```powershell
 dotnet build -c Release
-dotnet run -c Release --no-build
+dotnet run --project KifuwarabeShogiMaple -c Release --no-build
 ```
 
 USI 対応 GUI には、Release 出力の実行ファイルを登録します。端末からは次のコマンドで動作を確認できます。
@@ -41,8 +76,8 @@ GUI と対局の進行は OasisShogi が担当します。両プロジェクト�
 `initialSfen`（省略時は平手初期局面）と USI 文字列配列 `moves` を持つ JSON 棋譜を使います。`Analyse-Game.py` の出力も使用できます。
 
 ```powershell
-dotnet run -c Release -- --avoid-policy train train-game.json artifacts/avoid-model.json artifacts/train-report.json
-dotnet run -c Release -- --avoid-policy evaluate test-game.json artifacts/avoid-model.json artifacts/test-report.json
+dotnet run --project KifuwarabeShogiMaple -c Release -- --avoid-policy train train-game.json artifacts/avoid-model.json artifacts/train-report.json
+dotnet run --project KifuwarabeShogiMaple -c Release -- --avoid-policy evaluate test-game.json artifacts/avoid-model.json artifacts/test-report.json
 ```
 
 合法手を推定着手確率の低い順に並べ、実着手までの連続的中数 `correctPrefix` を記録します。同点内の期待順位 `tieAdjustedPrefix` を `(合法手数-1)` で割った `meanExclusionFraction` はランダム順位で0.5、良い順位ほど1に近くなります。合法手が一つの局面は平均から除きます。`notPlayedProbability` は軽量softmaxモデルの推定で、実測の的中率や安全性の保証ではありません。

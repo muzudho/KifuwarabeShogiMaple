@@ -1,4 +1,7 @@
-internal enum CapturePreference { Off, Any, AvoidLosingExchange }
+internal enum CapturePreference
+{
+    Off, Any, AvoidLosingExchange
+}
 
 internal readonly record struct BeginnerMoveOptions(bool KeepCornerLances, bool AdvanceCentralPawns, bool AvoidImmediateCapture, CapturePreference PreferCaptures = CapturePreference.Off, bool PreferPromotions = false, bool PreferProtectedPawnExchange = false)
 {
@@ -8,7 +11,10 @@ internal readonly record struct BeginnerMoveOptions(bool KeepCornerLances, bool 
 
 internal sealed partial class Position
 {
-    private int GamePly { get; set; }
+    private int GamePly
+    {
+        get; set;
+    }
 
     internal bool IsImmediateMate(Move move)
     {
@@ -22,7 +28,8 @@ internal sealed partial class Position
         if (immediateMateFirstPass)
         {
             var mates = legal.Where(IsImmediateMate).ToArray();
-            if (mates.Length != 0) return mates;
+            if (mates.Length != 0)
+                return mates;
         }
         return BeginnerCandidates(legal, options);
     }
@@ -30,7 +37,8 @@ internal sealed partial class Position
     // Each strategy is optional. Never remove the last legal move.
     internal Move[] BeginnerCandidates(Move[] legal, BeginnerMoveOptions options)
     {
-        if (!options.Enabled || legal.Length == 0) return legal;
+        if (!options.Enabled || legal.Length == 0)
+            return legal;
         var candidates = options.PreferPromotions ? FilterPromotionChoices(legal) : legal;
         if (options.PreferCaptures == CapturePreference.AvoidLosingExchange)
             candidates = Prefer(candidates, move => !IsLosingCapture(move));
@@ -44,7 +52,8 @@ internal sealed partial class Position
                 && !AllowsImmediateMajorCapture(move)
                 && (board[move.To].Exists || !Apply(move).CanCaptureImmediately(move.To))))
             {
-                foreach (var move in exposed) exchangeMoves.Remove(move);
+                foreach (var move in exposed)
+                    exchangeMoves.Remove(move);
             }
         }
         if (options.AvoidImmediateCapture)
@@ -53,7 +62,8 @@ internal sealed partial class Position
         if (options.PreferCaptures != CapturePreference.Off)
             candidates = Prefer(candidates, move => board[move.To].Exists);
 
-        if (InCheck(black)) return candidates;
+        if (InCheck(black))
+            return candidates;
         if (exchangeMoves is { Count: > 0 } && !candidates.Any(move => board[move.To].Exists))
             candidates = Prefer(candidates, exchangeMoves.Contains);
 
@@ -77,7 +87,8 @@ internal sealed partial class Position
             var piece = after.board[square];
             if (piece.Black == black
                 && piece.Kind is PieceKind.Rook or PieceKind.Bishop or PieceKind.Dragon or PieceKind.Horse
-                && after.CanCaptureImmediately(square)) return true;
+                && after.CanCaptureImmediately(square))
+                return true;
         }
         return false;
     }
@@ -85,24 +96,30 @@ internal sealed partial class Position
     // 歩を突いた先で相手の歩が取ってきても、安全に取り返せる場合だけ歩交換を許す。
     private bool IsProtectedPawnExchange(Move move)
     {
-        if (move.Drop != PieceKind.Empty || move.Promote || board[move.From].Kind != PieceKind.Pawn || board[move.To].Exists) return false;
+        if (move.Drop != PieceKind.Empty || move.Promote || board[move.From].Kind != PieceKind.Pawn || board[move.To].Exists)
+            return false;
         var after = Apply(move);
         var captures = after.LegalMoves().Where(reply => reply.To == move.To).ToArray();
-        if (captures.Length == 0) return false;
+        if (captures.Length == 0)
+            return false;
         foreach (var capture in captures)
         {
             CheckSearchTime();
-            if (after.board[capture.From].Kind != PieceKind.Pawn || capture.Promote) return false;
+            if (after.board[capture.From].Kind != PieceKind.Pawn || capture.Promote)
+                return false;
             var reply = after.Apply(capture);
-            if (!reply.LegalMoves().Any(recapture => recapture.To == move.To && !reply.Apply(recapture).CanCaptureImmediately(move.To))) return false;
+            if (!reply.LegalMoves().Any(recapture => recapture.To == move.To && !reply.Apply(recapture).CanCaptureImmediately(move.To)))
+                return false;
         }
         return true;
     }
     // Compare the pieces as they stand before the exchange, including existing promotions.
     private bool IsLosingCapture(Move move)
     {
-        if (!board[move.To].Exists) return false;
-        if (ExchangePieceRank(board[move.From].Kind) <= ExchangePieceRank(board[move.To].Kind)) return false;
+        if (!board[move.To].Exists)
+            return false;
+        if (ExchangePieceRank(board[move.From].Kind) <= ExchangePieceRank(board[move.To].Kind))
+            return false;
         return Apply(move).CanCaptureImmediately(move.To);
     }
 
@@ -132,7 +149,10 @@ internal sealed partial class Position
         return legal.Where(move =>
         {
             CheckSearchTime();
-            if (move.Drop != PieceKind.Empty || !available.Contains(move with { Promote = !move.Promote }))
+            if (move.Drop != PieceKind.Empty || !available.Contains(move with
+            {
+                Promote = !move.Promote
+            }))
                 return true;
 
             var preferred = board[move.From].Kind switch
@@ -149,15 +169,21 @@ internal sealed partial class Position
     // Preserve a knight's jump when it attacks an enemy piece or covers a square next to the enemy king.
     private bool KnightHasUsefulUnpromotedAttack(Move move)
     {
-        var after = Apply(move with { Promote = false });
+        var after = Apply(move with
+        {
+            Promote = false
+        });
         var knight = after.board[move.To];
         var king = Array.IndexOf(after.board, new Piece(PieceKind.King, !black));
         for (int target = 0; target < after.board.Length; target++)
         {
-            if (!after.CanReach(knight, move.To, target)) continue;
+            if (!after.CanReach(knight, move.To, target))
+                continue;
             var piece = after.board[target];
-            if (piece.Exists && piece.Black != black) return true;
-            if (Math.Abs(target / 9 - king / 9) <= 1 && Math.Abs(target % 9 - king % 9) <= 1) return true;
+            if (piece.Exists && piece.Black != black)
+                return true;
+            if (Math.Abs(target / 9 - king / 9) <= 1 && Math.Abs(target % 9 - king % 9) <= 1)
+                return true;
         }
         return false;
     }
@@ -168,7 +194,8 @@ internal sealed partial class Position
         foreach (var move in candidates)
         {
             CheckSearchTime();
-            if (predicate(move)) preferred.Add(move);
+            if (predicate(move))
+                preferred.Add(move);
         }
         return preferred.Count == 0 ? candidates : preferred.ToArray();
     }
@@ -196,15 +223,19 @@ internal sealed partial class Position
     // Test only legal captures of the destination, including moves that must promote.
     private bool CanCaptureImmediately(int target)
     {
-        if (!board[target].Exists || board[target].Black == black || board[target].Kind == PieceKind.King) return false;
+        if (!board[target].Exists || board[target].Black == black || board[target].Kind == PieceKind.King)
+            return false;
         for (int from = 0; from < board.Length; from++)
         {
             CheckSearchTime();
             var piece = board[from];
-            if (!piece.Exists || piece.Black != black || !CanReach(piece, from, target)) continue;
+            if (!piece.Exists || piece.Black != black || !CanReach(piece, from, target))
+                continue;
             bool promote = DeadRank(piece.Kind, FarRank(target));
-            if (promote && (Promoted(piece.Kind) == PieceKind.Empty || (FarRank(from) >= 3 && FarRank(target) >= 3))) continue;
-            if (!Apply(new Move(from, target, Promote: promote)).InCheck(black)) return true;
+            if (promote && (Promoted(piece.Kind) == PieceKind.Empty || (FarRank(from) >= 3 && FarRank(target) >= 3)))
+                continue;
+            if (!Apply(new Move(from, target, Promote: promote)).InCheck(black))
+                return true;
         }
         return false;
     }

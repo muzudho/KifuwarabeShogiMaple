@@ -1,6 +1,9 @@
 using System.Globalization;
 
-internal enum PieceKind { Empty, Pawn, Lance, Knight, Silver, Gold, Bishop, Rook, King, Tokin, PromotedLance, PromotedKnight, PromotedSilver, Horse, Dragon }
+internal enum PieceKind
+{
+    Empty, Pawn, Lance, Knight, Silver, Gold, Bishop, Rook, King, Tokin, PromotedLance, PromotedKnight, PromotedSilver, Horse, Dragon
+}
 
 internal readonly record struct Piece(PieceKind Kind, bool Black)
 {
@@ -50,17 +53,24 @@ internal sealed partial class Position
             state.GamePly = number - 1;
             cursor = 5;
         }
-        else throw new FormatException("Expected position startpos or position sfen.");
+        else
+            throw new FormatException("Expected position startpos or position sfen.");
 
         var repetitionHistory = trackRepetitions ? new List<RepetitionEntry> { new(state.ResearchKey, null, false) } : null;
-        if (cursor == words.Length) { state.repetitionHistory=repetitionHistory; return state; }
-        if (words[cursor++] != "moves") throw new FormatException("Expected moves after the position.");
+        if (cursor == words.Length)
+        {
+            state.repetitionHistory = repetitionHistory;
+            return state;
+        }
+        if (words[cursor++] != "moves")
+            throw new FormatException("Expected moves after the position.");
         for (; cursor < words.Length; cursor++)
         {
             var found = false;
             foreach (var move in state.LegalMoves())
             {
-                if (move.ToUsi() != words[cursor]) continue;
+                if (move.ToUsi() != words[cursor])
+                    continue;
                 bool mover = state.black;
                 state = state.Apply(move);
                 if (repetitionHistory != null)
@@ -68,9 +78,11 @@ internal sealed partial class Position
                 found = true;
                 break;
             }
-            if (!found) throw new FormatException($"Illegal move: {words[cursor]}");
+            if (!found)
+                throw new FormatException($"Illegal move: {words[cursor]}");
         }
-        state.repetitionHistory=repetitionHistory; return state;
+        state.repetitionHistory = repetitionHistory;
+        return state;
     }
 
     private static Position ReadSfen(string placement, string turn, string inventory)
@@ -97,12 +109,15 @@ internal sealed partial class Position
                     continue;
                 }
                 var kind = ReadPiece(symbol);
-                if (promote) kind = Promoted(kind);
-                if (kind == PieceKind.Empty || file >= 9) throw new FormatException("Invalid SFEN rank.");
+                if (promote)
+                    kind = Promoted(kind);
+                if (kind == PieceKind.Empty || file >= 9)
+                    throw new FormatException("Invalid SFEN rank.");
                 board[rank * 9 + file++] = new(kind, char.IsUpper(symbol));
                 promote = false;
             }
-            if (file != 9 || promote) throw new FormatException("Invalid SFEN rank width.");
+            if (file != 9 || promote)
+                throw new FormatException("Invalid SFEN rank width.");
         }
         if (board.Count(p => p.Kind == PieceKind.King && p.Black) != 1 ||
             board.Count(p => p.Kind == PieceKind.King && !p.Black) != 1)
@@ -115,47 +130,66 @@ internal sealed partial class Position
                 if (symbol is >= '0' and <= '9')
                 {
                     count = count * 10 + symbol - '0';
-                    if (count is < 1 or > 18) throw new FormatException("Invalid SFEN hand count.");
+                    if (count is < 1 or > 18)
+                        throw new FormatException("Invalid SFEN hand count.");
                     continue;
                 }
                 var kind = ReadPiece(symbol);
-                if (kind is PieceKind.Empty or PieceKind.King) throw new FormatException("Invalid piece in hand.");
+                if (kind is PieceKind.Empty or PieceKind.King)
+                    throw new FormatException("Invalid piece in hand.");
                 ref var quantity = ref hands[Side(char.IsUpper(symbol)), (int)kind];
-                if (quantity != 0) throw new FormatException("Duplicate SFEN hand piece.");
+                if (quantity != 0)
+                    throw new FormatException("Duplicate SFEN hand piece.");
                 quantity = Math.Max(1, count);
                 count = 0;
             }
-            if (count != 0) throw new FormatException("SFEN hand count needs a piece.");
+            if (count != 0)
+                throw new FormatException("SFEN hand count needs a piece.");
         }
         return new(board, hands, turn == "b");
     }
 
     public bool BlackToMove => black;
-    public static AvoidPolicy? Policy { get; set; }
+    public static AvoidPolicy? Policy
+    {
+        get; set;
+    }
     public IEnumerable<Move> AllLegalMoves() => LegalMoves();
     public Position After(Move move) => Apply(move);
     internal int ResearchEvaluation => Material(black);
     internal bool ResearchInCheck => InCheck(black);
     // 子局面を評価せず、手の捕獲・成り情報だけで順序を決める。
-    internal int ResearchOrderScore(Move move) => PieceValues[(int)board[move.To].Kind]*2 +
-        (move.Promote ? PieceValues[(int)Promoted(board[move.From].Kind)]-PieceValues[(int)board[move.From].Kind] : 0);
+    internal int ResearchOrderScore(Move move) => PieceValues[(int)board[move.To].Kind] * 2 +
+        (move.Promote ? PieceValues[(int)Promoted(board[move.From].Kind)] - PieceValues[(int)board[move.From].Kind] : 0);
     internal string ResearchKey => (black ? "b:" : "w:") +
-        string.Join(',', board.Select(p => (p.Black ? 1 : -1)*(int)p.Kind)) + ":" +
+        string.Join(',', board.Select(p => (p.Black ? 1 : -1) * (int)p.Kind)) + ":" +
         string.Join(',', hands.Cast<int>());
     public string[] PolicyFeatures(Move move)
     {
-        int Orient(int square) => black ? square : 80-square;
+        int Orient(int square) => black ? square : 80 - square;
         var piece = move.Drop != PieceKind.Empty ? move.Drop : board[move.From].Kind;
         return ["piece:"+piece, "to:"+piece+":"+Orient(move.To),
             "from:"+piece+":"+(move.From < 0 ? -1 : Orient(move.From)),
             "capture:"+board[move.To].Kind, "promote:"+move.Promote,
             "drop:"+(move.Drop != PieceKind.Empty), "check:"+Apply(move).InCheck(!black)];
     }
-    public int LastScore { get; private set; }
-    public long LastNodes { get; private set; }
+    public int LastScore
+    {
+        get; private set;
+    }
+    public long LastNodes
+    {
+        get; private set;
+    }
     [ThreadStatic] private static long? searchDeadline;
-    public int LastDepth { get; private set; }
-    public bool LastTimedOut { get; private set; }
+    public int LastDepth
+    {
+        get; private set;
+    }
+    public bool LastTimedOut
+    {
+        get; private set;
+    }
     private static void CheckSearchTime()
     {
         if (searchDeadline is long d && System.Diagnostics.Stopwatch.GetTimestamp() >= d)
@@ -167,13 +201,15 @@ internal sealed partial class Position
 
     internal IReadOnlySet<Move> PerpetualCheckLossMoves()
     {
-        if (repetitionHistory == null) return new HashSet<Move>();
+        if (repetitionHistory == null)
+            return new HashSet<Move>();
         // 自分が最後に王手を掛けなかった手の直後から、同一局面が３回必要。
         var start = repetitionHistory.FindLastIndex(entry => entry.MoverBlack == black && !entry.Check);
         var repeated = repetitionHistory.Skip(Math.Max(0, start))
             .GroupBy(entry => entry.Key).Where(group => group.Count() >= 3)
             .Select(group => group.Key).ToHashSet();
-        if (repeated.Count == 0) return new HashSet<Move>();
+        if (repeated.Count == 0)
+            return new HashSet<Move>();
 
         bool WouldLose(Position state)
         {
@@ -184,9 +220,10 @@ internal sealed partial class Position
         var rejected = new HashSet<Move>();
         foreach (var move in LegalMoves())
         {
-            var next=Apply(move);
-            if (!next.InCheck(!black)) continue;
-            if (WouldLose(next) || next.LegalMoves().Any(reply=>WouldLose(next.Apply(reply))))
+            var next = Apply(move);
+            if (!next.InCheck(!black))
+                continue;
+            if (WouldLose(next) || next.LegalMoves().Any(reply => WouldLose(next.Apply(reply))))
                 rejected.Add(move);
         }
         return rejected;
@@ -194,11 +231,13 @@ internal sealed partial class Position
 
     internal IEnumerable<Move> RootMoves(bool avoidPerpetualCheckLoss)
     {
-        if (!avoidPerpetualCheckLoss) return LegalMoves();
-        var rejected=PerpetualCheckLossMoves();
-        if (rejected.Count==0) return LegalMoves();
-        var alternatives=LegalMoves().Where(move=>!rejected.Contains(move)).ToArray();
-        return alternatives.Length>0?alternatives:LegalMoves();
+        if (!avoidPerpetualCheckLoss)
+            return LegalMoves();
+        var rejected = PerpetualCheckLossMoves();
+        if (rejected.Count == 0)
+            return LegalMoves();
+        var alternatives = LegalMoves().Where(move => !rejected.Contains(move)).ToArray();
+        return alternatives.Length > 0 ? alternatives : LegalMoves();
     }
 
     // 次の局面を追加した時点で同一局面が４回にならないことを確かめる。
@@ -208,8 +247,12 @@ internal sealed partial class Position
 
     public Move? BestMove(int milliseconds = 200, bool immediateMateFirstPass = false, bool avoidImmediateMateOnTimeout = false, bool avoidPerpetualCheckLoss = false, bool scoreQuietFourfoldRepetition = false, bool reviewBishopExchange = false, bool checkForcedMateInThree = false, bool checkTwoReplyMateInThree = false, BeginnerMoveOptions beginner = default, bool checkThreeReplyMateInThree = false, bool checkMateInThreeWithHistory = false, bool checkFourReplyMateInThree = false, bool scoreNonPerpetualFourfoldRepetition = false)
     {
-        if (milliseconds < 0 || milliseconds > 1000) throw new ArgumentOutOfRangeException(nameof(milliseconds));
-        LastNodes=0; LastScore=0; LastDepth=0; LastTimedOut=false;
+        if (milliseconds < 0 || milliseconds > 1000)
+            throw new ArgumentOutOfRangeException(nameof(milliseconds));
+        LastNodes = 0;
+        LastScore = 0;
+        LastDepth = 0;
+        LastTimedOut = false;
         // 時間切れでも未検証手やresignへ置換せず、最初の合法手を保持する。
         var budgetStart = System.Diagnostics.Stopwatch.GetTimestamp();
         Move[]? checkedRoots = null;
@@ -225,7 +268,8 @@ internal sealed partial class Position
                 if (rejected.Count > 0)
                 {
                     var alternatives = LegalMoves().Where(move => !rejected.Contains(move)).ToArray();
-                    if (alternatives.Length > 0) checkedRoots = alternatives;
+                    if (alternatives.Length > 0)
+                        checkedRoots = alternatives;
                 }
             }
             catch (TimeoutException) { }
@@ -234,13 +278,17 @@ internal sealed partial class Position
         if (beginner.Enabled && milliseconds >= 4)
         {
             searchDeadline = budgetStart + (long)(milliseconds / 4.0 / 1000 * System.Diagnostics.Stopwatch.Frequency);
-            try { checkedRoots = PracticeCandidates(checkedRoots ?? LegalMoves().ToArray(), beginner, immediateMateFirstPass); }
+            try
+            {
+                checkedRoots = PracticeCandidates(checkedRoots ?? LegalMoves().ToArray(), beginner, immediateMateFirstPass);
+            }
             catch (TimeoutException) { }
             finally { searchDeadline = previousDeadline; }
         }
-        Move? best=(checkedRoots ?? LegalMoves()).Select(m=>(Move?)m).FirstOrDefault();
-        if (best is null) return null;
-        LastScore=Apply(best.Value).Material(black);
+        Move? best = (checkedRoots ?? LegalMoves()).Select(m => (Move?)m).FirstOrDefault();
+        if (best is null)
+            return null;
+        LastScore = Apply(best.Value).Material(black);
         var quietRepeated = scoreQuietFourfoldRepetition && repetitionHistory != null
             ? repetitionHistory.Skip(repetitionHistory.FindLastIndex(entry => entry.Check) + 1)
                 .GroupBy(entry => entry.Key).Where(group => group.Count() >= 3)
@@ -264,16 +312,21 @@ internal sealed partial class Position
             {
                 if (previous != null && !previous.ResearchInCheck)
                 {
-                    if (black) quiet.BlackQuiet = true;
-                    else quiet.WhiteQuiet = true;
+                    if (black)
+                        quiet.BlackQuiet = true;
+                    else
+                        quiet.WhiteQuiet = true;
                 }
                 if (!next.ResearchInCheck)
                 {
                     bool mover = previous == null ? black : !black;
-                    if (mover) quiet.BlackQuiet = true;
-                    else quiet.WhiteQuiet = true;
+                    if (mover)
+                        quiet.BlackQuiet = true;
+                    else
+                        quiet.WhiteQuiet = true;
                 }
-                if (quiet.BlackQuiet && quiet.WhiteQuiet) return true;
+                if (quiet.BlackQuiet && quiet.WhiteQuiet)
+                    return true;
             }
             return quietRepeated is { Count: > 0 } && quietRepeated.Contains(next.ResearchKey)
                 && (previous == null || !previous.ResearchInCheck);
@@ -283,20 +336,28 @@ internal sealed partial class Position
         int score2 = int.MinValue;
         bool fallbackAllowsMate = false;
         var forcedReplies = checkForcedMateInThree ? new List<(Move Attack, Position FirstReply, Position? SecondReply, Position? ThirdReply, Position? FourthReply)>() : null;
-        var prior=searchDeadline;
-        searchDeadline=(avoidPerpetualCheckLoss || scoreQuietFourfoldRepetition || scoreNonPerpetualFourfoldRepetition || beginner.Enabled ? budgetStart : System.Diagnostics.Stopwatch.GetTimestamp())+(long)(milliseconds/1000.0*System.Diagnostics.Stopwatch.Frequency);
+        var prior = searchDeadline;
+        searchDeadline = (avoidPerpetualCheckLoss || scoreQuietFourfoldRepetition || scoreNonPerpetualFourfoldRepetition || beginner.Enabled ? budgetStart : System.Diagnostics.Stopwatch.GetTimestamp()) + (long)(milliseconds / 1000.0 * System.Diagnostics.Stopwatch.Frequency);
         try
         {
-            var roots=new List<Move>(); int score1=int.MinValue;
-            foreach(var move in checkedRoots ?? LegalMoves())
+            var roots = new List<Move>();
+            int score1 = int.MinValue;
+            foreach (var move in checkedRoots ?? LegalMoves())
             {
-                CheckSearchTime(); roots.Add(move); LastNodes++;
+                CheckSearchTime();
+                roots.Add(move);
+                LastNodes++;
                 var next = Apply(move);
                 bool checksKing = next.InCheck(!black);
                 if (OrdinaryDraw(next))
                 {
                     drawMoves!.Add(move);
-                    if (0 > score1) { score1 = 0; best = move; LastScore = 0; }
+                    if (0 > score1)
+                    {
+                        score1 = 0;
+                        best = move;
+                        LastScore = 0;
+                    }
                     continue;
                 }
                 if (immediateMateFirstPass && checksKing && !next.LegalMoves().Any())
@@ -306,40 +367,51 @@ internal sealed partial class Position
                     return move;
                 }
                 int score = next.Material(black) + (checksKing ? 20 : 0);
-                if(score>score1){score1=score;best=move;LastScore=score;}
+                if (score > score1)
+                {
+                    score1 = score;
+                    best = move;
+                    LastScore = score;
+                }
             }
-            LastDepth=1;
-            var penalties = Policy?.Penalties(this, roots) ?? new Dictionary<Move,int>();
+            LastDepth = 1;
+            var penalties = Policy?.Penalties(this, roots) ?? new Dictionary<Move, int>();
             if (penalties.Count > 0)
             {
                 int ShallowScore(Move move) => drawMoves?.Contains(move) == true ? 0
-                    : Apply(move).Material(black)+(Apply(move).InCheck(!black)?20:0)+penalties[move];
+                    : Apply(move).Material(black) + (Apply(move).InCheck(!black) ? 20 : 0) + penalties[move];
                 best = roots.OrderByDescending(ShallowScore).First();
                 LastScore = ShallowScore(best.Value);
             }
             deeper = best;
-            foreach(var move in roots)
+            foreach (var move in roots)
             {
                 CheckSearchTime();
                 if (drawMoves?.Contains(move) == true)
                 {
-                    if (0 > score2) { score2 = 0; deeper = move; }
+                    if (0 > score2)
+                    {
+                        score2 = 0;
+                        deeper = move;
+                    }
                     continue;
                 }
-                var next=Apply(move);
-                int worst=int.MaxValue;
-                bool any=false, worstIsDraw=false;
+                var next = Apply(move);
+                int worst = int.MaxValue;
+                bool any = false, worstIsDraw = false;
                 bool checkCandidate = forcedReplies != null && next.InCheck(!black);
                 int replyCount = 0;
                 Position? firstReply = null;
                 Position? secondReply = null;
                 Position? thirdReply = null;
                 Position? fourthReply = null;
-                bool canReplyDraw=drawMoves != null;
-                foreach(var reply in next.LegalMoves())
+                bool canReplyDraw = drawMoves != null;
+                foreach (var reply in next.LegalMoves())
                 {
-                    CheckSearchTime();any=true;LastNodes++;
-                    var after=next.Apply(reply);
+                    CheckSearchTime();
+                    any = true;
+                    LastNodes++;
+                    var after = next.Apply(reply);
                     if (checkCandidate)
                     {
                         replyCount++;
@@ -368,23 +440,37 @@ internal sealed partial class Position
                         }
                     }
                     // 詰みを通常の駒損へ丸めない。相手の応手後は自分の手番。
-                    bool replyDraw=canReplyDraw && OrdinaryDraw(after, next);
-                    int value=replyDraw ? 0 : after.InCheck(black) && !after.LegalMoves().Any()
-                        ? -100000 : after.Material(black)+(after.InCheck(!black)?20:0);
-                    if (value < worst) { worst = value; worstIsDraw = replyDraw; }
-                    else if (value == worst && replyDraw) worstIsDraw = true;
+                    bool replyDraw = canReplyDraw && OrdinaryDraw(after, next);
+                    int value = replyDraw ? 0 : after.InCheck(black) && !after.LegalMoves().Any()
+                        ? -100000 : after.Material(black) + (after.InCheck(!black) ? 20 : 0);
+                    if (value < worst)
+                    {
+                        worst = value;
+                        worstIsDraw = replyDraw;
+                    }
+                    else if (value == worst && replyDraw)
+                        worstIsDraw = true;
                 }
-                if(!any)worst=next.InCheck(!black)?100000:next.Material(black);
+                if (!any)
+                    worst = next.InCheck(!black) ? 100000 : next.Material(black);
                 if (firstReply != null && (replyCount == 1 || (replyCount == 2 && checkTwoReplyMateInThree && secondReply != null) || (replyCount == 3 && checkThreeReplyMateInThree && thirdReply != null) || (replyCount == 4 && fourthReply != null)))
                     forcedReplies!.Add((move, firstReply, secondReply, thirdReply, fourthReply));
                 // 学習値は候補の減点。詰みの証明は学習値より優先する。
-                if(!worstIsDraw && Math.Abs(worst)<90000)worst+=penalties.GetValueOrDefault(move);
+                if (!worstIsDraw && Math.Abs(worst) < 90000)
+                    worst += penalties.GetValueOrDefault(move);
                 if (avoidImmediateMateOnTimeout && move == best && worst == -100000)
                     fallbackAllowsMate = true;
-                if(worst>score2){score2=worst;deeper=move;}
+                if (worst > score2)
+                {
+                    score2 = worst;
+                    deeper = move;
+                }
             }
             // 途中の候補と全候補を比較しない。二手読み全体の完了時だけ採用する。
-            CheckSearchTime();best=deeper;LastScore=score2;LastDepth=2;
+            CheckSearchTime();
+            best = deeper;
+            LastScore = score2;
+            LastDepth = 2;
             // 王手への合法応手が一つ、または追加オプションで二つ・三つある場合、
             // すべての応手に対して次の一手で詰むことを確認する。
             var mateHistory = checkMateInThreeWithHistory && forcedReplies is { Count: > 0 } && score2 < 90000 && repetitionHistory != null
@@ -400,7 +486,8 @@ internal sealed partial class Position
                     CheckSearchTime();
                     // 千日手と連続王手による終局をまたいで詰みを証明しない。
                     string? attackKey = mateHistory != null ? Apply(attack).ResearchKey : null;
-                    if (attackKey != null && !IsBeforeFourfold(mateHistory!, attackKey)) continue;
+                    if (attackKey != null && !IsBeforeFourfold(mateHistory!, attackKey))
+                        continue;
                     if (!HasImmediateMate(firstReply, attackKey)
                         || (secondReply != null && !HasImmediateMate(secondReply, attackKey))
                         || (thirdReply != null && !HasImmediateMate(thirdReply, attackKey))
@@ -415,7 +502,8 @@ internal sealed partial class Position
             bool HasImmediateMate(Position reply, string? attackKey)
             {
                 string? replyKey = attackKey != null ? reply.ResearchKey : null;
-                if (replyKey != null && !IsBeforeFourfold(mateHistory!, replyKey, attackKey)) return false;
+                if (replyKey != null && !IsBeforeFourfold(mateHistory!, replyKey, attackKey))
+                    return false;
                 foreach (Move nextAttack in reply.LegalMoves())
                 {
                     CheckSearchTime();
@@ -439,7 +527,7 @@ internal sealed partial class Position
                 LastDepth = 4;
             }
         }
-        catch(TimeoutException)
+        catch (TimeoutException)
         {
             LastTimedOut = true;
             // 元の退避手で詰みが確認できた場合だけ、全応手を読み終えた候補へ替える。
@@ -449,7 +537,7 @@ internal sealed partial class Position
                 LastScore = score2;
             }
         }
-        finally{searchDeadline=prior;}
+        finally { searchDeadline = prior; }
         return best;
     }
 
@@ -496,7 +584,8 @@ internal sealed partial class Position
                 break;
             }
         }
-        if (exchanges.Count == 0) return null;
+        if (exchanges.Count == 0)
+            return null;
 
         int Search(Position position, int depth, int alpha, int beta)
         {
@@ -514,7 +603,8 @@ internal sealed partial class Position
                 int score = -Search(position.Apply(move), depth - 1, -beta, -alpha);
                 best = Math.Max(best, score);
                 alpha = Math.Max(alpha, score);
-                if (alpha >= beta) break;
+                if (alpha >= beta)
+                    break;
             }
             return best;
         }
@@ -525,7 +615,8 @@ internal sealed partial class Position
         foreach (var exchange in exchanges)
         {
             int score = -Search(Apply(exchange), 3, -100001, 100001);
-            if (score <= bestScore) continue;
+            if (score <= bestScore)
+                continue;
             bestScore = score;
             bestMove = exchange;
         }
@@ -538,40 +629,49 @@ internal sealed partial class Position
         for (var from = 0; from < board.Length; from++)
         {
             var piece = board[from];
-            if (!piece.Exists || piece.Black != black) continue;
+            if (!piece.Exists || piece.Black != black)
+                continue;
             for (var to = 0; to < board.Length; to++)
             {
                 CheckSearchTime();
                 var target = board[to];
-                if ((target.Exists && target.Black == black) || target.Kind == PieceKind.King || !CanReach(piece, from, to)) continue;
+                if ((target.Exists && target.Black == black) || target.Kind == PieceKind.King || !CanReach(piece, from, to))
+                    continue;
                 var distance = FarRank(to);
                 if (!DeadRank(piece.Kind, distance))
                 {
                     var ordinary = new Move(from, to);
-                    if (!Apply(ordinary).InCheck(black)) yield return ordinary;
+                    if (!Apply(ordinary).InCheck(black))
+                        yield return ordinary;
                 }
                 if (Promoted(piece.Kind) != PieceKind.Empty && (FarRank(from) < 3 || distance < 3))
                 {
                     var promotion = new Move(from, to, Promote: true);
-                    if (!Apply(promotion).InCheck(black)) yield return promotion;
+                    if (!Apply(promotion).InCheck(black))
+                        yield return promotion;
                 }
             }
         }
-        if (!allowDrops) yield break;
+        if (!allowDrops)
+            yield break;
         for (var kind = PieceKind.Pawn; kind <= PieceKind.Rook; kind++)
         {
-            if (hands[Side(black), (int)kind] == 0) continue;
+            if (hands[Side(black), (int)kind] == 0)
+                continue;
             for (var to = 0; to < board.Length; to++)
             {
                 CheckSearchTime();
-                if (board[to].Exists || DeadRank(kind, FarRank(to)) || kind == PieceKind.Pawn && PawnInFile(to % 9)) continue;
+                if (board[to].Exists || DeadRank(kind, FarRank(to)) || kind == PieceKind.Pawn && PawnInFile(to % 9))
+                    continue;
                 var drop = new Move(-1, to, kind);
                 var next = Apply(drop);
-                if (next.InCheck(black)) continue;
+                if (next.InCheck(black))
+                    continue;
                 // An adjacent pawn check cannot be blocked by a defensive drop.
                 var ahead = to + (black ? -9 : 9);
                 if (kind == PieceKind.Pawn && next.board[ahead] == new Piece(PieceKind.King, !black) &&
-                    !next.LegalMoves(allowDrops: false).Any()) continue;
+                    !next.LegalMoves(allowDrops: false).Any())
+                    continue;
                 yield return drop;
             }
         }
@@ -580,7 +680,8 @@ internal sealed partial class Position
     private bool PawnInFile(int file)
     {
         for (var i = file; i < board.Length; i += 9)
-            if (board[i] == new Piece(PieceKind.Pawn, black)) return true;
+            if (board[i] == new Piece(PieceKind.Pawn, black))
+                return true;
         return false;
     }
 
@@ -596,25 +697,34 @@ internal sealed partial class Position
         else
         {
             var target = board[move.To];
-            if (target.Exists) nextHands[Side(black), (int)Unpromoted(target.Kind)]++;
+            if (target.Exists)
+                nextHands[Side(black), (int)Unpromoted(target.Kind)]++;
             var piece = board[move.From];
-            nextBoard[move.To] = move.Promote ? piece with { Kind = Promoted(piece.Kind) } : piece;
+            nextBoard[move.To] = move.Promote ? piece with
+            {
+                Kind = Promoted(piece.Kind)
+            } : piece;
             nextBoard[move.From] = default;
         }
-        return new(nextBoard, nextHands, !black) { GamePly = GamePly + 1 };
+        return new(nextBoard, nextHands, !black)
+        {
+            GamePly = GamePly + 1
+        };
     }
 
     private bool InCheck(bool side)
     {
         var king = Array.IndexOf(board, new Piece(PieceKind.King, side));
         for (var source = 0; source < board.Length; source++)
-            if (board[source] is { Exists: true } piece && piece.Black != side && CanReach(piece, source, king)) return true;
+            if (board[source] is { Exists: true } piece && piece.Black != side && CanReach(piece, source, king))
+                return true;
         return false;
     }
 
     private bool CanReach(Piece piece, int from, int to)
     {
-        if (from == to) return false;
+        if (from == to)
+            return false;
         var dx = to % 9 - from % 9;
         var dy = to / 9 - from / 9;
         var forward = piece.Black ? -dy : dy;
@@ -644,7 +754,8 @@ internal sealed partial class Position
     {
         var step = Math.Sign(dx) + 9 * Math.Sign(dy);
         for (var square = from + step; square != to; square += step)
-            if (board[square].Exists) return false;
+            if (board[square].Exists)
+                return false;
         return true;
     }
 
@@ -665,16 +776,22 @@ internal sealed partial class Position
     private static PieceKind ReadPiece(char symbol) => (PieceKind)Math.Max(0, Symbols.IndexOf(char.ToUpperInvariant(symbol)));
     private static PieceKind Promoted(PieceKind kind) => kind switch
     {
-        PieceKind.Pawn => PieceKind.Tokin, PieceKind.Lance => PieceKind.PromotedLance,
-        PieceKind.Knight => PieceKind.PromotedKnight, PieceKind.Silver => PieceKind.PromotedSilver,
-        PieceKind.Bishop => PieceKind.Horse, PieceKind.Rook => PieceKind.Dragon,
+        PieceKind.Pawn => PieceKind.Tokin,
+        PieceKind.Lance => PieceKind.PromotedLance,
+        PieceKind.Knight => PieceKind.PromotedKnight,
+        PieceKind.Silver => PieceKind.PromotedSilver,
+        PieceKind.Bishop => PieceKind.Horse,
+        PieceKind.Rook => PieceKind.Dragon,
         _ => PieceKind.Empty,
     };
     private static PieceKind Unpromoted(PieceKind kind) => kind switch
     {
-        PieceKind.Tokin => PieceKind.Pawn, PieceKind.PromotedLance => PieceKind.Lance,
-        PieceKind.PromotedKnight => PieceKind.Knight, PieceKind.PromotedSilver => PieceKind.Silver,
-        PieceKind.Horse => PieceKind.Bishop, PieceKind.Dragon => PieceKind.Rook,
+        PieceKind.Tokin => PieceKind.Pawn,
+        PieceKind.PromotedLance => PieceKind.Lance,
+        PieceKind.PromotedKnight => PieceKind.Knight,
+        PieceKind.PromotedSilver => PieceKind.Silver,
+        PieceKind.Horse => PieceKind.Bishop,
+        PieceKind.Dragon => PieceKind.Rook,
         _ => kind,
     };
 }
