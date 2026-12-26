@@ -24,17 +24,22 @@ AIが開発する「きふわらべ将棋メープル」を、人間が読み、
 
 ### ソースコードの入口
 
-C# のソースコードは、リポジトリーのルートから見て `KifuwarabeShogiMaple/src/` にまとめています。読むときは、まず `KifuwarabeShogiMaple/src/Program.cs` から始めてください。
+C# のソースコードは、リポジトリーのルートから見て `KifuwarabeShogiMaple/src/` にまとめています。`Program.cs` は起動先を選ぶ短い入口です。USI通信をお手本にするときは、`KifuwarabeShogiMaple/src/Protocol/UsiProtocol.cs` から読み進めてください。研究・検証用のコマンドライン引数は `Development/DevelopmentCommands.cs` に分けています。
+
+`Engine/` は一手を選ぶ本体、`Protocol/` はUSI通信、`Development/` は研究・検証の道具です。`Protocol` と `Development` が `Engine` を利用し、`Engine` からそれらを呼び出さない方針です。
 
 | ファイル | 主な役割 |
 |---|---|
-| [KifuwarabeShogiMaple/src/Program.cs](KifuwarabeShogiMaple/src/Program.cs) | 起動処理と USI コマンドの受付 |
-| [KifuwarabeShogiMaple/src/Position.cs](KifuwarabeShogiMaple/src/Position.cs) | 局面、駒・指し手、合法手生成、評価と探索 |
-| [KifuwarabeShogiMaple/src/BeginnerStrategies.cs](KifuwarabeShogiMaple/src/BeginnerStrategies.cs) | 初歩的な指し手の選択方針 |
-| [KifuwarabeShogiMaple/src/AvoidPolicy.cs](KifuwarabeShogiMaple/src/AvoidPolicy.cs) | 「指さない手」の学習と評価 |
-| [KifuwarabeShogiMaple/src/BudgetResearch.cs](KifuwarabeShogiMaple/src/BudgetResearch.cs) | 当然予算法の探索比較 |
-| [KifuwarabeShogiMaple/src/PerpetualResearch.cs](KifuwarabeShogiMaple/src/PerpetualResearch.cs) | 連続王手の研究・検証 |
-| `KifuwarabeShogiMaple/src/*Regression.cs` | 特定の局面で、修正後も期待する動作をするかの検査 |
+| [KifuwarabeShogiMaple/src/Program.cs](KifuwarabeShogiMaple/src/Program.cs) | 研究用コマンドか USI 通信か、起動先を選ぶ |
+| [KifuwarabeShogiMaple/src/Protocol/UsiProtocol.cs](KifuwarabeShogiMaple/src/Protocol/UsiProtocol.cs) | USI コマンドの受付と応答 |
+| [KifuwarabeShogiMaple/src/Development/DevelopmentCommands.cs](KifuwarabeShogiMaple/src/Development/DevelopmentCommands.cs) | 研究・検証用のコマンドライン引数 |
+| [KifuwarabeShogiMaple/src/Engine/Position.cs](KifuwarabeShogiMaple/src/Engine/Position.cs) | 局面、駒・指し手、合法手生成、評価と探索 |
+| [KifuwarabeShogiMaple/src/Engine/BeginnerStrategies.cs](KifuwarabeShogiMaple/src/Engine/BeginnerStrategies.cs) | 初歩的な指し手の選択方針 |
+| [KifuwarabeShogiMaple/src/Engine/AvoidPolicy.cs](KifuwarabeShogiMaple/src/Engine/AvoidPolicy.cs) | 学習済みモデルの読込と、対局中の候補評価 |
+| [KifuwarabeShogiMaple/src/Development/Research/AvoidPolicyResearch.cs](KifuwarabeShogiMaple/src/Development/Research/AvoidPolicyResearch.cs) | 棋譜からの学習・評価とレポート出力 |
+| [KifuwarabeShogiMaple/src/Development/Research/BudgetResearch.cs](KifuwarabeShogiMaple/src/Development/Research/BudgetResearch.cs) | 当然予算法の探索比較 |
+| [KifuwarabeShogiMaple/src/Development/Research/PerpetualResearch.cs](KifuwarabeShogiMaple/src/Development/Research/PerpetualResearch.cs) | 連続王手の研究・検証 |
+| `KifuwarabeShogiMaple/src/Development/Regression/*Regression.cs` | 特定の局面で、修正後も期待する動作をするかの検査 |
 
 ソリューションはルートに、プロジェクトファイルと `src/` は `KifuwarabeShogiMaple/` フォルダーにあります。ビルド・起動・配布用スクリプトは、これまでどおりルートから実行できます。
 
@@ -44,7 +49,12 @@ KifuwarabeShogiMaple/
   KifuwarabeShogiMaple.csproj
   src/
     Program.cs
-    ...
+    Engine/
+    Protocol/
+    Development/
+      DevelopmentCommands.cs
+      Research/
+      Regression/
   bin/
   obj/
 ```
