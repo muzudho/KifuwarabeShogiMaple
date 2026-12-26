@@ -28,14 +28,19 @@ C# のソースコードは、リポジトリーのルートから見て `Kifuwa
 
 `Engine/` は一手を選ぶ本体、`Protocol/` はUSI通信、`Development/` は研究・検証の道具です。`Protocol` と `Development` が `Engine` を利用し、`Engine` からそれらを呼び出さない方針です。
 
+`Engine/Foundation/` は盤面・駒・合法手・局面履歴・時間制限を扱う基盤、`Engine/Policy/` は評価・探索・候補選択の方策です。基盤は方策の型や設定を参照せず、方策から基盤を利用します。`Position` は既存の呼び出しを保つため `partial` でファイルを分けています。この分割は責務を表すもので、方策ごとの継承・オーバーライドによる段階構成はまだ導入していません。
+
 | ファイル | 主な役割 |
 |---|---|
 | [KifuwarabeShogiMaple/src/Program.cs](KifuwarabeShogiMaple/src/Program.cs) | 研究用コマンドか USI 通信か、起動先を選ぶ |
 | [KifuwarabeShogiMaple/src/Protocol/UsiProtocol.cs](KifuwarabeShogiMaple/src/Protocol/UsiProtocol.cs) | USI コマンドの受付と応答 |
 | [KifuwarabeShogiMaple/src/Development/DevelopmentCommands.cs](KifuwarabeShogiMaple/src/Development/DevelopmentCommands.cs) | 研究・検証用のコマンドライン引数 |
-| [KifuwarabeShogiMaple/src/Engine/Position.cs](KifuwarabeShogiMaple/src/Engine/Position.cs) | 局面、駒・指し手、合法手生成、評価と探索 |
-| [KifuwarabeShogiMaple/src/Engine/BeginnerStrategies.cs](KifuwarabeShogiMaple/src/Engine/BeginnerStrategies.cs) | 初歩的な指し手の選択方針 |
-| [KifuwarabeShogiMaple/src/Engine/AvoidPolicy.cs](KifuwarabeShogiMaple/src/Engine/AvoidPolicy.cs) | 学習済みモデルの読込と、対局中の候補評価 |
+| [KifuwarabeShogiMaple/src/Engine/Foundation/Position.cs](KifuwarabeShogiMaple/src/Engine/Foundation/Position.cs) | 盤面・持ち駒・手番と、局面の読み込み |
+| [KifuwarabeShogiMaple/src/Engine/Foundation/Position.LegalMoves.cs](KifuwarabeShogiMaple/src/Engine/Foundation/Position.LegalMoves.cs) | 合法手生成と、指した後の局面 |
+| [KifuwarabeShogiMaple/src/Engine/Policy/Position.Evaluation.cs](KifuwarabeShogiMaple/src/Engine/Policy/Position.Evaluation.cs) | 駒の点数や、学習済みモデルに使う特徴 |
+| [KifuwarabeShogiMaple/src/Engine/Policy/Position.Search.cs](KifuwarabeShogiMaple/src/Engine/Policy/Position.Search.cs) | 候補を調べて一手を選ぶ |
+| [KifuwarabeShogiMaple/src/Engine/Policy/BeginnerStrategies.cs](KifuwarabeShogiMaple/src/Engine/Policy/BeginnerStrategies.cs) | 初歩的な指し手の選択方針 |
+| [KifuwarabeShogiMaple/src/Engine/Policy/AvoidPolicy.cs](KifuwarabeShogiMaple/src/Engine/Policy/AvoidPolicy.cs) | 学習済みモデルの読込と、対局中の候補評価 |
 | [KifuwarabeShogiMaple/src/Development/Research/AvoidPolicyResearch.cs](KifuwarabeShogiMaple/src/Development/Research/AvoidPolicyResearch.cs) | 棋譜からの学習・評価とレポート出力 |
 | [KifuwarabeShogiMaple/src/Development/Research/BudgetResearch.cs](KifuwarabeShogiMaple/src/Development/Research/BudgetResearch.cs) | 当然予算法の探索比較 |
 | [KifuwarabeShogiMaple/src/Development/Research/PerpetualResearch.cs](KifuwarabeShogiMaple/src/Development/Research/PerpetualResearch.cs) | 連続王手の研究・検証 |
@@ -50,6 +55,8 @@ KifuwarabeShogiMaple/
   src/
     Program.cs
     Engine/
+      Foundation/
+      Policy/
     Protocol/
     Development/
       DevelopmentCommands.cs

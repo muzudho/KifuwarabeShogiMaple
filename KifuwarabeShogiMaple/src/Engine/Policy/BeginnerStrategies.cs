@@ -11,11 +11,6 @@ internal readonly record struct BeginnerMoveOptions(bool KeepCornerLances, bool 
 
 internal sealed partial class Position
 {
-    private int GamePly
-    {
-        get; set;
-    }
-
     internal bool IsImmediateMate(Move move)
     {
         CheckSearchTime();
