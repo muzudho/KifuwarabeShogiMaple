@@ -1,4 +1,4 @@
-// 研究・検証用のコマンドライン引数を扱います。USI通信は Protocol/UsiProtocol.cs を参照してください。
+// 研究・検証用のコマンドライン引数を扱います。USI通信は Protocol/Step12_CurrentEngine/UsiProtocol.cs を参照してください。
 internal static class DevelopmentCommands
 {
     public static bool TryRun(string[] args)

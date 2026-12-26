@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="src/**/*.cs" />
+    <Compile Include="../KifuwarabeShogiMaple/src/Engine/Foundation/Step02_EmptyBoard/*.cs" />
+    <Compile Include="../KifuwarabeShogiMaple/src/Engine/Foundation/Step03_InitialPosition/*.cs" />
+    <Compile Include="../KifuwarabeShogiMaple/src/Engine/Foundation/Step04_SfenBoard/*.cs" />
+    <Compile Include="../KifuwarabeShogiMaple/src/Engine/Foundation/Step05_LegalPosition/*.cs" />
+    <Compile Include="../KifuwarabeShogiMaple/src/Engine/Policy/Step01_Resign/*.cs" />
+    <Compile Include="../KifuwarabeShogiMaple/src/Engine/Policy/Step06_RandomMove/*.cs" />
+    <Compile Include="../KifuwarabeShogiMaple/src/Protocol/Step01_Resign/*.cs" />
+    <Compile Include="../KifuwarabeShogiMaple/src/Protocol/Step06_RandomMove/*.cs" />
+  </ItemGroup>
+</Project>

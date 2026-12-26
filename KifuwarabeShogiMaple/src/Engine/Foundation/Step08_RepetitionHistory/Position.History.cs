@@ -1,11 +1,24 @@
 internal sealed partial class Position
 {
-    private int GamePly
+    public static Position FromCommand(string[] words, bool trackRepetitions)
     {
-        get; set;
+        if (!trackRepetitions)
+            return FromCommand(words);
+
+        var (state, cursor) = ReadCommandStart(words);
+        var history = new List<RepetitionEntry> { new(state.ResearchKey, null, false) };
+        if (cursor < words.Length && words[cursor++] != "moves")
+            throw new FormatException("Expected moves after the position.");
+        for (; cursor < words.Length; cursor++)
+        {
+            bool mover = state.black;
+            state = state.Apply(state.FindLegalMove(words[cursor]));
+            history.Add(new(state.ResearchKey, mover, state.ResearchInCheck));
+        }
+        state.repetitionHistory = history;
+        return state;
     }
 
-    internal bool ResearchInCheck => InCheck(black);
     internal string ResearchKey => (black ? "b:" : "w:") +
         string.Join(',', board.Select(p => (p.Black ? 1 : -1) * (int)p.Kind)) + ":" +
         string.Join(',', hands.Cast<int>());

@@ -1,3 +1,9 @@
 <Solution>
   <Project Path="KifuwarabeShogiMaple/KifuwarabeShogiMaple.csproj" />
+  <Project Path="KifuwarabeShogiMaple.Resign/KifuwarabeShogiMaple.Resign.csproj" />
+  <Project Path="KifuwarabeShogiMaple.EmptyBoard/KifuwarabeShogiMaple.EmptyBoard.csproj" />
+  <Project Path="KifuwarabeShogiMaple.InitialPosition/KifuwarabeShogiMaple.InitialPosition.csproj" />
+  <Project Path="KifuwarabeShogiMaple.SfenBoard/KifuwarabeShogiMaple.SfenBoard.csproj" />
+  <Project Path="KifuwarabeShogiMaple.RandomMove/KifuwarabeShogiMaple.RandomMove.csproj" />
+  <Project Path="KifuwarabeShogiMaple.MaterialGain/KifuwarabeShogiMaple.MaterialGain.csproj" />
 </Solution>
