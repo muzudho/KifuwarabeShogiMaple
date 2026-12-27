@@ -52,6 +52,65 @@ class ExportTests(unittest.TestCase):
         self.plan()
         self.assertFalse(self.destination.parent.exists())
 
+    def solution_plan(self, step=1, name='MyEngine'):
+        return exporter.make_solution_plan(step, self.destination, name, lessons=self.lessons)
+
+    def test_solution_preview_and_named_layout(self):
+        plan = self.solution_plan()
+        self.assertFalse(self.destination.exists())
+        exporter.apply_plan(plan)
+        self.assertTrue((self.destination/'MyEngine/MyEngine.csproj').is_file())
+        self.assertFalse((self.destination/'MyEngine/MyEngine.slnx').exists())
+        xml = ET.parse(self.destination/'MyEngine/MyEngine.csproj')
+        self.assertEqual(xml.find('.//AssemblyName').text, 'MyEngine')
+        self.assertTrue((self.destination/'MyEngine.slnx').is_file())
+        self.assertFalse(self.solution_plan().files)
+
+    def test_existing_solution_preserves_registrations_and_user_src(self):
+        self.destination.mkdir(parents=True)
+        solution = self.destination/'Existing.slnx'
+        solution.write_text('<Solution><!--keep--><Configurations><Platform Name="x64" /></Configurations><Project Path="Other/Other.csproj" /><Folder Name="/Notes/"><File Path="notes.md" /></Folder></Solution>', encoding='utf-8')
+        (self.destination/'notes.md').write_bytes(b'keep')
+        exporter.apply_plan(self.solution_plan())
+        source = self.destination/'MyEngine/src/Shared.cs'
+        source.write_bytes(b'class Shared { /* my code */ }')
+        exporter.apply_plan(self.solution_plan(2))
+        text=solution.read_text(encoding='utf-8')
+        self.assertIn('<!--keep-->',text)
+        self.assertIn('Other/Other.csproj',text)
+        self.assertIn('Platform Name="x64"',text)
+        self.assertIn('notes.md',text)
+        self.assertEqual(source.read_bytes(),b'class Shared { /* my code */ }')
+        self.assertEqual((self.destination/'notes.md').read_bytes(),b'keep')
+        self.assertFalse(self.solution_plan(1).files)
+
+    def test_solution_changed_after_preview_stops(self):
+        self.destination.mkdir(parents=True)
+        p=self.destination/'Existing.slnx';p.write_bytes(b'<Solution />')
+        plan=self.solution_plan();p.write_bytes(b'<Solution><!--edited--></Solution>')
+        with self.assertRaises(exporter.ExportError):exporter.apply_plan(plan)
+        self.assertFalse((self.destination/'MyEngine').exists())
+
+    def test_existing_unmanaged_named_project_is_not_overwritten(self):
+        p=self.destination/'MyEngine';p.mkdir(parents=True)
+        (p/'MyEngine.csproj').write_bytes(b'keep')
+        with self.assertRaises(exporter.ExportError):self.solution_plan()
+        self.assertEqual((p/'MyEngine.csproj').read_bytes(),b'keep')
+        self.assertFalse((self.destination/'MyEngine.slnx').exists())
+
+    def test_unsafe_project_names_are_rejected(self):
+        for name in ['../escape', 'A/B', 'C:\\escape', 'CON', 'NUL.cs', 'foo.', 'a b', '']:
+            with self.subTest(name=name), self.assertRaises(exporter.ExportError):self.solution_plan(name=name)
+
+    def test_ambiguous_solutions_and_legacy_format_stop(self):
+        self.destination.mkdir(parents=True)
+        a=self.destination/'A.slnx';a.write_bytes(b'<Solution/>')
+        b=self.destination/'B.slnx';b.write_bytes(b'<Solution/>')
+        with self.assertRaises(exporter.ExportError):self.solution_plan()
+        a.unlink();b.unlink()
+        (self.destination/'Legacy.sln').write_bytes(b'keep')
+        with self.assertRaises(exporter.ExportError):self.solution_plan()
+
     def test_unmanaged_project_is_untouched(self):
         self.destination.mkdir(parents=True)
         p = self.destination / 'mine.csproj'

@@ -32,6 +32,7 @@ class Plan:
     active_step: int
     reused: int
     initial_exists: bool
+    allow_existing_root: bool = False
 
 
 def digest(data):
@@ -92,6 +93,83 @@ def xml_bytes(element):
     return ET.tostring(element, encoding='utf-8') + b'\n'
 
 
+def validate_project_name(name):
+    if (not isinstance(name, str) or not re.fullmatch(r'[A-Za-z_][A-Za-z0-9_.-]*', name)
+            or name.endswith('.') or name.split('.')[0].upper() in
+            {'CON', 'PRN', 'AUX', 'NUL', *[f'COM{i}' for i in range(1, 10)], *[f'LPT{i}' for i in range(1, 10)]}):
+        raise ExportError('プロジェクト名は英字か_で始め、英数字・_・-・.だけを使用してください。予約名や末尾の.は使用できません。')
+
+
+def make_solution_plan(step, solution_directory, project_name, previous=(), lessons=None):
+    """Stage project files and a lossless registration in the solution folder."""
+    validate_project_name(project_name)
+    root = destination_path(solution_directory)
+    check_plain_path(root / LOCK)
+    if exists(root / LOCK):
+        raise ExportError('ソリューションフォルダーで別のデプロイが実行中です。')
+    candidates = sorted(root.glob('*.slnx')) if root.exists() else []
+    legacy = list(root.glob('*.sln')) if root.exists() else []
+    preferred = root / (project_name + '.slnx')
+    if preferred in candidates:
+        solution_path = preferred
+    elif len(candidates) == 1 and not legacy:
+        solution_path = candidates[0]
+    elif candidates or legacy:
+        raise ExportError('登録先ソリューションを１つに特定できません。.slnxを１つにするか、プロジェクト名と同名の.slnxを用意してください。.sln形式への自動登録は未対応です。')
+    else:
+        solution_path = preferred
+    before = read_source(solution_path) if exists(solution_path) else None
+    if before is None:
+        solution = ET.Element('Solution')
+    else:
+        parser = ET.XMLParser(target=ET.TreeBuilder(insert_comments=True, insert_pis=True))
+        solution = ET.fromstring(before, parser=parser)
+        if solution.tag != 'Solution':
+            raise ExportError('登録先はSolutionをルートとする.slnxである必要があります。')
+    project = make_plan(step, root / project_name, previous, lessons,
+                        project_name=project_name, emit_solution=False)
+    prefix = Path(project_name)
+    files = {prefix / p: data for p, data in project.files.items()}
+    expected = {prefix / p: data for p, data in project.expected.items()}
+    origins = {prefix / p: text for p, text in project.origins.items()}
+    kept = [prefix / p for p in project.kept]
+    changed = before is None
+
+    def normalized(value):
+        return value.replace('\\', '/').casefold().removeprefix('./')
+
+    def register(parent, tag, path):
+        nonlocal changed
+        if any(normalized(e.get('Path', '')) == normalized(path) for e in solution.iter(tag)):
+            return
+        ET.SubElement(parent, tag, Path=path)
+        changed = True
+
+    register(solution, 'Project', f'{project_name}/{project.project_name}')
+    # Keep existing projects, configurations, solution items, and comments.
+    folder_name = f'/{project_name} studies/'
+    folder = next((e for e in solution.findall('Folder') if e.get('Name') == folder_name), None)
+    if folder is None:
+        folder = ET.SubElement(solution, 'Folder', Name=folder_name)
+        changed = True
+    register(folder, 'File', f'{project_name}/studies/README.md')
+    state = json.loads(project.files.get(STATE, project.expected[STATE]))
+    for number in state['steps']:
+        register(folder, 'File', f'{project_name}/studies/Step{number:02d}/README.md')
+        register(folder, 'Project', f'{project_name}/studies/Step{number:02d}/Step{number:02d}.csproj')
+    relative = solution_path.relative_to(root)
+    expected[relative] = before
+    if changed:
+        # Write solution registration after project files and the deployment manifest.
+        files[relative] = xml_bytes(solution)
+        origins[relative] = '既存の登録を保持して本体と復習用プロジェクトを登録'
+    else:
+        kept.append(relative)
+    return Plan(root, files, origins, expected, kept,
+                f'{project_name}/{project.project_name}', step, project.active_step,
+                project.reused, root.exists(), allow_existing_root=True)
+
+
 def study_entry(program):
     lines = program.decode('utf-8-sig').splitlines()
     imports = []
@@ -104,7 +182,8 @@ def study_entry(program):
             '    public static void Run(string[] args)\n    {\n' + body + '\n    }\n}\n').encode('utf-8')
 
 
-def make_plan(step, destination, previous=(), lessons=None):
+def make_plan(step, destination, previous=(), lessons=None, project_name='KifuwarabePractice', emit_solution=True):
+    validate_project_name(project_name)
     lessons = Path(lessons or LESSONS).resolve()
     target = destination_path(destination)
     if target.is_relative_to(lessons) or target.is_relative_to(ROOT / 'KifuwarabeShogiMaple.Reference'):
@@ -119,6 +198,8 @@ def make_plan(step, destination, previous=(), lessons=None):
             if type(state['version']) is not int or state['version'] != 1:
                 raise ValueError('version')
             records, steps = state['files'], state['steps']
+            if state.get('project_name', 'KifuwarabePractice') != project_name:
+                raise ExportError('管理情報のプロジェクト名と指定が異なります。')
             if not isinstance(records, dict) or not isinstance(steps, list) or any(type(n) is not int or not 1 <= n <= 12 for n in steps):
                 raise ValueError('state')
         except (KeyError, ValueError, TypeError) as error:
@@ -290,22 +371,23 @@ python studies/tools/Check-Exercise.py --step {step} --target studies/Step{step:
     root_project = ET.Element('Project', Sdk='Microsoft.NET.Sdk')
     ET.SubElement(root_project, 'Import', Project='studies/Active.props')
     props = ET.SubElement(root_project, 'PropertyGroup')
-    for name, value in [('OutputType', 'Exe'), ('AssemblyName', 'KifuwarabePractice'), ('TargetFramework', 'net8.0'), ('ImplicitUsings', 'enable'), ('Nullable', 'enable'), ('EnableDefaultCompileItems', 'false'), ('NoWarn', '$(NoWarn);CS0169;CS0414;CS0649')]:
+    for name, value in [('OutputType', 'Exe'), ('AssemblyName', project_name), ('TargetFramework', 'net8.0'), ('ImplicitUsings', 'enable'), ('Nullable', 'enable'), ('EnableDefaultCompileItems', 'false'), ('NoWarn', '$(NoWarn);CS0169;CS0414;CS0649')]:
         ET.SubElement(props, name).text = value
     items = ET.SubElement(root_project, 'ItemGroup')
     ET.SubElement(items, 'Compile', Include='src/**/*.cs')
     ET.SubElement(items, 'Compile', Include='$(StudyEntryPath)')
     ET.SubElement(items, 'None', Update='ExampleData/**/*', CopyToOutputDirectory='PreserveNewest')
-    project_name = 'KifuwarabePractice.csproj'
-    add(project_name, xml_bytes(root_project), '１つのsrcをビルドする本体プロジェクト', 'managed')
+    project_file = project_name + '.csproj'
+    add(project_file, xml_bytes(root_project), '１つのsrcをビルドする本体プロジェクト', 'managed')
     solution = ET.Element('Solution')
-    ET.SubElement(solution, 'Project', Path=project_name)
+    ET.SubElement(solution, 'Project', Path=project_file)
     ET.SubElement(ET.SubElement(solution, 'Folder', Name='/studies/'), 'File', Path='studies/README.md')
     for number in steps:
         folder = ET.SubElement(solution, 'Folder', Name=f'/studies/Step{number:02d}/')
         ET.SubElement(folder, 'File', Path=f'studies/Step{number:02d}/README.md')
         ET.SubElement(folder, 'Project', Path=f'studies/Step{number:02d}/Step{number:02d}.csproj')
-    add('KifuwarabePractice.slnx', xml_bytes(solution), '本体と復習用の入口をまとめるソリューション', 'managed')
+    if emit_solution:
+        add(project_name + '.slnx', xml_bytes(solution), '本体と復習用の入口をまとめるソリューション', 'managed')
     index = '# 学習用の入口\n\n実装は共通の `../src/`、復習の入口は各Stepです。本体は最も大きい段階番号で起動します。\n\n'
     index += '\n'.join(f'- [Step{n:02d}](Step{n:02d}/README.md)' for n in steps) + '\n'
     add('studies/README.md', index.encode('utf-8'), 'デプロイ済み段階の一覧', 'managed')
@@ -324,20 +406,23 @@ dotnet run --project KifuwarabePractice.csproj -c Release --no-build
 
 以前の独立した作業フォルダーから移す場合は、新しい作業先へ `--previous` で必要なsrcを引き継げます。元のProgram.csは起動構成が異なるため取り込みません。元のフォルダーやファイルは変更しません。
 '''
+    readme = readme.replace('KifuwarabePractice', project_name)
+    if not emit_solution:
+        readme = readme.replace(f'`{project_name}.slnx`', '１つ上のフォルダーのソリューション')
     add('README.md', readme.encode('utf-8'), '作業用の案内')
-    state = {'version': 1, 'steps': steps, 'files': records}
+    state = {'version': 1, 'steps': steps, 'files': records, 'project_name': project_name}
     state_bytes = (json.dumps(state, ensure_ascii=False, indent=2, sort_keys=True) + '\n').encode('utf-8')
     expected.setdefault(STATE, None)
     if expected[STATE] != state_bytes:
         writes[STATE], origins[STATE] = state_bytes, 'デプロイ状態を記録'
-    return Plan(target, writes, origins, expected, kept, project_name, step, active, reused, initial_exists)
+    return Plan(target, writes, origins, expected, kept, project_file, step, active, reused, initial_exists)
 
 
 def verify_plan(plan):
     destination_path(plan.destination)
     if plan.destination.exists() != plan.initial_exists:
         raise ExportError('確認後にコピー先の有無が変わりました。再確認してください。')
-    if plan.initial_exists and plan.expected.get(STATE) is None and any(plan.destination.iterdir()):
+    if plan.initial_exists and not plan.allow_existing_root and plan.expected.get(STATE) is None and any(plan.destination.iterdir()):
         raise ExportError('確認後に空のコピー先へファイルが追加されました。上書きせず中止します。')
     for relative, expected in plan.expected.items():
         path = plan.destination / relative

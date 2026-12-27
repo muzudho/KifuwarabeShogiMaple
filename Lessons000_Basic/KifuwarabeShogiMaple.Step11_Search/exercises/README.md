@@ -2,21 +2,21 @@
 
 ## 事前準備：共通srcへこの段階を追加する
 
-配布元リポジトリーのルートで実行します。コピー先は全段階で同じ作業用ルートです。初回は新しいフォルダーか空のフォルダーを指定してください。
+配布元リポジトリーのルートで実行します。作業先はリポジトリー直下の `lesson-workspace.local.json` に設定します。[設定例](../../../Configs/lesson-workspace.example.json)をコピーして編集できます。全段階で同じ設定を指定します。プロジェクトフォルダーはスクリプトが作ります。
 
 ```powershell
-python Scripts/Export-Starter.py --step 11 --destination "D:/work/KifuwarabePractice"
+python Scripts/Export-Starter.py --step 11 --config lesson-workspace.local.json
 ```
 
 これは確認だけです。表示を確認してから `--apply` を付けます。
 
 ```powershell
-python Scripts/Export-Starter.py --step 11 --destination "D:/work/KifuwarabePractice" --apply
+python Scripts/Export-Starter.py --step 11 --config lesson-workspace.local.json --apply
 ```
 
 自作の `src/` を保持して、新しい部品と `studies/Step11/` を追加します。復習用プロジェクトは共通srcへのリンクです。管理下でない既存プロジェクトや異なる内容の同名ファイルには上書きしません。[安全なデプロイと以前の実装の引き継ぎ](../../../docs/StarterExport.md)を参照してください。
 
-コピー先の `KifuwarabePractice.slnx` を開き、`studies/Step11/README.md` から始めます。元のリポジトリーのstarterを直接編集する方法も使えます。
+ソリューションフォルダーの `.slnx` を開き、プロジェクト内の `studies/Step11/README.md` から始めます。元のリポジトリーのstarterを直接編集する方法も使えます。
 
 ## この段階の目標
 
