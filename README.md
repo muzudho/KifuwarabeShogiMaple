@@ -2,7 +2,7 @@
 
 ## 成長段階設計（Growth-Stage Design）
 
-人間が小さな段階から真似できるよう、基盤と方策を「できるようになる順」に分けています。最初は [投了段階の課題文](Lessons000_Basic/KifuwarabeShogiMaple.Step01_Resign/exercises/README.md) を開いてください。全段階の入口は [基礎レッスン一覧](Lessons000_Basic/README.md) です。盤面・探索・研究用フラグはこの段階のビルドに入りません。
+人間が小さな段階から真似できるよう、基盤と方策を「できるようになる順」に分けています。最初は [投了段階の案内](Lessons000_Basic/KifuwarabeShogiMaple.Step01_Resign/README.md) を開いてください。全段階の入口は [基礎レッスン一覧](Lessons000_Basic/README.md) です。盤面・探索・研究用フラグはこの段階のビルドに入りません。
 
 ```powershell
 dotnet run --project Lessons000_Basic/KifuwarabeShogiMaple.Step01_Resign -c Release
