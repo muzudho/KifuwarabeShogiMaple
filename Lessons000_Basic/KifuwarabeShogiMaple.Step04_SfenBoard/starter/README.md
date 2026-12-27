@@ -1,0 +1,35 @@
+# Step04：自分で書くためのstarter
+
+[課題文](../exercises/README.md) ・ [ヒント](../hints/README.md) ・ [解答例](../solutions/README.md)
+
+フォルダー、クラス、継承関係、メソッドの引数・戻り値をお手本とそろえた、実際に編集するためのプロジェクトです。`src/Program.cs` は起動と結果表示の準備として記入済みです。型・定数・フィールドの宣言も記入済みで、`TODO` と `NotImplementedException` の箇所を実装します。
+
+ひな形のままでもビルドできますが、実行すると未実装箇所で止まります。例外を消すだけでは完成ではありません。課題の動作を実装し、動作確認コマンドで調べてください。
+
+## 今回書くファイルとメソッド
+
+### [Engine/Foundation/Step04_SfenBoard/SfenBoard.cs](src/Engine/Foundation/Step04_SfenBoard/SfenBoard.cs)
+
+- `public static Board Read(string placement);`
+
+## 前の段階で書いたコードを引き継ぐ
+
+このstarterは、次の段階のstarterのファイルへ直接リンクしています。完了した実装がそのまま使われ、完成済みのお手本へ置き換わることはありません。
+
+- [Step02のstarter](../../KifuwarabeShogiMaple.Step02_EmptyBoard/starter/README.md)
+
+リンク先を編集すると前の段階の自分のコードも変わります。変更したときは、前の段階の動作確認も行ってください。番号が前のすべての段階へ依存するわけではなく、この一覧の土台だけが必要です。
+
+別の場所ですでに書いている場合は、お手本と対応する同名のクラス・メソッドの中身を移して使えます。自動で既存の解答を上書きする処理はありません。Referenceやsolutionsへのリンク先は編集せず、このstarterを編集してください。
+
+## ビルド・実行・動作確認
+
+リポジトリーのルートで実行します。
+
+```powershell
+dotnet build Lessons000_Basic/KifuwarabeShogiMaple.Step04_SfenBoard/starter/KifuwarabeShogiMaple.Step04_SfenBoard.Starter.csproj -c Release
+dotnet run --project Lessons000_Basic/KifuwarabeShogiMaple.Step04_SfenBoard/starter -c Release --no-build
+python Scripts/Check-Exercise.py --step 4 --target Lessons000_Basic/KifuwarabeShogiMaple.Step04_SfenBoard/starter/bin/Release/net8.0/KifuwarabeShogiMaple.Step04_SfenBoard.Starter.dll
+```
+
+確認対象はこのstarterのDLLです。解答例のDLLを指定すると、自分が書いた内容の確認になりません。PASSは用意した例を通った意味で、すべての条件を保証するものではありません。

@@ -2,10 +2,10 @@
 
 ## 成長段階設計（Growth-Stage Design）
 
-人間が小さな段階から真似できるよう、基盤と方策を「できるようになる順」に分けています。最初は [投了段階の課題文](Step000_Basic/KifuwarabeShogiMaple.Step01_Resign/exercises/README.md) を開いてください。全段階の入口は [基礎レッスン一覧](Step000_Basic/README.md) です。盤面・探索・研究用フラグはこの段階のビルドに入りません。
+人間が小さな段階から真似できるよう、基盤と方策を「できるようになる順」に分けています。最初は [投了段階の課題文](Lessons000_Basic/KifuwarabeShogiMaple.Step01_Resign/exercises/README.md) を開いてください。全段階の入口は [基礎レッスン一覧](Lessons000_Basic/README.md) です。盤面・探索・研究用フラグはこの段階のビルドに入りません。
 
 ```powershell
-dotnet run --project Step000_Basic/KifuwarabeShogiMaple.Step01_Resign -c Release
+dotnet run --project Lessons000_Basic/KifuwarabeShogiMaple.Step01_Resign -c Release
 ```
 
 | 通し番号 | 試す段階 | 実行するプロジェクト |
@@ -25,7 +25,7 @@ dotnet run --project Step000_Basic/KifuwarabeShogiMaple.Step01_Resign -c Release
 
 番号はFoundation・Policy・Protocolで共通です。同じ番号は同じ段階を指し、08～12も全体の続きとして採番しています。
 
-全12プロジェクトは、固定名の `Step000_Basic/` にまとめています。ソリューション上でも同名のフォルダーで表示します。000はグループ番号です。将来 `Step100_Tactics` などを足す場合も、現在のグループ名や子プロジェクト番号を変える必要はありません。
+全12プロジェクトは、学習用の固定名フォルダー `Lessons000_Basic/` にまとめています。このフォルダーは思考エンジン本体の実行には不要で、`KifuwarabeShogiMaple.Reference` 単体でビルド・実行できます。ソリューション上でも同名のフォルダーで表示します。000はグループ番号です。将来 `Lessons100_Tactics` などを足す場合も、現在のグループ名や子プロジェクト番号を変える必要はありません。
 
 命名、段階ごとの依存関係、試し方は [成長段階設計](docs/GrowthStageDesign.md) にまとめています。ソリューションは１つで、各入口が必要な共通ソースだけを組み込む構成です。共有ソースの実体と通常の実戦用起動は、固定名の `KifuwarabeShogiMaple.Reference` プロジェクトです。Step12も学習用の入口として残しています。
 
@@ -83,7 +83,7 @@ KifuwarabeShogiMaple.slnx
 KifuwarabeShogiMaple.Reference/
   KifuwarabeShogiMaple.Reference.csproj
   src/                         共有ソースの実体
-Step000_Basic/
+Lessons000_Basic/
   KifuwarabeShogiMaple.Step01_Resign/
   KifuwarabeShogiMaple.Step02_EmptyBoard/
   KifuwarabeShogiMaple.Step03_InitialPosition/
@@ -125,8 +125,8 @@ GUI と対局の進行は OasisShogi が担当します。両プロジェクト�
 `initialSfen`（省略時は平手初期局面）と USI 文字列配列 `moves` を持つ JSON 棋譜を使います。`Analyse-Game.py` の出力も使用できます。
 
 ```powershell
-dotnet run --project Step000_Basic/KifuwarabeShogiMaple.Step12_CurrentEngine -c Release -- --avoid-policy train train-game.json artifacts/avoid-model.json artifacts/train-report.json
-dotnet run --project Step000_Basic/KifuwarabeShogiMaple.Step12_CurrentEngine -c Release -- --avoid-policy evaluate test-game.json artifacts/avoid-model.json artifacts/test-report.json
+dotnet run --project Lessons000_Basic/KifuwarabeShogiMaple.Step12_CurrentEngine -c Release -- --avoid-policy train train-game.json artifacts/avoid-model.json artifacts/train-report.json
+dotnet run --project Lessons000_Basic/KifuwarabeShogiMaple.Step12_CurrentEngine -c Release -- --avoid-policy evaluate test-game.json artifacts/avoid-model.json artifacts/test-report.json
 ```
 
 合法手を推定着手確率の低い順に並べ、実着手までの連続的中数 `correctPrefix` を記録します。同点内の期待順位 `tieAdjustedPrefix` を `(合法手数-1)` で割った `meanExclusionFraction` はランダム順位で0.5、良い順位ほど1に近くなります。合法手が一つの局面は平均から除きます。`notPlayedProbability` は軽量softmaxモデルの推定で、実測の的中率や安全性の保証ではありません。
@@ -178,3 +178,11 @@ python Scripts/Check-Exercise.py --step 1 --target "D:/work/MyEngine/bin/Release
 各Stepの `hints/README.md` にヒント一覧があります。`hint01.md`、`hint02.md`、…を別ファイルにして、必要なところだけ読めるようにしています。前半では使えるクラス・メソッドや戻り値、後半では処理の分け方や注意点を説明します。完成したソースは `solutions` の解答例で確認します。
 
 「課題 → 必要なヒント → 自分で実装 → 動作確認 → 解答例との比較」の順で進められます。入口は各課題の「困ったとき・作り終えたとき」または基礎レッスン一覧のヒント欄です。
+
+## クラスの形を用意したstarter
+
+各レッスンの `starter/` に、編集用プロジェクト・フォルダー・クラス・メソッドのひな形を置いています。入口と型宣言は記入済みで、今回実装するメソッドに `TODO` と `NotImplementedException` があります。ひな形のままビルドできることと、課題が完成していることは別です。
+
+各starterのREADMEに、編集するファイルとメソッド、ビルド方法、動作確認用のDLLパスを記しています。前の段階の部品は、その段階のstarterへリンクします。お手本の完成コードに自動で戻したり、前の解答をコピーで上書きしたりしません。確認用・研究用の補助コードは記入済みです。
+
+ソリューションは１つのまま、学習用の解答例12プロジェクトとstarter12プロジェクトを区別して表示します。Referenceを含めて25プロジェクトです。`Reference` はstarterへ依存せず、単体でビルド・実行できます。

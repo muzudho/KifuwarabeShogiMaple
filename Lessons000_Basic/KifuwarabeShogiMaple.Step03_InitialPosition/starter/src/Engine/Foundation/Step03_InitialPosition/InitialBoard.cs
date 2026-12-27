@@ -1,0 +1,9 @@
+// Step03: TODOの中身を実装してください。型・定数・フィールドの宣言は記入済みです。
+internal static class InitialBoard
+{
+    public static Board Create()
+    {
+        // TODO: 課題文・ヒントと、同じ名前の解答例を参照して実装します。
+        throw new System.NotImplementedException("Step03: Create を実装してください。");
+    }
+}

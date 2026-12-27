@@ -6,9 +6,9 @@
 
 ## 名前を変えずに増やせるグループ
 
-プロジェクトは固定名の `Step000_Basic/` にまとめます。ソリューション上でも同名のフォルダーにまとめています。000はグループを識別する番号で、実行する成長段階ではありません。現在は子プロジェクト01〜12をすべて用意しています。
+学習用プロジェクトは固定名の `Lessons000_Basic/` にまとめます。このフォルダーは思考エンジン本体のビルド・実行には不要です。`KifuwarabeShogiMaple.Reference` は単体でビルド・実行でき、レッスン側のファイルへ依存しません。ソリューション上でも同名のフォルダーにまとめています。000はグループを識別する番号で、実行する成長段階ではありません。現在は子プロジェクト01〜12をすべて用意しています。
 
-将来は `Step100_Tactics` などの別グループを追加できます。`Step01_to_12_Basic` のような現在の範囲を名前に含めないため、段階が増えても既存グループを改名する必要がありません。子プロジェクトと共有ソースのStep01〜Step12という番号はそのままです。
+将来は `Lessons100_Tactics` などの別グループを追加できます。`Step01_to_12_Basic` のような現在の範囲を名前に含めないため、段階が増えても既存グループを改名する必要がありません。子プロジェクトと共有ソースのStep01〜Step12という番号はそのままです。
 
 ## 全体の通し番号
 
@@ -33,7 +33,7 @@
 
 ## 課題文から始める
 
-[基礎レッスン一覧](../Step000_Basic/README.md) から各Stepの `exercises/README.md` を開きます。課題文には目標・使える土台・実装する動作・完成の確かめ方を記し、答えのコードを逐行指定しません。自分の作業用プロジェクトで実装し、必要になったら `solutions/README.md` から解答例を開いて比較します。
+[基礎レッスン一覧](../Lessons000_Basic/README.md) から各Stepの `exercises/README.md` を開きます。課題文には目標・使える土台・実装する動作・完成の確かめ方を記し、答えのコードを逐行指定しません。自分の作業用プロジェクトで実装し、必要になったら `solutions/README.md` から解答例を開いて比較します。
 
 `Reference` はお手本という役割を表す固定名です。共有ソースは `Reference/src` に保ち、解答例はその実体へのリンクです。リンク先を編集すればお手本自体が変わるので、自分の解答を書く場所と区別します。各Stepの `src/Program.cs` は動作確認用の実行入口です。
 
@@ -42,7 +42,7 @@
 すべてリポジトリーのルートで実行します。
 
 ```powershell
-dotnet run --project Step000_Basic/KifuwarabeShogiMaple.Step01_Resign -c Release
+dotnet run --project Lessons000_Basic/KifuwarabeShogiMaple.Step01_Resign -c Release
 ```
 
 このプロジェクトの `src/Program.cs` は `new ResignUsiProgram().Run();` の１行です。最初に読む共有ソースは次の２つだけです。
@@ -65,9 +65,9 @@ dotnet run --project Step000_Basic/KifuwarabeShogiMaple.Step01_Resign -c Release
 番号は読む順番です。InitialPositionはSFENを知らず、SfenBoardもInitialPositionを使う必要はありません。盤には駒記号を置くまでとし、駒のルールはLegalPositionで初めて登場します。SFEN配置だけの表示では玉がない空の盤も許容し、対局用のPositionへ変換するときに両玉などを検証します。
 
 ```powershell
-dotnet run --project Step000_Basic/KifuwarabeShogiMaple.Step02_EmptyBoard -c Release
-dotnet run --project Step000_Basic/KifuwarabeShogiMaple.Step03_InitialPosition -c Release
-dotnet run --project Step000_Basic/KifuwarabeShogiMaple.Step04_SfenBoard -c Release -- "4k4/9/9/9/4+P4/9/9/9/4K4"
+dotnet run --project Lessons000_Basic/KifuwarabeShogiMaple.Step02_EmptyBoard -c Release
+dotnet run --project Lessons000_Basic/KifuwarabeShogiMaple.Step03_InitialPosition -c Release
+dotnet run --project Lessons000_Basic/KifuwarabeShogiMaple.Step04_SfenBoard -c Release -- "4k4/9/9/9/4+P4/9/9/9/4K4"
 ```
 
 盤を文字で表示する処理は `Development/Examples/BoardText.cs` に置き、USIの標準出力には混ぜません。これらは昔のエンジンのコピーではなく、実戦用Positionの初期配置とSFEN読込にも使う共通の積み木です。
@@ -75,8 +75,8 @@ dotnet run --project Step000_Basic/KifuwarabeShogiMaple.Step04_SfenBoard -c Rele
 05は指定局面の合法手を一手ずつ表示します。08は履歴の各時点で、同じ局面が何回現れたかを表示します。省略時の08の例は、２つの玉が移動して元の局面へ戻るものです。履歴の番号はその入力の先頭を0とします。
 
 ```powershell
-dotnet run --project Step000_Basic/KifuwarabeShogiMaple.Step05_LegalMove -c Release
-dotnet run --project Step000_Basic/KifuwarabeShogiMaple.Step08_RepetitionHistory -c Release
+dotnet run --project Lessons000_Basic/KifuwarabeShogiMaple.Step05_LegalMove -c Release
+dotnet run --project Lessons000_Basic/KifuwarabeShogiMaple.Step08_RepetitionHistory -c Release
 ```
 
 05と08は、第１引数に `"startpos moves 7g7f 3c3d"` のような局面指定を渡せます。
@@ -93,8 +93,8 @@ dotnet run --project Step000_Basic/KifuwarabeShogiMaple.Step08_RepetitionHistory
 | `Step11_Search` | 応手や詰みを調べる既存の実戦用選択 | 前段の評価・工夫、RepetitionHistory |
 
 ```powershell
-dotnet run --project Step000_Basic/KifuwarabeShogiMaple.Step06_RandomMove -c Release
-dotnet run --project Step000_Basic/KifuwarabeShogiMaple.Step07_MaterialGain -c Release
+dotnet run --project Lessons000_Basic/KifuwarabeShogiMaple.Step06_RandomMove -c Release
+dotnet run --project Lessons000_Basic/KifuwarabeShogiMaple.Step07_MaterialGain -c Release
 ```
 
 `RandomMovePolicy : ResignPolicy` は「一手を選ぶ」を上書きします。合法手がないときは土台の投了へ戻ります。`MaterialGainPolicy : RandomMovePolicy` は「候補の一覧」だけを上書きし、同点候補からのランダム選択は下の段階へ任せます。これが上乗せする方策（副木）です。
@@ -104,23 +104,23 @@ MaterialGainを使わずRandomMoveを起動すれば、盤面やUSI受付を書�
 09は全合法手と絞り込んだ候補の件数、および残した候補を表示します。10は各候補の確率と減点を表示します。11は探索で選んだ一手、深さ、節点数、点数、時間切れの有無を表示します。これらは一度結果を表示して終了する確認用の入口です。USIで繰り返し対局する入口は01・06・07・12です。
 
 ```powershell
-dotnet run --project Step000_Basic/KifuwarabeShogiMaple.Step09_PracticeOptions -c Release
-dotnet run --project Step000_Basic/KifuwarabeShogiMaple.Step10_LearnedEvaluation -c Release
-dotnet run --project Step000_Basic/KifuwarabeShogiMaple.Step11_Search -c Release
+dotnet run --project Lessons000_Basic/KifuwarabeShogiMaple.Step09_PracticeOptions -c Release
+dotnet run --project Lessons000_Basic/KifuwarabeShogiMaple.Step10_LearnedEvaluation -c Release
+dotnet run --project Lessons000_Basic/KifuwarabeShogiMaple.Step11_Search -c Release
 ```
 
 10の `ExampleData/sample-policy.json` は評価の変化を見るために手で書いた説明用の重みです。学習で得た重みではありません。10は第２引数に別のモデルJSONを渡せます。11も第２引数にモデルJSONを渡せば、その評価を探索に使用します。どちらも第１引数は局面指定です。
 
 ## 後の段階を見せない仕組み
 
-ソリューションは１つです。固定名の `KifuwarabeShogiMaple.Reference` が共有ソースの実体を持ち、`Step000_Basic` 内には01〜12の実行入口を置きます。Referenceを含めると13プロジェクトです。段階が増えても、共有ソースの所有者名は変えません。
+ソリューションは１つです。固定名の `KifuwarabeShogiMaple.Reference` が共有ソースの実体を持ち、`Lessons000_Basic` 内には01〜12の解答例の実行入口を置きます。これら13プロジェクトに、自分で実装するstarter12プロジェクトを加えて、全体は25プロジェクトです。段階が増えても、共有ソースの所有者名は変えません。
 
 各Stepは自分の `src/Program.cs` と `.csproj` を持ちます。`.csproj` の `Compile Include` がReferenceの必要な段階だけを指定し、`Link` がVisual Studio上の表示先をそのStepの `solutions/src/` 配下に指定します。これはWindowsの `.lnk` ファイルではなく、プロジェクト内のリンク表示です。共有ソースの編集先はどのStepから開いても同じ実体です。
 
 ```text
 KifuwarabeShogiMaple.Reference/
   src/Engine/Policy/Step01_Resign/ResignPolicy.cs   実体
-Step000_Basic/
+Lessons000_Basic/
   KifuwarabeShogiMaple.Step01_Resign/
     src/Program.cs                              このStepの入口
     exercises/README.md                         課題文
@@ -144,8 +144,8 @@ Step000_Basic/
 ```powershell
 dotnet build KifuwarabeShogiMaple.slnx -c Release -m:1
 python Scripts/Test-GrowthStages.py
-python Scripts/Test-Usi.py dotnet Step000_Basic/KifuwarabeShogiMaple.Step12_CurrentEngine/bin/Release/net8.0/KifuwarabeShogiMaple.dll
-python Scripts/Test-AvoidPolicy.py dotnet Step000_Basic/KifuwarabeShogiMaple.Step12_CurrentEngine/bin/Release/net8.0/KifuwarabeShogiMaple.dll
+python Scripts/Test-Usi.py dotnet Lessons000_Basic/KifuwarabeShogiMaple.Step12_CurrentEngine/bin/Release/net8.0/KifuwarabeShogiMaple.dll
+python Scripts/Test-AvoidPolicy.py dotnet Lessons000_Basic/KifuwarabeShogiMaple.Step12_CurrentEngine/bin/Release/net8.0/KifuwarabeShogiMaple.dll
 ```
 
 段階追加時も、先行段階のプロジェクトが後のファイルなしでビルド・実行できることを保ちます。
@@ -169,3 +169,11 @@ python Scripts/Check-Exercise.py --step 1 --target "D:/work/MyEngine/bin/Release
 各Stepの `hints/README.md` にヒント一覧があります。`hint01.md`、`hint02.md`、…を別ファイルにして、必要なところだけ読めるようにしています。前半では使えるクラス・メソッドや戻り値、後半では処理の分け方や注意点を説明します。完成したソースは `solutions` の解答例で確認します。
 
 「課題 → 必要なヒント → 自分で実装 → 動作確認 → 解答例との比較」の順で進められます。入口は各課題の「困ったとき・作り終えたとき」または基礎レッスン一覧のヒント欄です。
+
+## クラスの形を用意したstarter
+
+各レッスンの `starter/` に、編集用プロジェクト・フォルダー・クラス・メソッドのひな形を置いています。入口と型宣言は記入済みで、今回実装するメソッドに `TODO` と `NotImplementedException` があります。ひな形のままビルドできることと、課題が完成していることは別です。
+
+各starterのREADMEに、編集するファイルとメソッド、ビルド方法、動作確認用のDLLパスを記しています。前の段階の部品は、その段階のstarterへリンクします。お手本の完成コードに自動で戻したり、前の解答をコピーで上書きしたりしません。確認用・研究用の補助コードは記入済みです。
+
+ソリューションは１つのまま、学習用の解答例12プロジェクトとstarter12プロジェクトを区別して表示します。Referenceを含めて25プロジェクトです。`Reference` はstarterへ依存せず、単体でビルド・実行できます。

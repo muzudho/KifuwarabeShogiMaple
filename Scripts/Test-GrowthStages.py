@@ -24,7 +24,7 @@ PROJECTS = {
 def run(stage, *args, input=None, ok=True):
     name = PROJECTS[stage]
     assembly = name if stage else 'KifuwarabeShogiMaple'
-    dll = ROOT / 'Step000_Basic' / name / 'bin/Release/net8.0' / (assembly + '.dll')
+    dll = ROOT / 'Lessons000_Basic' / name / 'bin/Release/net8.0' / (assembly + '.dll')
     result = subprocess.run(['dotnet', str(dll), *args], input=input,
                             capture_output=True, text=True, encoding='utf-8', timeout=15)
     assert (result.returncode == 0) == ok, (stage, result.stderr)
@@ -46,7 +46,7 @@ solution = ET.parse(ROOT / 'KifuwarabeShogiMaple.slnx')
 reference = solution.find('Project')
 assert reference is not None and reference.attrib['Path'] == 'KifuwarabeShogiMaple.Reference/KifuwarabeShogiMaple.Reference.csproj'
 folder = solution.find('Folder')
-assert folder is not None and folder.attrib['Name'] == '/Step000_Basic/'
+assert folder is not None and folder.attrib['Name'] == '/Lessons000_Basic/'
 projects = folder.findall('Project')
 assert len(projects) == 12
 numbers = []

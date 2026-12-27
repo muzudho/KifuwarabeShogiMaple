@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>KifuwarabeShogiMaple.Step03_InitialPosition.Starter</AssemblyName>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <!-- 未実装のひな形ではフィールドがまだ使われないため、この警告だけを抑えます。 -->
+    <NoWarn>$(NoWarn);CS0169;CS0414;CS0649</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="src/**/*.cs" />
+    <Compile Include="../../KifuwarabeShogiMaple.Step02_EmptyBoard/starter/src/Engine/Foundation/Step02_EmptyBoard/Board.cs" Link="src/Engine/Foundation/Step02_EmptyBoard/Board.cs" />
+    <Compile Include="../../KifuwarabeShogiMaple.Step02_EmptyBoard/starter/src/Development/Examples/BoardText.cs" Link="src/Development/Examples/BoardText.cs" />
+  </ItemGroup>
+</Project>

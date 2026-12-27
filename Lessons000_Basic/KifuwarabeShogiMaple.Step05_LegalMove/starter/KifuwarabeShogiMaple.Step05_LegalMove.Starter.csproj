@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>KifuwarabeShogiMaple.Step05_LegalMove.Starter</AssemblyName>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <!-- 未実装のひな形ではフィールドがまだ使われないため、この警告だけを抑えます。 -->
+    <NoWarn>$(NoWarn);CS0169;CS0414;CS0649</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="src/**/*.cs" />
+    <Compile Include="../../KifuwarabeShogiMaple.Step02_EmptyBoard/starter/src/Engine/Foundation/Step02_EmptyBoard/Board.cs" Link="src/Engine/Foundation/Step02_EmptyBoard/Board.cs" />
+    <Compile Include="../../KifuwarabeShogiMaple.Step03_InitialPosition/starter/src/Engine/Foundation/Step03_InitialPosition/InitialBoard.cs" Link="src/Engine/Foundation/Step03_InitialPosition/InitialBoard.cs" />
+    <Compile Include="../../KifuwarabeShogiMaple.Step04_SfenBoard/starter/src/Engine/Foundation/Step04_SfenBoard/SfenBoard.cs" Link="src/Engine/Foundation/Step04_SfenBoard/SfenBoard.cs" />
+  </ItemGroup>
+</Project>

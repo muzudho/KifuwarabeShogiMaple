@@ -22,14 +22,22 @@ def main():
     print(f'Step{options.step:02d} 確認対象: {target}', flush=True)
 
     def run(*args, input=None, ok=True):
-        result = subprocess.run([*command, *args], cwd=target.parent, input=input,
-                                capture_output=True, text=True, encoding='utf-8',
+        result = subprocess.run([*command, *args], cwd=target.parent,
+                                input=None if input is None else input.encode('utf-8'),
+                                capture_output=True,
                                 timeout=15, env=environment)
+        def decode(data):
+            try:
+                return data.decode('utf-8').replace('\r\n', '\n')
+            except UnicodeDecodeError:
+                # Windows may write an unhandled .NET exception using its local code page.
+                return data.decode('cp932', errors='replace').replace('\r\n', '\n')
+        stdout, stderr = decode(result.stdout), decode(result.stderr)
         if (result.returncode == 0) != ok:
-            raise AssertionError(f'終了コードが期待と違います（実際: {result.returncode}）。\n{result.stderr}\n{result.stdout}')
-        if ok and result.stderr:
-            raise AssertionError('予期しない標準エラー出力があります。\n' + result.stderr)
-        return result.stdout
+            raise AssertionError(f'終了コードが期待と違います（実際: {result.returncode}）。\n{stderr}\n{stdout}')
+        if ok and stderr:
+            raise AssertionError('予期しない標準エラー出力があります。\n' + stderr)
+        return stdout
 
     try:
         if options.step == 12:
