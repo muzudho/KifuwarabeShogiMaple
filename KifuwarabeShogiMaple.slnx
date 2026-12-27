@@ -1,4 +1,9 @@
 <Solution>
+  <Folder Name="/Settings/">
+    <File Path="lesson-workspace.local.json" />
+    <File Path="Configs/lesson-workspace.example.json" />
+    <File Path="docs/StarterExport.md" />
+  </Folder>
   <Project Path="KifuwarabeShogiMaple.Reference/KifuwarabeShogiMaple.Reference.csproj" />
   <Folder Name="/Lessons000_Basic/">
     <File Path="Lessons000_Basic/README.md" />
