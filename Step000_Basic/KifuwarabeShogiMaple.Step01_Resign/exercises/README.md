@@ -1,0 +1,29 @@
+# Step01：USIで接続して投了する
+
+## この段階の目標
+
+盤面をまだ持たない、投了だけする思考エンジンを作ります。
+
+## 自分で実装すること
+
+1. 標準入力を１行ずつ読み、空行を読み飛ばして、終了指示まで次の入力を待つ。
+2. usi にはエンジン名・作者名・usiok の３行、isready には readyok を返す。
+3. 通常の go には bestmove resign を１回返す。go mate には checkmate notimplemented を返す。
+4. quit または入力の終端で終了する。position や usi と関係のない入力で落ちない。盤面、探索、後の段階のオプションは持ち込まない。
+
+## 完成の確かめ方
+
+- usi、isready、position startpos、go、quit をそれぞれ別の行で送る。usiok、readyok、bestmove resign が順に現れ、終了すること。
+- 空行をはさんだ入力、go mate、入力の終端でも試す。
+
+お手本を動かす場合は、リポジトリーのルートで次を実行します。自分の実装と出力を比べてください。
+
+```powershell
+dotnet run --project Step000_Basic/KifuwarabeShogiMaple.Step01_Resign -c Release
+```
+
+入力例・出力の条件は確認用です。クラス名や処理の書き方まで一致させる必要はありません。まず動作を自分の言葉で説明してから作ってみてください。
+
+## 困ったとき・作り終えたとき
+
+[解答例を開く](../solutions/README.md)。先に自分の実装と違いを予想してから比べましょう。

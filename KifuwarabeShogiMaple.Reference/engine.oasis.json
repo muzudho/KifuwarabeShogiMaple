@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "engineOptions": {
+    "source": "stdio",
+    "format": "usi",
+    "command": "usi"
+  }
+}

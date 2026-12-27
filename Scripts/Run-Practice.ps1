@@ -1,14 +1,28 @@
 [CmdletBinding()]
-param([string]$RootDirectory='D:\Projects\KifuwarabeShogiMapleBots\remote-match-switch')
+param([string]$RootDirectory='D:\Projects\KifuwarabeShogiMapleBots\remote-match-switch', [switch]$ValidateOnly)
 $ErrorActionPreference='Stop'
 $root=[IO.Path]::GetFullPath($RootDirectory)
+$private=Join-Path $root 'practice.local.json'
+if (-not (Test-Path -LiteralPath $private)) { throw 'Private practice configuration missing' }
+$practiceConfiguration = Get-Content -LiteralPath $private -Raw -Encoding UTF8 | ConvertFrom-Json
+$commonManifest = Join-Path (Split-Path $root -Parent) 'common-engine.json'
+if (Test-Path -LiteralPath $commonManifest) {
+    $commonEngine = (Get-Content -LiteralPath $commonManifest -Raw -Encoding UTF8 | ConvertFrom-Json).engine
+    if ([IO.Path]::GetFullPath([string]$practiceConfiguration.engine,$root) -ne [IO.Path]::GetFullPath([string]$commonEngine)) {
+        throw 'Practice configuration still selects a legacy engine. Point engine at the common-engine.json engine path.'
+    }
+    if ($practiceConfiguration.engineOptions.PSObject.Properties.Name -contains 'EngineSlot') {
+        throw 'Practice configuration still selects EngineSlot; replace it with thinking options.'
+    }
+}
+if (-not (Test-Path -LiteralPath $practiceConfiguration.engine -PathType Leaf)) { throw 'Configured engine is missing' }
+if ($ValidateOnly) { Write-Output 'PASS: practice uses an existing common engine and thinking options; no connection started.'; return }
+
 $gate=$null; $process=$null; $log=$null
 try {
     $gate=[IO.FileStream]::new((Join-Path $root 'practice.lock'),[IO.FileMode]::OpenOrCreate,[IO.FileAccess]::ReadWrite,[IO.FileShare]::None)
     if (Test-Path -LiteralPath (Join-Path $root 'STOP')) { Write-Output 'Practice is stopped by STOP marker.'; return }
     if (@(Get-CimInstance Win32_Process -Filter "Name='OasisShogi.CsaConnector.exe'").Count) { Write-Output 'CSA connector already running; no duplicate login.'; return }
-    $private=Join-Path $root 'practice.local.json'
-    if (-not (Test-Path -LiteralPath $private)) { throw 'Private practice configuration missing' }
     $start=[Diagnostics.ProcessStartInfo]::new('dotnet')
     $start.UseShellExecute=$false; $start.CreateNoWindow=$true
     $start.RedirectStandardInput=$true; $start.RedirectStandardOutput=$true; $start.RedirectStandardError=$true

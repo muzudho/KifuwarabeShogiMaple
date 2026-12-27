@@ -1,5 +1,5 @@
 <Solution>
-  <Project Path="KifuwarabeShogiMaple.Latest/KifuwarabeShogiMaple.Latest.csproj" />
+  <Project Path="KifuwarabeShogiMaple.Reference/KifuwarabeShogiMaple.Reference.csproj" />
   <Folder Name="/Step000_Basic/">
     <Project Path="Step000_Basic/KifuwarabeShogiMaple.Step01_Resign/KifuwarabeShogiMaple.Step01_Resign.csproj" />
     <Project Path="Step000_Basic/KifuwarabeShogiMaple.Step02_EmptyBoard/KifuwarabeShogiMaple.Step02_EmptyBoard.csproj" />

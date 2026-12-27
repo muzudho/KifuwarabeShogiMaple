@@ -8,8 +8,8 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="src/**/*.cs" />
-    <Compile Include="../../KifuwarabeShogiMaple.Latest/src/Engine/Foundation/Step02_EmptyBoard/*.cs" Link="src/Engine/Foundation/Step02_EmptyBoard/%(Filename)%(Extension)" />
-    <Compile Include="../../KifuwarabeShogiMaple.Latest/src/Engine/Foundation/Step04_SfenBoard/*.cs" Link="src/Engine/Foundation/Step04_SfenBoard/%(Filename)%(Extension)" />
-    <Compile Include="../../KifuwarabeShogiMaple.Latest/src/Development/Examples/BoardText.cs" Link="src/Development/Examples/BoardText.cs" />
+    <Compile Include="../../KifuwarabeShogiMaple.Reference/src/Engine/Foundation/Step02_EmptyBoard/*.cs" Link="solutions/src/Engine/Foundation/Step02_EmptyBoard/%(Filename)%(Extension)" />
+    <Compile Include="../../KifuwarabeShogiMaple.Reference/src/Engine/Foundation/Step04_SfenBoard/*.cs" Link="solutions/src/Engine/Foundation/Step04_SfenBoard/%(Filename)%(Extension)" />
+    <Compile Include="../../KifuwarabeShogiMaple.Reference/src/Development/Examples/BoardText.cs" Link="solutions/src/Development/Examples/BoardText.cs" />
   </ItemGroup>
 </Project>

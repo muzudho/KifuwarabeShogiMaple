@@ -1,0 +1,1 @@
+ReferenceApplication.Run(args);

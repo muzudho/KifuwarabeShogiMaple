@@ -1,6 +1,6 @@
 using System.Globalization;
 
-internal static class LatestApplication
+internal static class ReferenceApplication
 {
     public static void Run(string[] args)
     {

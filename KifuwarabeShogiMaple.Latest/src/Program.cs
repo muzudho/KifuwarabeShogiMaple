@@ -1,1 +1,0 @@
-LatestApplication.Run(args);

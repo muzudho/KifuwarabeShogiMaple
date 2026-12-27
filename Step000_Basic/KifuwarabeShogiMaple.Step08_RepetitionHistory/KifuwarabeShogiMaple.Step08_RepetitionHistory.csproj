@@ -8,10 +8,10 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="src/**/*.cs" />
-    <Compile Include="../../KifuwarabeShogiMaple.Latest/src/Engine/Foundation/Step02_EmptyBoard/*.cs" Link="src/Engine/Foundation/Step02_EmptyBoard/%(Filename)%(Extension)" />
-    <Compile Include="../../KifuwarabeShogiMaple.Latest/src/Engine/Foundation/Step03_InitialPosition/*.cs" Link="src/Engine/Foundation/Step03_InitialPosition/%(Filename)%(Extension)" />
-    <Compile Include="../../KifuwarabeShogiMaple.Latest/src/Engine/Foundation/Step04_SfenBoard/*.cs" Link="src/Engine/Foundation/Step04_SfenBoard/%(Filename)%(Extension)" />
-    <Compile Include="../../KifuwarabeShogiMaple.Latest/src/Engine/Foundation/Step05_LegalPosition/*.cs" Link="src/Engine/Foundation/Step05_LegalPosition/%(Filename)%(Extension)" />
-    <Compile Include="../../KifuwarabeShogiMaple.Latest/src/Engine/Foundation/Step08_RepetitionHistory/*.cs" Link="src/Engine/Foundation/Step08_RepetitionHistory/%(Filename)%(Extension)" />
+    <Compile Include="../../KifuwarabeShogiMaple.Reference/src/Engine/Foundation/Step02_EmptyBoard/*.cs" Link="solutions/src/Engine/Foundation/Step02_EmptyBoard/%(Filename)%(Extension)" />
+    <Compile Include="../../KifuwarabeShogiMaple.Reference/src/Engine/Foundation/Step03_InitialPosition/*.cs" Link="solutions/src/Engine/Foundation/Step03_InitialPosition/%(Filename)%(Extension)" />
+    <Compile Include="../../KifuwarabeShogiMaple.Reference/src/Engine/Foundation/Step04_SfenBoard/*.cs" Link="solutions/src/Engine/Foundation/Step04_SfenBoard/%(Filename)%(Extension)" />
+    <Compile Include="../../KifuwarabeShogiMaple.Reference/src/Engine/Foundation/Step05_LegalPosition/*.cs" Link="solutions/src/Engine/Foundation/Step05_LegalPosition/%(Filename)%(Extension)" />
+    <Compile Include="../../KifuwarabeShogiMaple.Reference/src/Engine/Foundation/Step08_RepetitionHistory/*.cs" Link="solutions/src/Engine/Foundation/Step08_RepetitionHistory/%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>

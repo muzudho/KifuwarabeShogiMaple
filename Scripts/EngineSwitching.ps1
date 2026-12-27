@@ -8,6 +8,12 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 $root = [IO.Path]::GetFullPath($RootDirectory).TrimEnd('\','/')
+$commonLayout = Join-Path (Split-Path $root -Parent) 'common-engine.json'
+if (Test-Path -LiteralPath $commonLayout) {
+    if ($Action -eq 'Status') { Get-Content -LiteralPath $commonLayout -Raw; return }
+    throw 'This installation uses a common engine. Use OasisShogi/scripts/Publish-CommonEngines.ps1; binary slots are retired.'
+}
+
 function Inside([string]$path) {
     $full = [IO.Path]::GetFullPath($path)
     if (-not $full.StartsWith($root + [IO.Path]::DirectorySeparatorChar, [StringComparison]::OrdinalIgnoreCase)) { throw 'Path escapes deployment root' }

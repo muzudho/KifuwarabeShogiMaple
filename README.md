@@ -2,7 +2,7 @@
 
 ## 成長段階設計（Growth-Stage Design）
 
-人間が小さな段階から真似できるよう、基盤と方策を「できるようになる順」に分けています。最初は [投了段階のProgram.cs](Step000_Basic/KifuwarabeShogiMaple.Step01_Resign/src/Program.cs) を開いてください。盤面・探索・研究用フラグはこの段階のビルドに入りません。
+人間が小さな段階から真似できるよう、基盤と方策を「できるようになる順」に分けています。最初は [投了段階の課題文](Step000_Basic/KifuwarabeShogiMaple.Step01_Resign/exercises/README.md) を開いてください。全段階の入口は [基礎レッスン一覧](Step000_Basic/README.md) です。盤面・探索・研究用フラグはこの段階のビルドに入りません。
 
 ```powershell
 dotnet run --project Step000_Basic/KifuwarabeShogiMaple.Step01_Resign -c Release
@@ -27,7 +27,7 @@ dotnet run --project Step000_Basic/KifuwarabeShogiMaple.Step01_Resign -c Release
 
 全12プロジェクトは、固定名の `Step000_Basic/` にまとめています。ソリューション上でも同名のフォルダーで表示します。000はグループ番号です。将来 `Step100_Tactics` などを足す場合も、現在のグループ名や子プロジェクト番号を変える必要はありません。
 
-命名、段階ごとの依存関係、試し方は [成長段階設計](docs/GrowthStageDesign.md) にまとめています。ソリューションは１つで、各入口が必要な共通ソースだけを組み込む構成です。共有ソースの実体と通常の実戦用起動は、固定名の `KifuwarabeShogiMaple.Latest` プロジェクトです。Step12も学習用の入口として残しています。
+命名、段階ごとの依存関係、試し方は [成長段階設計](docs/GrowthStageDesign.md) にまとめています。ソリューションは１つで、各入口が必要な共通ソースだけを組み込む構成です。共有ソースの実体と通常の実戦用起動は、固定名の `KifuwarabeShogiMaple.Reference` プロジェクトです。Step12も学習用の入口として残しています。
 
 研究用の「当然予算法」（A200 / A′300 / 変更版B300）の比較コマンドと検証結果は [docs-internal/ObviousBudgetMethod.md](docs-internal/ObviousBudgetMethod.md) を参照してください。実戦版への採用とは分けて記録しています。
 
@@ -53,7 +53,7 @@ AIが開発する「きふわらべ将棋メープル」を、人間が読み、
 
 ### ソースコードの入口
 
-C# の共有ソースは、リポジトリーのルートから見て `KifuwarabeShogiMaple.Latest/src/` にまとめています。各Stepには自分の `src/Program.cs` があり、必要な共有ファイルを `src/` 配下のリンクとして表示します。表示先は `.csproj` の `Link` メタデータで指定し、ソースをコピーしません。最初のUSI通信をお手本にするときは、`KifuwarabeShogiMaple.Latest/src/Protocol/Step01_Resign/ResignUsiProgram.cs` から読み進めてください。
+C# の共有ソースは、リポジトリーのルートから見て `KifuwarabeShogiMaple.Reference/src/` にまとめています。各Stepには自分の `src/Program.cs` があり、必要な共有ファイルを `solutions/src/` 配下のリンクとして表示します。課題文は各Stepの `exercises/README.md`、解答例への案内は `solutions/README.md` です。表示先は `.csproj` の `Link` メタデータで指定し、ソースをコピーしません。最初のUSI通信をお手本にするときは、`KifuwarabeShogiMaple.Reference/src/Protocol/Step01_Resign/ResignUsiProgram.cs` から読み進めてください。
 
 `Engine/` は一手を選ぶ本体、`Protocol/` はUSI通信、`Development/` は研究・検証の道具です。`Protocol` と `Development` が `Engine` を利用し、`Engine` からそれらを呼び出さない方針です。
 
@@ -61,27 +61,27 @@ C# の共有ソースは、リポジトリーのルートから見て `Kifuwarab
 
 | ファイル | 主な役割 |
 |---|---|
-| [KifuwarabeShogiMaple.Latest/src/Program.cs](KifuwarabeShogiMaple.Latest/src/Program.cs) | Latestを開始する１行の入口 |
-| [KifuwarabeShogiMaple.Latest/src/LatestApplication.cs](KifuwarabeShogiMaple.Latest/src/LatestApplication.cs) | 研究用コマンドか USI 通信か、起動先を選ぶ |
-| [KifuwarabeShogiMaple.Latest/src/Protocol/Step12_CurrentEngine/UsiProtocol.cs](KifuwarabeShogiMaple.Latest/src/Protocol/Step12_CurrentEngine/UsiProtocol.cs) | USI コマンドの受付と応答 |
-| [KifuwarabeShogiMaple.Latest/src/Development/DevelopmentCommands.cs](KifuwarabeShogiMaple.Latest/src/Development/DevelopmentCommands.cs) | 研究・検証用のコマンドライン引数 |
-| [KifuwarabeShogiMaple.Latest/src/Engine/Foundation/Step05_LegalPosition/Position.cs](KifuwarabeShogiMaple.Latest/src/Engine/Foundation/Step05_LegalPosition/Position.cs) | 盤面・持ち駒・手番と、局面の読み込み |
-| [KifuwarabeShogiMaple.Latest/src/Engine/Foundation/Step05_LegalPosition/Position.LegalMoves.cs](KifuwarabeShogiMaple.Latest/src/Engine/Foundation/Step05_LegalPosition/Position.LegalMoves.cs) | 合法手生成と、指した後の局面 |
-| [KifuwarabeShogiMaple.Latest/src/Engine/Policy/Step07_MaterialGain/Position.Material.cs](KifuwarabeShogiMaple.Latest/src/Engine/Policy/Step07_MaterialGain/Position.Material.cs) | 駒の点数による評価 |
-| [KifuwarabeShogiMaple.Latest/src/Engine/Policy/Step11_Search/Position.Search.cs](KifuwarabeShogiMaple.Latest/src/Engine/Policy/Step11_Search/Position.Search.cs) | 候補を調べて一手を選ぶ |
-| [KifuwarabeShogiMaple.Latest/src/Engine/Policy/Step09_PracticeOptions/BeginnerStrategies.cs](KifuwarabeShogiMaple.Latest/src/Engine/Policy/Step09_PracticeOptions/BeginnerStrategies.cs) | 初歩的な指し手の選択方針 |
-| [KifuwarabeShogiMaple.Latest/src/Engine/Policy/Step10_LearnedEvaluation/AvoidPolicy.cs](KifuwarabeShogiMaple.Latest/src/Engine/Policy/Step10_LearnedEvaluation/AvoidPolicy.cs) | 学習済みモデルの読込と、対局中の候補評価 |
-| [KifuwarabeShogiMaple.Latest/src/Development/Research/AvoidPolicyResearch.cs](KifuwarabeShogiMaple.Latest/src/Development/Research/AvoidPolicyResearch.cs) | 棋譜からの学習・評価とレポート出力 |
-| [KifuwarabeShogiMaple.Latest/src/Development/Research/BudgetResearch.cs](KifuwarabeShogiMaple.Latest/src/Development/Research/BudgetResearch.cs) | 当然予算法の探索比較 |
-| [KifuwarabeShogiMaple.Latest/src/Development/Research/PerpetualResearch.cs](KifuwarabeShogiMaple.Latest/src/Development/Research/PerpetualResearch.cs) | 連続王手の研究・検証 |
-| `KifuwarabeShogiMaple.Latest/src/Development/Regression/*Regression.cs` | 特定の局面で、修正後も期待する動作をするかの検査 |
+| [KifuwarabeShogiMaple.Reference/src/Program.cs](KifuwarabeShogiMaple.Reference/src/Program.cs) | Referenceを開始する１行の入口 |
+| [KifuwarabeShogiMaple.Reference/src/ReferenceApplication.cs](KifuwarabeShogiMaple.Reference/src/ReferenceApplication.cs) | 研究用コマンドか USI 通信か、起動先を選ぶ |
+| [KifuwarabeShogiMaple.Reference/src/Protocol/Step12_CurrentEngine/UsiProtocol.cs](KifuwarabeShogiMaple.Reference/src/Protocol/Step12_CurrentEngine/UsiProtocol.cs) | USI コマンドの受付と応答 |
+| [KifuwarabeShogiMaple.Reference/src/Development/DevelopmentCommands.cs](KifuwarabeShogiMaple.Reference/src/Development/DevelopmentCommands.cs) | 研究・検証用のコマンドライン引数 |
+| [KifuwarabeShogiMaple.Reference/src/Engine/Foundation/Step05_LegalPosition/Position.cs](KifuwarabeShogiMaple.Reference/src/Engine/Foundation/Step05_LegalPosition/Position.cs) | 盤面・持ち駒・手番と、局面の読み込み |
+| [KifuwarabeShogiMaple.Reference/src/Engine/Foundation/Step05_LegalPosition/Position.LegalMoves.cs](KifuwarabeShogiMaple.Reference/src/Engine/Foundation/Step05_LegalPosition/Position.LegalMoves.cs) | 合法手生成と、指した後の局面 |
+| [KifuwarabeShogiMaple.Reference/src/Engine/Policy/Step07_MaterialGain/Position.Material.cs](KifuwarabeShogiMaple.Reference/src/Engine/Policy/Step07_MaterialGain/Position.Material.cs) | 駒の点数による評価 |
+| [KifuwarabeShogiMaple.Reference/src/Engine/Policy/Step11_Search/Position.Search.cs](KifuwarabeShogiMaple.Reference/src/Engine/Policy/Step11_Search/Position.Search.cs) | 候補を調べて一手を選ぶ |
+| [KifuwarabeShogiMaple.Reference/src/Engine/Policy/Step09_PracticeOptions/BeginnerStrategies.cs](KifuwarabeShogiMaple.Reference/src/Engine/Policy/Step09_PracticeOptions/BeginnerStrategies.cs) | 初歩的な指し手の選択方針 |
+| [KifuwarabeShogiMaple.Reference/src/Engine/Policy/Step10_LearnedEvaluation/AvoidPolicy.cs](KifuwarabeShogiMaple.Reference/src/Engine/Policy/Step10_LearnedEvaluation/AvoidPolicy.cs) | 学習済みモデルの読込と、対局中の候補評価 |
+| [KifuwarabeShogiMaple.Reference/src/Development/Research/AvoidPolicyResearch.cs](KifuwarabeShogiMaple.Reference/src/Development/Research/AvoidPolicyResearch.cs) | 棋譜からの学習・評価とレポート出力 |
+| [KifuwarabeShogiMaple.Reference/src/Development/Research/BudgetResearch.cs](KifuwarabeShogiMaple.Reference/src/Development/Research/BudgetResearch.cs) | 当然予算法の探索比較 |
+| [KifuwarabeShogiMaple.Reference/src/Development/Research/PerpetualResearch.cs](KifuwarabeShogiMaple.Reference/src/Development/Research/PerpetualResearch.cs) | 連続王手の研究・検証 |
+| `KifuwarabeShogiMaple.Reference/src/Development/Regression/*Regression.cs` | 特定の局面で、修正後も期待する動作をするかの検査 |
 
-ソリューションはルートに、プロジェクトファイルと `src/` は `Step000_Basic/KifuwarabeShogiMaple.Step12_CurrentEngine/` フォルダーにあります。ビルド・起動・配布用スクリプトは、これまでどおりルートから実行できます。
+ソリューションはルートに、お手本のプロジェクトファイルと `src/` は `KifuwarabeShogiMaple.Reference/` フォルダーにあります。ビルド・起動・配布用スクリプトは、これまでどおりルートから実行できます。
 
 ```text
 KifuwarabeShogiMaple.slnx
-KifuwarabeShogiMaple.Latest/
-  KifuwarabeShogiMaple.Latest.csproj
+KifuwarabeShogiMaple.Reference/
+  KifuwarabeShogiMaple.Reference.csproj
   src/                         共有ソースの実体
 Step000_Basic/
   KifuwarabeShogiMaple.Step01_Resign/
@@ -98,11 +98,11 @@ Step000_Basic/
   KifuwarabeShogiMaple.Step12_CurrentEngine/
 ```
 
-書式は `.editorconfig` に指定しています。C#ソースの空白・改行をそろえるときは `dotnet format whitespace Step000_Basic/KifuwarabeShogiMaple.Step12_CurrentEngine/src --folder` を使います。
+書式は `.editorconfig` に指定しています。C#ソースの空白・改行をそろえるときは `dotnet format whitespace KifuwarabeShogiMaple.Reference/src --folder` を使います。
 
 ```powershell
 dotnet build -c Release
-dotnet run --project KifuwarabeShogiMaple.Latest -c Release --no-build
+dotnet run --project KifuwarabeShogiMaple.Reference -c Release --no-build
 ```
 
 USI 対応 GUI には、Release 出力の実行ファイルを登録します。端末からは次のコマンドで動作を確認できます。
@@ -150,7 +150,7 @@ python ./Scripts/Test-Usi.py ./artifacts/KifuwarabeShogiMaple-v0.1.0-win-x64/Kif
 
 ## Engine Switching（開発・実戦運用）
 
-表示名は Kifuwarabe Shogi Maple Engine Switching。GameOasis.Shared/EngineSwitching を使う USI ラッパーを OasisShogi リポジトリーの OasisShogi.Tools.UsiEngineSwitch に実装しています。１～９系を設定でき、EngineSlot=auto は最初の isready で次局要求を採用します。配布は Scripts/EngineSwitching.ps1、対局は Scripts/Run-Practice.ps1、詳細は docs-internal/ResearchCycle.md を参照してください。v0.1.1 は USI info の観測用更新で、まだ GitHub Release ではありません。
+現在のローカル配置は `D:/Projects/KifuwarabeShogiMapleBots/engine/KifuwarabeShogiMaple.exe` を共有し、対局者ごとの思考オプションで指し方を変えます。更新は隣接する OasisShogi の `scripts/Publish-CommonEngines.ps1` を使用します。旧 `EngineSlot` と切替ラッパーは現行の登録では使用しません。`Scripts/Run-Practice.ps1 -ValidateOnly` で、対外接続せず旧対局スクリプトのエンジン設定を確認できます。詳細は OasisShogi の `docs/CommonEngines.md` を参照してください。
 
 
 ## 2026-12-03 の研究版

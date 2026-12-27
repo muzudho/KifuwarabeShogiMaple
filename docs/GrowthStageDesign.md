@@ -31,6 +31,12 @@
 
 これは読む順番です。後の番号がすべての先行段階へ依存するという意味ではありません。必要な土台と上乗せする方策の依存関係は、下の表で別に示します。実行用プロジェクト名にも同じ通し番号を付けます。実戦用の出力名は `KifuwarabeShogiMaple.exe` / `.dll` に固定しています。
 
+## 課題文から始める
+
+[基礎レッスン一覧](../Step000_Basic/README.md) から各Stepの `exercises/README.md` を開きます。課題文には目標・使える土台・実装する動作・完成の確かめ方を記し、答えのコードを逐行指定しません。自分の作業用プロジェクトで実装し、必要になったら `solutions/README.md` から解答例を開いて比較します。
+
+`Reference` はお手本という役割を表す固定名です。共有ソースは `Reference/src` に保ち、解答例はその実体へのリンクです。リンク先を編集すればお手本自体が変わるので、自分の解答を書く場所と区別します。各Stepの `src/Program.cs` は動作確認用の実行入口です。
+
 ## 最初に実行するもの
 
 すべてリポジトリーのルートで実行します。
@@ -41,8 +47,8 @@ dotnet run --project Step000_Basic/KifuwarabeShogiMaple.Step01_Resign -c Release
 
 このプロジェクトの `src/Program.cs` は `new ResignUsiProgram().Run();` の１行です。最初に読む共有ソースは次の２つだけです。
 
-- `KifuwarabeShogiMaple.Latest/src/Protocol/Step01_Resign/ResignUsiProgram.cs`
-- `KifuwarabeShogiMaple.Latest/src/Engine/Policy/Step01_Resign/ResignPolicy.cs`
+- `KifuwarabeShogiMaple.Reference/src/Protocol/Step01_Resign/ResignUsiProgram.cs`
+- `KifuwarabeShogiMaple.Reference/src/Engine/Policy/Step01_Resign/ResignPolicy.cs`
 
 `usi`、`isready`、`position startpos`、`go`、`quit` を入力すると、接続確認から `bestmove resign` までを追えます。盤面を解釈せず、探索も研究用オプションも読み込みません。最初の段階は通常の `go` を使う投了用プログラムです。長考・先読みの保留や実戦用オプションは後の実戦用段階で扱います。
 
@@ -107,17 +113,19 @@ dotnet run --project Step000_Basic/KifuwarabeShogiMaple.Step11_Search -c Release
 
 ## 後の段階を見せない仕組み
 
-ソリューションは１つです。固定名の `KifuwarabeShogiMaple.Latest` が共有ソースの実体を持ち、`Step000_Basic` 内には01〜12の実行入口を置きます。Latestを含めると13プロジェクトです。段階が増えても、共有ソースの所有者名は変えません。
+ソリューションは１つです。固定名の `KifuwarabeShogiMaple.Reference` が共有ソースの実体を持ち、`Step000_Basic` 内には01〜12の実行入口を置きます。Referenceを含めると13プロジェクトです。段階が増えても、共有ソースの所有者名は変えません。
 
-各Stepは自分の `src/Program.cs` と `.csproj` を持ちます。`.csproj` の `Compile Include` がLatestの必要な段階だけを指定し、`Link` がVisual Studio上の表示先をそのStepの `src/` 配下に指定します。これはWindowsの `.lnk` ファイルではなく、プロジェクト内のリンク表示です。共有ソースの編集先はどのStepから開いても同じ実体です。
+各Stepは自分の `src/Program.cs` と `.csproj` を持ちます。`.csproj` の `Compile Include` がReferenceの必要な段階だけを指定し、`Link` がVisual Studio上の表示先をそのStepの `solutions/src/` 配下に指定します。これはWindowsの `.lnk` ファイルではなく、プロジェクト内のリンク表示です。共有ソースの編集先はどのStepから開いても同じ実体です。
 
 ```text
-KifuwarabeShogiMaple.Latest/
+KifuwarabeShogiMaple.Reference/
   src/Engine/Policy/Step01_Resign/ResignPolicy.cs   実体
 Step000_Basic/
   KifuwarabeShogiMaple.Step01_Resign/
     src/Program.cs                              このStepの入口
-    src/Engine/Policy/Step01_Resign/ResignPolicy.cs リンク表示
+    exercises/README.md                         課題文
+    solutions/README.md                         解答例への案内
+    solutions/src/Engine/Policy/Step01_Resign/ResignPolicy.cs リンク表示
 ```
 
 リンクの行はVisual Studio上の見え方であり、同じファイルをもう１つ保存するわけではありません。
@@ -125,9 +133,9 @@ Step000_Basic/
 - ResignにはFoundation自体を含めません。
 - RandomMoveには履歴、評価、探索、学習、研究用コマンドを含めません。
 - MaterialGainはRandomMoveへ駒の点数と候補の絞り込みだけを加えます。
-- Latestは共有ソース全体をビルドし、従来のUSIオプション・研究コマンドを引き続き扱います。
-- Step12は現在の段階の共有ファイルを明示的に選び、自分の１行のProgramから共通の `LatestApplication` を呼びます。Latest側のProgramも同じ起動処理を使います。
-- LatestとStep12は `KifuwarabeShogiMaple.Latest/Version.props` を共有し、配布物の名前は `KifuwarabeShogiMaple.exe` / `.dll` のままです。配布スクリプトはLatestを使用します。
+- Referenceは共有ソース全体をビルドし、従来のUSIオプション・研究コマンドを引き続き扱います。
+- Step12は現在の段階の共有ファイルを明示的に選び、自分の１行のProgramから共通の `ReferenceApplication` を呼びます。Reference側のProgramも同じ起動処理を使います。
+- ReferenceとStep12は `KifuwarabeShogiMaple.Reference/Version.props` を共有し、配布物の名前は `KifuwarabeShogiMaple.exe` / `.dll` のままです。配布スクリプトはReferenceを使用します。
 
 通常の局面再生はLegalPositionの `FromCommand(words)`、履歴を記録する再生はRepetitionHistoryで追加する `FromCommand(words, trackRepetitions)` に分けました。最初の合法手段階は後の履歴用フラグを知りません。実戦用Positionの既存メソッド群は `partial` で共有しており、すべてを継承に置き換えたわけではありません。
 

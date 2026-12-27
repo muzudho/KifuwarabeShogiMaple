@@ -1,1 +1,1 @@
-LatestApplication.Run(args);
+ReferenceApplication.Run(args);

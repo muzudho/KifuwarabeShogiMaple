@@ -1,12 +1,17 @@
+> 2026-12-26 運用更新：現在は共通エンジン＋思考オプション方式。
+> 配布は OasisShogi/scripts/Publish-CommonEngines.ps1 を使用する。
+> 以下の旧スロット配布・主系切替手順と日付付き記録は過去方式の説明であり、現行配置へ適用しない。
+> 旧対外対局スクリプトの起動前確認は Scripts/Run-Practice.ps1 -ValidateOnly。接続を自動開始しない。
+
 # メープルの実戦・研究・公開サイクル
 
 2026-12-03 利用者が、切替ラッパー、自動配布・主系切替、実戦対局、棋譜分析、戦訓・戦術カード、ワラベンチャー公開までを明示許可した。以前の「将棋の自動配布・接続変更は対象外」はこの範囲で更新する。囲碁の運用先には適用しない。
 
 ## 実配置と境界
 
-「成長段階設計（Growth-Stage Design）」を採用。設計と各段階の入口は [GrowthStageDesign.md](../docs/GrowthStageDesign.md) を参照。Foundation・PolicyはStepごとに分かれ、初期段階のプロジェクトには後のソースを含めない。共有ソースと実戦用プロジェクト名は `KifuwarabeShogiMaple.Latest` に固定。Step01〜12は必要な共有ソースをsrc配下のリンクとして表示する学習用の入口。配布物の実行ファイル名と配布先は変えない。
+「成長段階設計（Growth-Stage Design）」を採用。設計と各段階の入口は [GrowthStageDesign.md](../docs/GrowthStageDesign.md) を参照。Foundation・PolicyはStepごとに分かれ、初期段階のプロジェクトには後のソースを含めない。共有ソースと実戦用プロジェクト名は `KifuwarabeShogiMaple.Reference` に固定。Step01〜12は課題文をexercises配下に置き、必要な共有ソースをsolutions/src配下のリンクとして表示する学習用の入口。配布物の実行ファイル名と配布先は変えない。
 
-ソリューション `KifuwarabeShogiMaple.slnx` はリポジトリーのルートに置き、共有ソースの実体は `KifuwarabeShogiMaple.Latest/` にまとめる。C#ソースは同プロジェクトの `src/` 専用。各Stepのsrc/Program.csから必要な共有ファイルをリンクして使う。今後は `KifuwarabeShogiMaple.Latest/src/Engine/Foundation/Step05_LegalPosition/Position.cs`、`KifuwarabeShogiMaple.Latest/src/Program.cs` などを参照・編集する。`.csproj`、`bin/`、`obj/` はプロジェクトフォルダー直下にあり、ソースのコンパイル対象は `src/**/*.cs`。 `src/Engine/Foundation/` は盤面・合法手・履歴などの基盤、`src/Engine/Policy/` は評価・探索・指し方の方策、`src/Protocol/` はUSI通信、`src/Development/Research/` と `src/Development/Regression/` は研究・検証。棋譜からの学習・評価は `AvoidPolicyResearch.cs` に分離してあり、`Engine` は開発用コマンドに依存しない。過去の研究記録の配置は当時のもの。隔離コピーを作る場合も現在のプロジェクトフォルダーをコピー元にする。
+ソリューション `KifuwarabeShogiMaple.slnx` はリポジトリーのルートに置き、共有ソースの実体は `KifuwarabeShogiMaple.Reference/` にまとめる。C#ソースは同プロジェクトの `src/` 専用。各Stepのsrc/Program.csから必要な共有ファイルをリンクして使う。今後は `KifuwarabeShogiMaple.Reference/src/Engine/Foundation/Step05_LegalPosition/Position.cs`、`KifuwarabeShogiMaple.Reference/src/Program.cs` などを参照・編集する。`.csproj`、`bin/`、`obj/` はプロジェクトフォルダー直下にあり、ソースのコンパイル対象は `src/**/*.cs`。 `src/Engine/Foundation/` は盤面・合法手・履歴などの基盤、`src/Engine/Policy/` は評価・探索・指し方の方策、`src/Protocol/` はUSI通信、`src/Development/Research/` と `src/Development/Regression/` は研究・検証。棋譜からの学習・評価は `AvoidPolicyResearch.cs` に分離してあり、`Engine` は開発用コマンドに依存しない。過去の研究記録の配置は当時のもの。隔離コピーを作る場合も現在のプロジェクトフォルダーをコピー元にする。
 
 2026-12-05 利用者指定の「当然予算法」は [ObviousBudgetMethod.md](ObviousBudgetMethod.md) を参照。予算だけの増加とアルゴリズム変更の効果をA/A′/Bで分ける。隔離の `--budget-research` と `Scripts/Compare-Budgets.py` を追加したが、実戦８系とは別の基準実装で、初回試験だけでは配布しない。次回研究では同書の保留評価結果と採用条件を確認する。
 

@@ -13,4 +13,7 @@
     <Compile Include="src/**/*.cs" />
     <None Include="../README.md" Link="README.md" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
+  <ItemGroup>
+    <None Update="engine.oasis.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>

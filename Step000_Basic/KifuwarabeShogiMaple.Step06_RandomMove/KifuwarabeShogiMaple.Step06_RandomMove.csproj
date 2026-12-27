@@ -8,13 +8,13 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="src/**/*.cs" />
-    <Compile Include="../../KifuwarabeShogiMaple.Latest/src/Engine/Foundation/Step02_EmptyBoard/*.cs" Link="src/Engine/Foundation/Step02_EmptyBoard/%(Filename)%(Extension)" />
-    <Compile Include="../../KifuwarabeShogiMaple.Latest/src/Engine/Foundation/Step03_InitialPosition/*.cs" Link="src/Engine/Foundation/Step03_InitialPosition/%(Filename)%(Extension)" />
-    <Compile Include="../../KifuwarabeShogiMaple.Latest/src/Engine/Foundation/Step04_SfenBoard/*.cs" Link="src/Engine/Foundation/Step04_SfenBoard/%(Filename)%(Extension)" />
-    <Compile Include="../../KifuwarabeShogiMaple.Latest/src/Engine/Foundation/Step05_LegalPosition/*.cs" Link="src/Engine/Foundation/Step05_LegalPosition/%(Filename)%(Extension)" />
-    <Compile Include="../../KifuwarabeShogiMaple.Latest/src/Engine/Policy/Step01_Resign/*.cs" Link="src/Engine/Policy/Step01_Resign/%(Filename)%(Extension)" />
-    <Compile Include="../../KifuwarabeShogiMaple.Latest/src/Engine/Policy/Step06_RandomMove/*.cs" Link="src/Engine/Policy/Step06_RandomMove/%(Filename)%(Extension)" />
-    <Compile Include="../../KifuwarabeShogiMaple.Latest/src/Protocol/Step01_Resign/*.cs" Link="src/Protocol/Step01_Resign/%(Filename)%(Extension)" />
-    <Compile Include="../../KifuwarabeShogiMaple.Latest/src/Protocol/Step06_RandomMove/*.cs" Link="src/Protocol/Step06_RandomMove/%(Filename)%(Extension)" />
+    <Compile Include="../../KifuwarabeShogiMaple.Reference/src/Engine/Foundation/Step02_EmptyBoard/*.cs" Link="solutions/src/Engine/Foundation/Step02_EmptyBoard/%(Filename)%(Extension)" />
+    <Compile Include="../../KifuwarabeShogiMaple.Reference/src/Engine/Foundation/Step03_InitialPosition/*.cs" Link="solutions/src/Engine/Foundation/Step03_InitialPosition/%(Filename)%(Extension)" />
+    <Compile Include="../../KifuwarabeShogiMaple.Reference/src/Engine/Foundation/Step04_SfenBoard/*.cs" Link="solutions/src/Engine/Foundation/Step04_SfenBoard/%(Filename)%(Extension)" />
+    <Compile Include="../../KifuwarabeShogiMaple.Reference/src/Engine/Foundation/Step05_LegalPosition/*.cs" Link="solutions/src/Engine/Foundation/Step05_LegalPosition/%(Filename)%(Extension)" />
+    <Compile Include="../../KifuwarabeShogiMaple.Reference/src/Engine/Policy/Step01_Resign/*.cs" Link="solutions/src/Engine/Policy/Step01_Resign/%(Filename)%(Extension)" />
+    <Compile Include="../../KifuwarabeShogiMaple.Reference/src/Engine/Policy/Step06_RandomMove/*.cs" Link="solutions/src/Engine/Policy/Step06_RandomMove/%(Filename)%(Extension)" />
+    <Compile Include="../../KifuwarabeShogiMaple.Reference/src/Protocol/Step01_Resign/*.cs" Link="solutions/src/Protocol/Step01_Resign/%(Filename)%(Extension)" />
+    <Compile Include="../../KifuwarabeShogiMaple.Reference/src/Protocol/Step06_RandomMove/*.cs" Link="solutions/src/Protocol/Step06_RandomMove/%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>
