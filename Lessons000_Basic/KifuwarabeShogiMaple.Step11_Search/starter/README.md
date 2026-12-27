@@ -45,3 +45,9 @@ python Scripts/Check-Exercise.py --step 11 --target Lessons000_Basic/KifuwarabeS
 ```
 
 確認対象はこのstarterのDLLです。解答例のDLLを指定すると、自分が書いた内容の確認になりません。PASSは用意した例を通った意味で、すべての条件を保証するものではありません。
+
+## 別の場所へ持ち出す
+
+`Scripts/Export-Starter.py` を使うと、必要な前段階の部品も集めて、独立したプロジェクトを書き出せます。既定は確認のみで、`--apply` を付けたときだけコピーします。既にあるコピー先へは上書きしません。
+
+[課題文の事前準備](../exercises/README.md) ・ [書き出しの詳しい説明](../../../docs/StarterExport.md)
