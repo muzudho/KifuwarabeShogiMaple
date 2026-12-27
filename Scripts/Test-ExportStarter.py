@@ -1,205 +1,254 @@
-"""Safety checks for starter export. All mutations stay in a private test directory."""
-import importlib.util
+"""Safety and incremental wiring checks for shared-src study deployment."""
 from pathlib import Path
+import json
 import sys
 import tempfile
 import unittest
 from unittest.mock import patch
 import xml.etree.ElementTree as ET
 
+import study_deployment as exporter
+
 ROOT = Path(__file__).resolve().parents[1]
-spec = importlib.util.spec_from_file_location('export_starter', Path(__file__).with_name('Export-Starter.py'))
-exporter = importlib.util.module_from_spec(spec)
-sys.modules[spec.name] = exporter
-spec.loader.exec_module(exporter)
 
 
 class ExportTests(unittest.TestCase):
     def setUp(self):
         artifacts = ROOT / 'artifacts'
         artifacts.mkdir(exist_ok=True)
-        self.temporary = tempfile.TemporaryDirectory(prefix='export-test-', dir=artifacts)
+        self.temporary = tempfile.TemporaryDirectory(prefix='study-test-', dir=artifacts)
         self.base = Path(self.temporary.name).resolve()
-        self.assertTrue(self.base.is_relative_to(artifacts.resolve()))
+        assert self.base.is_relative_to(artifacts.resolve())
         self.lessons = self.base / 'Lessons000_Basic'
         self.first = self.lessons / 'KifuwarabeShogiMaple.Step01_First/starter'
         self.second = self.lessons / 'KifuwarabeShogiMaple.Step02_Second/starter'
-        for folder in [self.first, self.second]:
+        for n, folder in [(1, self.first), (2, self.second)]:
             (folder / 'src').mkdir(parents=True)
             (folder / 'src/Program.cs').write_text('System.Console.WriteLine("entry");', encoding='utf-8')
-        (self.first / 'src/Shared.cs').write_text('class Shared { }', encoding='utf-8')
-        (self.second / 'src/NewPart.cs').write_text('class NewPart { }', encoding='utf-8')
-        for number, folder in [(1, self.first), (2, self.second)]:
-            inherited = '<Compile Include="../../KifuwarabeShogiMaple.Step01_First/starter/src/Shared.cs" />' if number == 2 else ''
-            (folder / f'Step{number:02d}.Starter.csproj').write_text(
+            own = 'Shared.cs' if n == 1 else 'NewPart.cs'
+            (folder / 'src' / own).write_text(f'class {Path(own).stem} {{ }}', encoding='utf-8')
+            inherited = '<Compile Include="../../KifuwarabeShogiMaple.Step01_First/starter/src/Shared.cs" />' if n == 2 else ''
+            (folder / f'Step{n:02d}.Starter.csproj').write_text(
                 '<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType>'
                 '<TargetFramework>net8.0</TargetFramework><ImplicitUsings>enable</ImplicitUsings>'
                 '</PropertyGroup><ItemGroup><Compile Include="src/**/*.cs" />' + inherited + '</ItemGroup></Project>', encoding='utf-8')
+        self.destination = self.base / 'work/practice'
 
     def tearDown(self):
         self.temporary.cleanup()
 
-    def plan(self, step=2, destination=None, previous=()):
-        return exporter.make_plan(step, destination or self.base / 'work/new-step', previous, self.lessons)
+    def plan(self, step=1, destination=None, previous=()):
+        return exporter.make_plan(step, destination or self.destination, previous, self.lessons)
 
-    def test_preview_creates_no_parent_or_destination(self):
-        plan = self.plan()
-        self.assertFalse(plan.destination.parent.exists())
-        self.assertIn(Path('src/Shared.cs'), plan.files)
+    def deploy(self, step=1):
+        plan = self.plan(step)
+        exporter.apply_plan(plan)
+        return plan
 
-    def test_existing_directory_is_untouched(self):
-        target = self.base / 'existing'
-        target.mkdir()
-        sentinel = target / 'Program.cs'
-        sentinel.write_bytes(b'my completed program')
-        with self.assertRaises(exporter.ExportError):
-            self.plan(destination=target)
-        self.assertEqual(sentinel.read_bytes(), b'my completed program')
-        self.assertEqual(list(target.iterdir()), [sentinel])
+    def snapshot(self):
+        return {p.relative_to(self.destination): p.read_bytes() for p in self.destination.rglob('*') if p.is_file()}
 
-    def test_existing_empty_directory_is_rejected(self):
-        target = self.base / 'empty'
-        target.mkdir()
-        with self.assertRaises(exporter.ExportError):
-            self.plan(destination=target)
-        self.assertEqual(list(target.iterdir()), [])
+    def test_preview_creates_nothing(self):
+        self.plan()
+        self.assertFalse(self.destination.parent.exists())
 
-    def test_existing_file_is_untouched(self):
-        target = self.base / 'file'
-        target.write_bytes(b'keep')
-        with self.assertRaises(exporter.ExportError):
-            self.plan(destination=target)
-        self.assertEqual(target.read_bytes(), b'keep')
+    def test_unmanaged_project_is_untouched(self):
+        self.destination.mkdir(parents=True)
+        p = self.destination / 'mine.csproj'
+        p.write_bytes(b'keep')
+        before = self.snapshot()
+        with self.assertRaises(exporter.ExportError): self.plan()
+        self.assertEqual(self.snapshot(), before)
 
-    def test_cannot_export_inside_lessons(self):
-        target = self.lessons / 'accidental-new-project'
-        with self.assertRaises(exporter.ExportError):
-            self.plan(destination=target)
-        self.assertFalse(target.exists())
+    def test_empty_destination_can_be_initialized(self):
+        self.destination.mkdir(parents=True)
+        self.deploy()
+        self.assertTrue((self.destination / 'src/Shared.cs').is_file())
 
-    def test_missing_prerequisite_does_not_create_destination(self):
-        (self.first / 'src/Shared.cs').unlink()
-        with self.assertRaises(exporter.ExportError):
-            self.plan()
-        self.assertFalse((self.base / 'work').exists())
+    def test_file_destination_is_untouched(self):
+        self.destination.parent.mkdir(parents=True)
+        self.destination.write_bytes(b'keep')
+        with self.assertRaises(exporter.ExportError): self.plan()
+        self.assertEqual(self.destination.read_bytes(), b'keep')
 
-    def test_copy_is_standalone_and_source_is_unchanged(self):
-        source = self.first / 'src/Shared.cs'
+    def test_cannot_deploy_inside_lessons(self):
+        with self.assertRaises(exporter.ExportError): self.plan(destination=self.lessons / 'new')
+
+    def test_incremental_deployment_preserves_learner_code(self):
+        self.deploy(1)
+        source = self.destination / 'src/Shared.cs'
+        source.write_bytes(b'class Shared { /* my implementation */ }')
         before = source.read_bytes()
-        (self.second / 'bin').mkdir()
-        (self.second / 'bin/not-for-export.dll').write_bytes(b'output')
-        plan = self.plan()
-        exporter.apply_plan(plan)
-        self.assertEqual((plan.destination / 'src/Shared.cs').read_bytes(), before)
+        first_entry = (self.destination / 'studies/Step01/Entry.cs').read_bytes()
+        self.deploy(2)
         self.assertEqual(source.read_bytes(), before)
-        xml = ET.parse(plan.destination / plan.project_name)
-        self.assertEqual([item.get('Include') for item in xml.findall('.//Compile')], ['src/**/*.cs'])
-        self.assertFalse((plan.destination / 'bin').exists())
-        self.assertTrue((plan.destination / 'README.md').exists())
+        self.assertEqual((self.destination / 'studies/Step01/Entry.cs').read_bytes(), first_entry)
+        self.assertTrue((self.destination / 'src/NewPart.cs').exists())
+        self.assertTrue((self.destination / 'studies/Step02/Step02.csproj').exists())
+        self.assertFalse((self.destination / 'Step02').exists())
+        xml = ET.parse(self.destination / 'studies/Step02/Step02.csproj')
+        links = [x.get('Include') for x in xml.findall('.//Compile')]
+        self.assertIn('../../src/Shared.cs', links)
+        self.assertIn('../../src/Program.cs', links)
+        self.assertIn('Entry.cs', links)
 
-    def test_previous_implementation_is_preserved(self):
-        previous = self.base / 'previous'
-        (previous / 'src').mkdir(parents=True)
-        own = b'class Shared { /* learner implementation */ }'
-        (previous / 'src/Shared.cs').write_bytes(own)
-        (previous / 'src/Program.cs').write_bytes(b'old entry must not be reused')
-        plan = self.plan(previous=[previous])
-        self.assertEqual(plan.reused, 1)
+    def test_study_uses_only_required_sources(self):
+        self.deploy(1); self.deploy(2)
+        xml = ET.parse(self.destination / 'studies/Step01/Step01.csproj')
+        self.assertNotIn('../../src/NewPart.cs', [x.get('Include') for x in xml.findall('.//Compile')])
+
+    def test_repeat_is_noop_and_review_does_not_downgrade(self):
+        self.deploy(1); self.deploy(2)
+        (self.destination / 'src/Shared.cs').write_bytes(b'class Shared { /* done */ }')
+        before = self.snapshot()
+        plan = self.plan(1)
+        self.assertFalse(plan.files)
+        self.assertEqual(plan.active_step, 2)
         exporter.apply_plan(plan)
-        self.assertEqual((plan.destination / 'src/Shared.cs').read_bytes(), own)
-        self.assertEqual((previous / 'src/Shared.cs').read_bytes(), own)
-        self.assertEqual((plan.destination / 'src/Program.cs').read_bytes(), (self.second / 'src/Program.cs').read_bytes())
+        self.assertEqual(before, self.snapshot())
 
-    def test_conflicting_previous_implementations_stop_before_copy(self):
-        previous = []
-        for i in range(2):
-            path = self.base / f'previous-{i}'
-            (path / 'src').mkdir(parents=True)
-            (path / 'src/Shared.cs').write_text(str(i), encoding='utf-8')
-            previous.append(path)
-        with self.assertRaises(exporter.ExportError):
-            self.plan(previous=previous)
-        self.assertFalse((self.base / 'work').exists())
+    def test_conflicting_unregistered_file_blocks_all_writes(self):
+        self.deploy()
+        p = self.destination / 'src/NewPart.cs'
+        p.write_bytes(b'mine')
+        before = self.snapshot()
+        with self.assertRaises(exporter.ExportError): self.plan(2)
+        self.assertEqual(before, self.snapshot())
 
-    def test_missing_previous_project_is_rejected(self):
-        with self.assertRaises(exporter.ExportError):
-            self.plan(previous=[self.base / 'missing'])
-        self.assertFalse((self.base / 'work').exists())
+    def test_modified_managed_file_is_not_replaced(self):
+        self.deploy()
+        (self.destination / 'KifuwarabePractice.slnx').write_bytes(b'manual changes')
+        before = self.snapshot()
+        with self.assertRaises(exporter.ExportError): self.plan(2)
+        self.assertEqual(before, self.snapshot())
 
-    def test_destination_created_after_preview_is_untouched(self):
-        plan = self.plan()
-        plan.destination.mkdir(parents=True)
-        sentinel = plan.destination / 'keep'
-        sentinel.write_bytes(b'keep')
-        with self.assertRaises(exporter.ExportError):
-            exporter.apply_plan(plan)
-        self.assertEqual(sentinel.read_bytes(), b'keep')
-        self.assertEqual(list(plan.destination.iterdir()), [sentinel])
+    def test_missing_learner_file_is_not_reset_to_template(self):
+        self.deploy()
+        (self.destination / 'src/Shared.cs').unlink()
+        with self.assertRaises(exporter.ExportError): self.plan(2)
+        self.assertFalse((self.destination / 'src/Shared.cs').exists())
 
-    def test_exclusive_writes_never_replace_a_racing_file(self):
+    def test_edit_after_preview_is_preserved(self):
+        self.deploy()
+        plan = self.plan(2)
+        (self.destination / 'src/Shared.cs').write_bytes(b'edited after preview')
+        before = self.snapshot()
+        with self.assertRaises(exporter.ExportError): exporter.apply_plan(plan)
+        self.assertEqual(before, self.snapshot())
+
+    def test_new_file_after_preview_is_not_overwritten(self):
+        self.deploy()
+        plan = self.plan(2)
+        (self.destination / 'src/NewPart.cs').write_bytes(b'new concurrent file')
+        before = self.snapshot()
+        with self.assertRaises(exporter.ExportError): exporter.apply_plan(plan)
+        self.assertEqual(before, self.snapshot())
+
+    def test_file_created_during_writing_is_not_replaced(self):
         plan = self.plan()
         original = Path.open
         injected = []
-
         def racing_open(path, mode='r', *args, **kwargs):
-            if mode == 'xb' and not injected:
-                with original(path, 'wb') as file:
-                    file.write(b'concurrent file')
+            if mode == 'xb' and path.suffix == '.cs' and not injected:
+                with original(path, 'wb') as stream:
+                    stream.write(b'concurrent source')
                 injected.append(path)
             return original(path, mode, *args, **kwargs)
-
         with patch.object(Path, 'open', racing_open):
-            with self.assertRaises(FileExistsError):
-                exporter.apply_plan(plan)
-        self.assertEqual(injected[0].read_bytes(), b'concurrent file')
+            with self.assertRaises(FileExistsError): exporter.apply_plan(plan)
+        self.assertEqual(injected[0].read_bytes(), b'concurrent source')
+        self.assertFalse((self.destination / exporter.LOCK).exists())
 
-    def test_model_is_copied(self):
-        (self.second / 'ExampleData').mkdir()
-        (self.second / 'ExampleData/sample-policy.json').write_bytes(b'{"Version":1}')
+    def test_destination_created_after_preview_is_untouched(self):
         plan = self.plan()
+        self.destination.mkdir(parents=True)
+        p = self.destination / 'mine'
+        p.write_bytes(b'keep')
+        with self.assertRaises(exporter.ExportError): exporter.apply_plan(plan)
+        self.assertEqual(list(self.destination.iterdir()), [p])
+
+    def test_empty_destination_changed_after_preview_is_untouched(self):
+        self.destination.mkdir(parents=True)
+        plan = self.plan()
+        p = self.destination / 'mine'
+        p.write_bytes(b'keep')
+        with self.assertRaises(exporter.ExportError): exporter.apply_plan(plan)
+        self.assertEqual(list(self.destination.iterdir()), [p])
+
+    def test_previous_migration_can_import_matching_implementation(self):
+        old = self.base / 'previous'
+        (old / 'src').mkdir(parents=True)
+        (old / 'src/Shared.cs').write_bytes(b'class Shared { /* completed */ }')
+        (old / 'src/Program.cs').write_bytes(b'old custom entry')
+        plan = self.plan(1, previous=[old])
         exporter.apply_plan(plan)
-        self.assertEqual((plan.destination / 'ExampleData/sample-policy.json').read_bytes(), b'{"Version":1}')
+        self.assertEqual((self.destination / 'src/Shared.cs').read_bytes(), (old / 'src/Shared.cs').read_bytes())
+        self.assertNotEqual((self.destination / 'src/Program.cs').read_bytes(), (old / 'src/Program.cs').read_bytes())
+        self.assertEqual((old / 'src/Program.cs').read_bytes(), b'old custom entry')
 
-    def test_source_outside_lessons_is_rejected(self):
-        outside = self.base / 'outside.cs'
-        outside.write_bytes(b'not a lesson source')
-        project = self.second / 'Step02.Starter.csproj'
-        xml = ET.parse(project)
-        ET.SubElement(xml.getroot().find('ItemGroup'), 'Compile', Include='../../../outside.cs')
-        xml.write(project)
-        with self.assertRaises(exporter.ExportError):
-            self.plan()
-        self.assertFalse((self.base / 'work').exists())
+    def test_conflicting_previous_sources_are_rejected(self):
+        previous = []
+        for n in range(2):
+            p = self.base / f'previous-{n}'
+            (p / 'src').mkdir(parents=True)
+            (p / 'src/Shared.cs').write_bytes(str(n).encode())
+            previous.append(p)
+        with self.assertRaises(exporter.ExportError): self.plan(previous=previous)
+        self.assertFalse(self.destination.exists())
 
-    def test_external_dependency_is_not_silently_dropped(self):
-        project = self.second / 'Step02.Starter.csproj'
-        xml = ET.parse(project)
-        ET.SubElement(xml.getroot(), 'Import', Project='unknown.props')
-        xml.write(project)
-        with self.assertRaises(exporter.ExportError):
-            self.plan()
-        self.assertFalse((self.base / 'work').exists())
+    def test_previous_cannot_replace_existing_implementation(self):
+        self.deploy()
+        p = self.base / 'previous'
+        (p / 'src').mkdir(parents=True)
+        (p / 'src/Shared.cs').write_bytes(b'different old implementation')
+        before = self.snapshot()
+        with self.assertRaises(exporter.ExportError): self.plan(2, previous=[p])
+        self.assertEqual(before, self.snapshot())
 
-    def test_missing_drive_is_rejected(self):
-        # Simulate an absent root without probing any real (possibly network) drive.
+    def test_missing_prerequisite_is_detected_before_writes(self):
+        (self.first / 'src/Shared.cs').unlink()
+        with self.assertRaises(exporter.ExportError): self.plan(2)
+        self.assertFalse(self.destination.parent.exists())
+
+    def test_model_is_shared_and_linked(self):
+        folder = self.second / 'ExampleData'
+        folder.mkdir(); (folder / 'sample-policy.json').write_bytes(b'{}')
+        self.deploy(2)
+        self.assertEqual((self.destination / 'ExampleData/sample-policy.json').read_bytes(), b'{}')
+        xml = ET.parse(self.destination / 'studies/Step02/Step02.csproj')
+        self.assertEqual(xml.find('.//None').get('Include'), '../../ExampleData/sample-policy.json')
+
+    def test_source_escape_is_rejected(self):
+        (self.base / 'outside.cs').write_bytes(b'no')
+        p = self.second / 'Step02.Starter.csproj'; xml = ET.parse(p)
+        ET.SubElement(xml.getroot().find('ItemGroup'), 'Compile', Include='../../../outside.cs'); xml.write(p)
+        with self.assertRaises(exporter.ExportError): self.plan(2)
+
+    def test_external_dependency_is_not_dropped(self):
+        p = self.second / 'Step02.Starter.csproj'; xml = ET.parse(p)
+        ET.SubElement(xml.getroot(), 'Import', Project='unknown.props'); xml.write(p)
+        with self.assertRaises(exporter.ExportError): self.plan(2)
+
+    def test_deployment_lock_is_respected(self):
+        self.deploy()
+        (self.destination / exporter.LOCK).write_bytes(b'another process')
+        before = self.snapshot()
+        with self.assertRaises(exporter.ExportError): self.plan(2)
+        self.assertEqual(before, self.snapshot())
+
+    def test_corrupt_manifest_is_rejected(self):
+        self.deploy()
+        (self.destination / exporter.STATE).write_bytes(b'{bad')
+        with self.assertRaises(exporter.ExportError): self.plan(2)
+
+    def test_missing_drive_is_rejected_without_probing_drives(self):
         with patch.object(exporter, 'check_plain_path'), patch.object(exporter, 'exists', return_value=False), patch.object(Path, 'exists', return_value=False):
-            with self.assertRaises(exporter.ExportError):
-                exporter.destination_path(self.base / 'missing-parent/new-copy')
+            with self.assertRaises(exporter.ExportError): exporter.destination_path(self.destination)
 
-    def test_symlink_destination_is_rejected(self):
-        actual = self.base / 'actual'
-        actual.mkdir()
-        link = self.base / 'link'
-        try:
-            link.symlink_to(actual, target_is_directory=True)
-        except OSError:
-            self.skipTest('Creating symlinks is unavailable to this Windows account.')
-        try:
-            with self.assertRaises(exporter.ExportError):
-                self.plan(destination=link / 'new')
-            self.assertFalse((actual / 'new').exists())
-        finally:
-            link.unlink()
+    def test_own_source_is_not_modified(self):
+        before = {p: p.read_bytes() for p in self.lessons.rglob('*') if p.is_file()}
+        self.deploy(1); self.deploy(2)
+        self.assertEqual(before, {p: p.read_bytes() for p in self.lessons.rglob('*') if p.is_file()})
 
 
 if __name__ == '__main__':

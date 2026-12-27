@@ -1,24 +1,22 @@
 # Step07：駒得で候補を絞る
 
-## 事前準備：作業用starterを安全にコピーする
+## 事前準備：共通srcへこの段階を追加する
 
-リポジトリーのルートで、まずコピーできるかを確認します。コピー先は例なので、まだ存在しない新しいフォルダー名に置き換えてください。
-
-```powershell
-python Scripts/Export-Starter.py --step 7 --destination "D:/work/KifuwarabePractice/Step07"
-```
-
-このコマンドは確認だけで、ファイルやフォルダーを作りません。表示されたコピー元・コピー先を確認してから、同じ指定に `--apply` を付けます。
+配布元リポジトリーのルートで実行します。コピー先は全段階で同じ作業用ルートです。初回は新しいフォルダーか空のフォルダーを指定してください。
 
 ```powershell
-python Scripts/Export-Starter.py --step 7 --destination "D:/work/KifuwarabePractice/Step07" --apply
+python Scripts/Export-Starter.py --step 7 --destination "D:/work/KifuwarabePractice"
 ```
 
-コピー先が既にある場合は、空のフォルダーでも中止します。既存のプロジェクトやファイルを上書きしません。必要な前段階の部品も集めるので、書き出したプロジェクトはそのフォルダーだけでビルドできます。
+これは確認だけです。表示を確認してから `--apply` を付けます。
 
-前の課題を別の場所で実装した場合は、その場所を `--previous "前の作業フォルダー"` で指定できます。必要なら複数回指定します。コピー元に未実装部分があれば、書き出した後も実装が必要です。[書き出し方法と引き継ぎの詳しい説明](../../../docs/StarterExport.md)を参照してください。
+```powershell
+python Scripts/Export-Starter.py --step 7 --destination "D:/work/KifuwarabePractice" --apply
+```
 
-コピー先の `.csproj` を開いてから、以下の課題へ進みます。元のリポジトリー内で作業する場合は、各段階のstarterを直接編集する方法も引き続き使えます。
+自作の `src/` を保持して、新しい部品と `studies/Step07/` を追加します。復習用プロジェクトは共通srcへのリンクです。管理下でない既存プロジェクトや異なる内容の同名ファイルには上書きしません。[安全なデプロイと以前の実装の引き継ぎ](../../../docs/StarterExport.md)を参照してください。
+
+コピー先の `KifuwarabePractice.slnx` を開き、`studies/Step07/README.md` から始めます。元のリポジトリーのstarterを直接編集する方法も使えます。
 
 ## この段階の目標
 
@@ -59,10 +57,11 @@ dotnet run --project Lessons000_Basic/KifuwarabeShogiMaple.Step07_MaterialGain -
 
 ## 自動で動作を確認する
 
-自分のプログラムをビルドしてから、リポジトリーのルートで実行します。下のパスは例なので、自分の実行ファイルへ置き換えてください。
+デプロイ先の作業用ルートで、今回の段階をビルドして確認します。
 
 ```powershell
-python Scripts/Check-Exercise.py --step 7 --target "D:/work/MyEngine/bin/Release/net8.0/MyEngine.dll"
+dotnet build studies/Step07/Step07.csproj -c Release
+python studies/tools/Check-Exercise.py --step 7 --target studies/Step07/bin/Release/net8.0/KifuwarabeStudy.Step07.dll
 ```
 
-.exeも指定できます。確認対象として表示されたパスが自分のプログラムか確認してください。PASSは用意した動作例を通過した意味で、未確認のケースも含めた完全性や進捗率ではありません。クラス名やソースの書き方は採点しません。確認例はお手本の段階別テストと共用しています。
+別の構成で作ったプログラムには、配布元の `Scripts/Check-Exercise.py` に自分のDLLやexeを指定しても使えます。PASSは用意した動作例を通過した意味で、完全性や進捗率ではありません。クラス名や書き方は採点しません。

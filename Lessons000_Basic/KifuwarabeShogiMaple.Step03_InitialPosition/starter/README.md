@@ -36,6 +36,6 @@ python Scripts/Check-Exercise.py --step 3 --target Lessons000_Basic/KifuwarabeSh
 
 ## 別の場所へ持ち出す
 
-`Scripts/Export-Starter.py` を使うと、必要な前段階の部品も集めて、独立したプロジェクトを書き出せます。既定は確認のみで、`--apply` を付けたときだけコピーします。既にあるコピー先へは上書きしません。
+`Scripts/Export-Starter.py` を使うと、必要な前段階の部品も集めて、共通の `src/` と段階別の `studies/` を持つ作業用プロジェクトへデプロイできます。次の段階も同じルートを指定します。既定は確認のみで、`--apply` を付けたときだけ反映します。自作コードは保持し、新しい部品と復習用リンクを追加します。
 
 [課題文の事前準備](../exercises/README.md) ・ [書き出しの詳しい説明](../../../docs/StarterExport.md)

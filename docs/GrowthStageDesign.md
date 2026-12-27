@@ -180,4 +180,4 @@ python Scripts/Check-Exercise.py --step 1 --target "D:/work/MyEngine/bin/Release
 
 ## 作業用starterを安全に書き出す
 
-各課題の冒頭に事前準備のコマンドを置いています。`Scripts/Export-Starter.py` はまずコピー元とコピー先の確認だけを行い、`--apply` を付けた場合に再確認して新しいフォルダーへ書き出します。既存フォルダーやファイルは上書きしません。必要な前段階の実装は集めてコピーし、別の作業場所の実装を `--previous` で引き継げます。[詳しい使い方](StarterExport.md)を参照してください。
+各課題の冒頭に事前準備のコマンドを置いています。`Scripts/Export-Starter.py` は確認後、`--apply` で作業先へ反映します。全段階で同じコピー先を指定し、実装は１つの `src/`、段階別の問題文・ヒントと共通srcへのリンクは `studies/StepNN/` に集めます。自作コードを保持して部品を追加し、衝突時は止まります。[詳しい使い方](StarterExport.md)を参照してください。

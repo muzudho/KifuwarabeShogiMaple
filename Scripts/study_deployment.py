@@ -1,0 +1,390 @@
+"""Incremental deployment: one learner src, multiple study views."""
+from dataclasses import dataclass
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import tempfile
+import textwrap
+import uuid
+import xml.etree.ElementTree as ET
+
+ROOT = Path(__file__).resolve().parents[1]
+LESSONS = ROOT / 'Lessons000_Basic'
+STATE = Path('studies/.starter-deployment.json')
+LOCK = '.starter-deploy.lock'
+
+
+class ExportError(Exception):
+    pass
+
+
+@dataclass
+class Plan:
+    destination: Path
+    files: dict
+    origins: dict
+    expected: dict
+    kept: list
+    project_name: str
+    step: int
+    active_step: int
+    reused: int
+    initial_exists: bool
+
+
+def digest(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def exists(path):
+    return os.path.lexists(path)
+
+
+def check_plain_path(path):
+    for part in [path, *path.parents]:
+        if part.is_symlink() or (hasattr(part, 'is_junction') and part.is_junction()):
+            raise ExportError(f'リンクやジャンクションを含むパスは使用できません: {part}')
+
+
+def destination_path(value):
+    path = Path(os.path.abspath(value))
+    check_plain_path(path)
+    if exists(path) and not path.is_dir():
+        raise ExportError(f'コピー先はフォルダーではありません: {path}')
+    parent = path if path.exists() else path.parent
+    while not parent.exists():
+        ancestor = parent.parent
+        if ancestor == parent:
+            raise ExportError(f'コピー先のドライブまたは親フォルダーが見つかりません: {path}')
+        parent = ancestor
+    if not parent.is_dir() or not os.access(parent, os.W_OK):
+        raise ExportError(f'コピー先へ書き込めません: {parent}')
+    return path
+
+
+def read_source(path):
+    check_plain_path(path)
+    if not path.is_file():
+        raise ExportError(f'必要なファイルが見つかりません: {path}')
+    return path.read_bytes()
+
+
+def safe_relative(value):
+    path = Path(value)
+    if path.is_absolute() or not path.parts or '..' in path.parts or ':' in str(path):
+        raise ExportError(f'不正な相対パス: {value}')
+    return path
+
+
+def source_relative(path, lessons):
+    if not path.is_relative_to(lessons):
+        raise ExportError(f'レッスン外のソースは書き出せません: {path}')
+    for parent in path.parents:
+        if parent.name == 'src' and parent.parent.name == 'starter':
+            return path.relative_to(parent)
+    raise ExportError(f'starter/src 以外のソースです: {path}')
+
+
+def xml_bytes(element):
+    ET.indent(element, space='  ')
+    return ET.tostring(element, encoding='utf-8') + b'\n'
+
+
+def study_entry(program):
+    lines = program.decode('utf-8-sig').splitlines()
+    imports = []
+    while lines and (not lines[0].strip() or re.fullmatch(r'using\s+[^;]+;', lines[0].strip())):
+        line = lines.pop(0)
+        if line.strip():
+            imports.append(line)
+    body = textwrap.indent('\n'.join(lines), '        ')
+    return ('\n'.join(imports) + '\n\ninternal static class StudyEntry\n{\n'
+            '    public static void Run(string[] args)\n    {\n' + body + '\n    }\n}\n').encode('utf-8')
+
+
+def make_plan(step, destination, previous=(), lessons=None):
+    lessons = Path(lessons or LESSONS).resolve()
+    target = destination_path(destination)
+    if target.is_relative_to(lessons) or target.is_relative_to(ROOT / 'KifuwarabeShogiMaple.Reference'):
+        raise ExportError('レッスンやReferenceの中へはデプロイできません。作業用の場所を指定してください。')
+    initial_exists = target.exists()
+    state_path = target / STATE
+    expected, records, steps = {}, {}, []
+    if exists(state_path):
+        state_data = read_source(state_path)
+        try:
+            state = json.loads(state_data)
+            if type(state['version']) is not int or state['version'] != 1:
+                raise ValueError('version')
+            records, steps = state['files'], state['steps']
+            if not isinstance(records, dict) or not isinstance(steps, list) or any(type(n) is not int or not 1 <= n <= 12 for n in steps):
+                raise ValueError('state')
+        except (KeyError, ValueError, TypeError) as error:
+            raise ExportError('デプロイ管理ファイルを読めません。内容を確認してください。') from error
+        expected[STATE] = state_data
+        canonical = set()
+        for name, record in records.items():
+            relative = safe_relative(name)
+            if relative.as_posix().casefold() in canonical or relative == STATE:
+                raise ExportError('デプロイ管理ファイルに重複したパスがあります。')
+            canonical.add(relative.as_posix().casefold())
+            checksum = record.get('sha256') if isinstance(record, dict) else None
+            if not isinstance(record, dict) or record.get('mode') not in ('managed', 'preserve') or not isinstance(checksum, str) or not re.fullmatch(r'[0-9a-f]{64}', checksum):
+                raise ExportError(f'不正な管理情報です: {name}')
+            current = read_source(target / relative)
+            expected[relative] = current
+            if record['mode'] == 'managed' and digest(current) != record['sha256']:
+                raise ExportError(f'ツールの管理ファイルが手で変更されています。上書きせず中止します: {relative}')
+    elif initial_exists and any(target.iterdir()):
+        raise ExportError('この場所はデプロイ管理下ではありません。既存プロジェクトへ自動で混ぜず中止します。新しい作業先を選び、必要なら --previous で今の src を引き継いでください。')
+    if exists(target / LOCK):
+        raise ExportError('同じ作業先で別のデプロイが実行中です。ロックが残っている場合は実行状況を確認してください。')
+    projects = sorted(lessons.glob(f'KifuwarabeShogiMaple.Step{step:02d}_*/starter/*.csproj'))
+    if len(projects) != 1:
+        raise ExportError(f'Step{step:02d}のstarterを１つに特定できません。')
+    project = projects[0]
+    starter = project.parent
+    tree = ET.fromstring(read_source(project))
+    for dependency in ['Import', 'ProjectReference', 'PackageReference', 'Reference', 'Target', 'UsingTask']:
+        if tree.find(f'.//{dependency}') is not None:
+            raise ExportError(f'書き出し未対応の指定があります: {dependency}')
+    previous_roots = []
+    for value in previous:
+        folder = Path(os.path.abspath(value))
+        check_plain_path(folder)
+        if not (folder / 'src').is_dir():
+            raise ExportError(f'前の作業フォルダーに src がありません: {folder}')
+        previous_roots.append(folder)
+    writes, origins, kept, additions = {}, {}, [], set()
+
+    def add(relative, data, origin, mode='preserve', imported=False):
+        relative = safe_relative(relative)
+        key = relative.as_posix()
+        folded = key.casefold()
+        if folded in additions:
+            raise ExportError(f'コピー先が重複しています: {relative}')
+        additions.add(folded)
+        actual_key = next((name for name in records if name.casefold() == folded), key)
+        if actual_key != key:
+            raise ExportError(f'ファイル名の大文字小文字が既存ファイルと異なります: {relative}')
+        path = target / relative
+        check_plain_path(path)
+        current = read_source(path) if exists(path) else None
+        expected.setdefault(relative, current)
+        old = records.get(key)
+        if old is not None and old['mode'] != mode:
+            raise ExportError(f'ファイルの管理区分が異なります: {relative}')
+        if old is not None and mode == 'preserve':
+            if imported and current != data:
+                raise ExportError(f'既存の実装と --previous の内容が異なります。上書きしません: {relative}')
+            kept.append(relative)
+            return
+        if old is None and current is not None and current != data:
+            raise ExportError(f'同じ場所に別の内容のファイルがあります。上書きせず中止します: {relative}')
+        if current != data:
+            writes[relative], origins[relative] = data, origin
+        else:
+            kept.append(relative)
+        records[key] = {'mode': mode, 'sha256': digest(data)}
+
+    required = []
+    reused = 0
+    program = None
+    for item in tree.findall('.//Compile'):
+        include = item.get('Include', '')
+        if not include or '$(' in include or ';' in include:
+            raise ExportError(f'未対応のCompile指定: {include}')
+        matches = sorted(starter.glob(include))
+        if not matches:
+            raise ExportError(f'必要なソースが見つかりません: {include}')
+        for source in matches:
+            check_plain_path(source)
+            source = source.resolve()
+            relative = source_relative(source, lessons)
+            if relative == Path('Program.cs'):
+                if program is not None:
+                    raise ExportError('Program.cs が重複しています。')
+                program = read_source(source)
+                continue
+            data, selected = read_source(source), source
+            candidates = [(folder / 'src' / relative) for folder in previous_roots if exists(folder / 'src' / relative)]
+            contents = [read_source(path) for path in candidates]
+            if contents:
+                if any(content != contents[0] for content in contents[1:]):
+                    raise ExportError(f'前の作業場所どうしで内容が異なります: src/{relative}')
+                data, selected = contents[0], candidates[0]
+                reused += 1
+            add(Path('src') / relative, data, str(selected), imported=bool(candidates))
+            required.append(relative)
+    if program is None:
+        raise ExportError('この段階の Program.cs がありません。')
+    add('src/Program.cs', b'// Shared application entry; each study supplies its own StudyEntry.\nStudyEntry.Run(args);\n', '共通の起動入口', 'managed')
+    study = Path(f'studies/Step{step:02d}')
+    add(study / 'Entry.cs', study_entry(program), 'この段階の入力・表示の入口')
+    study_project = ET.Element('Project', Sdk='Microsoft.NET.Sdk')
+    props = ET.SubElement(study_project, 'PropertyGroup')
+    for name in ['TargetFramework', 'ImplicitUsings', 'Nullable', 'NoWarn']:
+        original = tree.find(f'.//PropertyGroup/{name}')
+        if original is not None:
+            ET.SubElement(props, name).text = original.text
+    ET.SubElement(props, 'OutputType').text = 'Exe'
+    ET.SubElement(props, 'AssemblyName').text = f'KifuwarabeStudy.Step{step:02d}'
+    ET.SubElement(props, 'EnableDefaultCompileItems').text = 'false'
+    items = ET.SubElement(study_project, 'ItemGroup')
+    ET.SubElement(items, 'Compile', Include='Entry.cs')
+    for relative in [Path('Program.cs'), *required]:
+        ET.SubElement(items, 'Compile', Include='../../src/' + relative.as_posix(), Link='src/' + relative.as_posix())
+    data_folder = starter / 'ExampleData'
+    if data_folder.exists():
+        for source in sorted(data_folder.rglob('*')):
+            check_plain_path(source)
+            if source.is_file():
+                relative = source.relative_to(starter)
+                add(relative, read_source(source), str(source))
+                ET.SubElement(items, 'None', Include='../../' + relative.as_posix(), Link=relative.as_posix(), TargetPath=relative.as_posix(), CopyToOutputDirectory='PreserveNewest')
+    add(study / f'Step{step:02d}.csproj', xml_bytes(study_project), '必要な共通srcだけをリンクする復習用プロジェクト')
+    for section in ['exercises', 'hints']:
+        for source in sorted((starter.parent / section).glob('*.md')):
+            text = read_source(source).decode('utf-8-sig')
+            def absolute_link(match):
+                link = match.group(1)
+                if '://' in link or link.startswith('#'):
+                    return match.group(0)
+                path, marker, fragment = link.partition('#')
+                resolved = (source.parent / path).resolve()
+                if any(resolved.is_relative_to(starter.parent / section) for section in ['exercises', 'hints']):
+                    return match.group(0)
+                return '](' + resolved.as_posix() + (marker + fragment if marker else '') + ')'
+            text = re.sub(r'\]\(([^)]+)\)', absolute_link, text)
+            add(study / section / source.name, text.encode('utf-8'), '問題文・ヒントの手元用コピー')
+    for name in ['Check-Exercise.py', 'growth_stage_checks.py', 'Test-Usi.py']:
+        add(Path('studies/tools') / name, read_source(ROOT / 'Scripts' / name), '手元で使う動作確認ツール')
+    body = f'''# Step{step:02d}：共通srcで復習する
+
+[問題文](exercises/README.md) ・ [ヒント](hints/README.md) ・ [学習一覧](../README.md)
+
+実装の実体はプロジェクト直下の `src/` にあります。このフォルダーの `Step{step:02d}.csproj` は、その段階に必要なsrcだけをリンクしています。`Entry.cs` はこの段階の入力と結果表示の入口です。リンクから編集した内容は共通srcにも反映されます。
+
+作業用プロジェクトのルートで実行します。
+
+```powershell
+dotnet build studies/Step{step:02d}/Step{step:02d}.csproj -c Release
+dotnet run --project studies/Step{step:02d}/Step{step:02d}.csproj -c Release --no-build
+python studies/tools/Check-Exercise.py --step {step} --target studies/Step{step:02d}/bin/Release/net8.0/KifuwarabeStudy.Step{step:02d}.dll
+```
+
+過去のコードの保存ではなく、今のsrcをこの段階の部品だけで動かす仕組みです。コピー内の資料リンクや事前準備コマンドは配布元リポジトリーを参照します。次の段階も同じ作業用ルートへデプロイしてください。
+
+## この段階で使う共通ソース
+
+'''
+    body += '\n'.join(f'- [{p.as_posix()}](../../src/{p.as_posix()})' for p in required) + '\n'
+    add(study / 'README.md', body.encode('utf-8'), '復習用の案内')
+    steps = sorted(set(steps + [step]))
+    active = max(steps)
+    active_props = ET.Element('Project')
+    ET.SubElement(ET.SubElement(active_props, 'PropertyGroup'), 'StudyEntryPath').text = f'studies/Step{active:02d}/Entry.cs'
+    add('studies/Active.props', xml_bytes(active_props), '通常起動する最新の段階', 'managed')
+    root_project = ET.Element('Project', Sdk='Microsoft.NET.Sdk')
+    ET.SubElement(root_project, 'Import', Project='studies/Active.props')
+    props = ET.SubElement(root_project, 'PropertyGroup')
+    for name, value in [('OutputType', 'Exe'), ('AssemblyName', 'KifuwarabePractice'), ('TargetFramework', 'net8.0'), ('ImplicitUsings', 'enable'), ('Nullable', 'enable'), ('EnableDefaultCompileItems', 'false'), ('NoWarn', '$(NoWarn);CS0169;CS0414;CS0649')]:
+        ET.SubElement(props, name).text = value
+    items = ET.SubElement(root_project, 'ItemGroup')
+    ET.SubElement(items, 'Compile', Include='src/**/*.cs')
+    ET.SubElement(items, 'Compile', Include='$(StudyEntryPath)')
+    ET.SubElement(items, 'None', Update='ExampleData/**/*', CopyToOutputDirectory='PreserveNewest')
+    project_name = 'KifuwarabePractice.csproj'
+    add(project_name, xml_bytes(root_project), '１つのsrcをビルドする本体プロジェクト', 'managed')
+    solution = ET.Element('Solution')
+    ET.SubElement(solution, 'Project', Path=project_name)
+    ET.SubElement(ET.SubElement(solution, 'Folder', Name='/studies/'), 'File', Path='studies/README.md')
+    for number in steps:
+        folder = ET.SubElement(solution, 'Folder', Name=f'/studies/Step{number:02d}/')
+        ET.SubElement(folder, 'File', Path=f'studies/Step{number:02d}/README.md')
+        ET.SubElement(folder, 'Project', Path=f'studies/Step{number:02d}/Step{number:02d}.csproj')
+    add('KifuwarabePractice.slnx', xml_bytes(solution), '本体と復習用の入口をまとめるソリューション', 'managed')
+    index = '# 学習用の入口\n\n実装は共通の `../src/`、復習の入口は各Stepです。本体は最も大きい段階番号で起動します。\n\n'
+    index += '\n'.join(f'- [Step{n:02d}](Step{n:02d}/README.md)' for n in steps) + '\n'
+    add('studies/README.md', index.encode('utf-8'), 'デプロイ済み段階の一覧', 'managed')
+    readme = '''# 自分で作るきふわらべ
+
+実装の実体は `src/` の１箇所です。[studiesの案内](studies/README.md)から、問題文・ヒント・段階ごとの復習用プロジェクトを開けます。`KifuwarabePractice.slnx` に本体と各段階の入口をまとめています。
+
+```powershell
+dotnet build KifuwarabePractice.csproj -c Release
+dotnet run --project KifuwarabePractice.csproj -c Release --no-build
+```
+
+本体はデプロイ済みの最も大きい段階で起動します。次の課題も配布元の `Scripts/Export-Starter.py` で同じ作業用ルートへデプロイします。自作srcは保持され、新しい部品と復習用の入口が増えます。未実装箇所は自分で埋めてください。
+
+`src/Program.cs` は全段階共用の短い起動入口です。段階ごとの起動処理は `studies/StepNN/Entry.cs` にあります。`studies/Active.props`、ソリューション、デプロイ管理JSONなどはツールが更新します。手で変更されていれば、上書きせず止まります。
+
+以前の独立した作業フォルダーから移す場合は、新しい作業先へ `--previous` で必要なsrcを引き継げます。元のProgram.csは起動構成が異なるため取り込みません。元のフォルダーやファイルは変更しません。
+'''
+    add('README.md', readme.encode('utf-8'), '作業用の案内')
+    state = {'version': 1, 'steps': steps, 'files': records}
+    state_bytes = (json.dumps(state, ensure_ascii=False, indent=2, sort_keys=True) + '\n').encode('utf-8')
+    expected.setdefault(STATE, None)
+    if expected[STATE] != state_bytes:
+        writes[STATE], origins[STATE] = state_bytes, 'デプロイ状態を記録'
+    return Plan(target, writes, origins, expected, kept, project_name, step, active, reused, initial_exists)
+
+
+def verify_plan(plan):
+    destination_path(plan.destination)
+    if plan.destination.exists() != plan.initial_exists:
+        raise ExportError('確認後にコピー先の有無が変わりました。再確認してください。')
+    if plan.initial_exists and plan.expected.get(STATE) is None and any(plan.destination.iterdir()):
+        raise ExportError('確認後に空のコピー先へファイルが追加されました。上書きせず中止します。')
+    for relative, expected in plan.expected.items():
+        path = plan.destination / relative
+        check_plain_path(path)
+        current = read_source(path) if exists(path) else None
+        if current != expected:
+            raise ExportError(f'確認後にファイルが変更されました。上書きせず中止します: {relative}')
+
+
+def apply_plan(plan):
+    verify_plan(plan)
+    if not plan.files:
+        return
+    plan.destination.parent.mkdir(parents=True, exist_ok=True)
+    check_plain_path(plan.destination.parent)
+    if not plan.initial_exists:
+        plan.destination.mkdir()
+    token = uuid.uuid4().hex.encode('ascii')
+    lock = plan.destination / LOCK
+    with lock.open('xb') as stream:
+        stream.write(token)
+    try:
+        for relative, expected in plan.expected.items():
+            path = plan.destination / relative
+            current = read_source(path) if exists(path) else None
+            if current != expected:
+                raise ExportError(f'デプロイ直前に変更されました: {relative}')
+        for relative, data in plan.files.items():
+            path = plan.destination / relative
+            path.parent.mkdir(parents=True, exist_ok=True)
+            check_plain_path(path)
+            expected = plan.expected[relative]
+            if expected is None:
+                with path.open('xb') as stream:
+                    stream.write(data)
+            else:
+                temporary = None
+                try:
+                    with tempfile.NamedTemporaryFile(dir=path.parent, prefix='.deploy-', delete=False) as stream:
+                        temporary = Path(stream.name)
+                        stream.write(data)
+                    if read_source(path) != expected:
+                        raise ExportError(f'管理ファイルが直前に変更されました: {relative}')
+                    os.replace(temporary, path)
+                finally:
+                    if temporary is not None and temporary.exists():
+                        temporary.unlink()
+    finally:
+        if lock.is_file() and lock.read_bytes() == token:
+            lock.unlink()

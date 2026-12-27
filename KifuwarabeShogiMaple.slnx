@@ -1,6 +1,7 @@
 <Solution>
   <Project Path="KifuwarabeShogiMaple.Reference/KifuwarabeShogiMaple.Reference.csproj" />
   <Folder Name="/Lessons000_Basic/">
+    <File Path="Lessons000_Basic/README.md" />
     <Project Path="Lessons000_Basic/KifuwarabeShogiMaple.Step01_Resign/KifuwarabeShogiMaple.Step01_Resign.csproj" />
     <Project Path="Lessons000_Basic/KifuwarabeShogiMaple.Step02_EmptyBoard/KifuwarabeShogiMaple.Step02_EmptyBoard.csproj" />
     <Project Path="Lessons000_Basic/KifuwarabeShogiMaple.Step03_InitialPosition/KifuwarabeShogiMaple.Step03_InitialPosition.csproj" />
