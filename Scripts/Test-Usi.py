@@ -6,8 +6,11 @@ import subprocess
 import sys
 import threading
 
-exe = pathlib.Path(sys.argv[-1]).resolve()
-command = ['dotnet', str(exe)] if sys.argv[1] == 'dotnet' else [str(exe)]
+arguments = sys.argv[1:]
+any_name = '--any-name' in arguments
+arguments = [arg for arg in arguments if arg != '--any-name']
+exe = pathlib.Path(arguments[-1]).resolve()
+command = ['dotnet', str(exe)] if arguments[0] == 'dotnet' else [str(exe)]
 process = subprocess.Popen(command, cwd=exe.parent, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, encoding="utf-8")
 lines = queue.Queue()
 def read_output():
@@ -28,7 +31,7 @@ def bestmove():
     assert re.fullmatch(r"bestmove (?:[1-9][a-i][1-9][a-i]\+?|[PLNSGBR]\*[1-9][a-i]|resign)", line), line
 try:
     send("usi")
-    expect("id name Kifuwarabe Shogi Maple v0.1.1")
+    expect("id name " if any_name else "id name Kifuwarabe Shogi Maple v0.1.1")
     expect("id author ")
     expect("usiok")
     send("isready"); expect("readyok")

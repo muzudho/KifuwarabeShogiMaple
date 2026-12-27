@@ -32,3 +32,15 @@ dotnet run --project Step000_Basic/KifuwarabeShogiMaple.Step10_LearnedEvaluation
 ## 困ったとき・作り終えたとき
 
 [解答例を開く](../solutions/README.md)。先に自分の実装と違いを予想してから比べましょう。
+
+## 自動で動作を確認する
+
+自分のプログラムをビルドしてから、リポジトリーのルートで実行します。下のパスは例なので、自分の実行ファイルへ置き換えてください。
+
+```powershell
+python Scripts/Check-Exercise.py --step 10 --target "D:/work/MyEngine/bin/Release/net8.0/MyEngine.dll"
+```
+
+.exeも指定できます。確認対象として表示されたパスが自分のプログラムか確認してください。PASSは用意した動作例を通過した意味で、未確認のケースも含めた完全性や進捗率ではありません。クラス名やソースの書き方は採点しません。確認例はお手本の段階別テストと共用しています。
+
+この段階は説明用モデルを使って確認します。プロジェクトに同梱した `ExampleData/sample-policy.json` を自分の実行ファイルの隣の `ExampleData/` にも配置してください。

@@ -149,3 +149,17 @@ python Scripts/Test-AvoidPolicy.py dotnet Step000_Basic/KifuwarabeShogiMaple.Ste
 ```
 
 段階追加時も、先行段階のプロジェクトが後のファイルなしでビルド・実行できることを保ちます。
+
+## 自分で作ったプログラムの動作確認
+
+`Scripts/Check-Exercise.py` で段階番号と自分のビルド済みファイルを指定します。
+
+```powershell
+python Scripts/Check-Exercise.py --step 1 --target "D:/work/MyEngine/bin/Release/net8.0/MyEngine.dll"
+```
+
+`.exe` も指定できます。段階は1〜12です。確認対象のファイルを起動して入力と出力を比べ、PASSまたはFAILと確認内容を表示します。内部クラス名や実装方法は問いません。表示形式・既定の入力例は各課題の説明に合わせます。自分のプログラムのビルドは先に済ませてください。
+
+01〜11はお手本用の `Test-GrowthStages.py` と共通の `growth_stage_checks.py` を使い、12は `Test-Usi.py` の通信確認を使います。12では自作エンジンの名前を自由にできます。10の説明用モデルは実行ファイルの隣の `ExampleData/sample-policy.json` に置きます。チェックは対象実行ファイルのフォルダーを作業ディレクトリーにします。
+
+`--probe-*` は特定の内部実装に結びついた回帰検査なので、自作の解答には要求しません。解答にテストコードをコピーせず、外から起動する確認を利用できます。PASSは用意した例を通過した意味で、あらゆる局面の正しさや完成度の百分率ではありません。

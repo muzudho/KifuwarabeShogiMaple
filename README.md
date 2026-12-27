@@ -158,3 +158,17 @@ python ./Scripts/Test-Usi.py ./artifacts/KifuwarabeShogiMaple-v0.1.0-win-x64/Kif
 公開済み v0.1.1 の観測用更新と、この作業木の試験候補は区別します。現在の研究コードは相手の合法応手を一手読み、全候補の評価が完了した場合だけ深さ２の結果を採用します。葉で自玉の詰みが確認できた場合は通常の駒収支へ丸めません。探索上限は200msで、短いUSI時計を優先し、期限切れでは保持した合法候補へ戻ります。深い詰みや棋力改善を保証するものではありません。
 
 配布先・要求・実戦採用・DLL SHAは `docs-internal/research-state.json` と `docs-internal/ResearchCycle.md` を参照してください。USIの表示版名だけから、試験候補と公開済み版を同一と判断しないでください。
+
+## 自分で作ったプログラムの動作確認
+
+`Scripts/Check-Exercise.py` で段階番号と自分のビルド済みファイルを指定します。
+
+```powershell
+python Scripts/Check-Exercise.py --step 1 --target "D:/work/MyEngine/bin/Release/net8.0/MyEngine.dll"
+```
+
+`.exe` も指定できます。段階は1〜12です。確認対象のファイルを起動して入力と出力を比べ、PASSまたはFAILと確認内容を表示します。内部クラス名や実装方法は問いません。表示形式・既定の入力例は各課題の説明に合わせます。自分のプログラムのビルドは先に済ませてください。
+
+01〜11はお手本用の `Test-GrowthStages.py` と共通の `growth_stage_checks.py` を使い、12は `Test-Usi.py` の通信確認を使います。12では自作エンジンの名前を自由にできます。10の説明用モデルは実行ファイルの隣の `ExampleData/sample-policy.json` に置きます。チェックは対象実行ファイルのフォルダーを作業ディレクトリーにします。
+
+`--probe-*` は特定の内部実装に結びついた回帰検査なので、自作の解答には要求しません。解答にテストコードをコピーせず、外から起動する確認を利用できます。PASSは用意した例を通過した意味で、あらゆる局面の正しさや完成度の百分率ではありません。

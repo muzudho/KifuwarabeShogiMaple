@@ -1,0 +1,96 @@
+"""Shared, implementation-independent checks for the lesson executables."""
+import re
+
+INITIAL_SFEN = 'lnsgkgsnl/1r5b1/ppppppppp/9/9/9/PPPPPPPPP/1B5R1/LNSGKGSNL'
+INITIAL = [list(row) for row in ['lnsgkgsnl', '.r.....b.', 'ppppppppp',
+                               '.........', '.........', '.........',
+                               'PPPPPPPPP', '.B.....R.', 'LNSGKGSNL']]
+EMPTY = [['.'] * 9 for _ in range(9)]
+LEGAL = set('9g9f 8g8f 7g7f 6g6f 5g5f 4g4f 3g3f 2g2f 1g1f '
+            '2h7h 2h6h 2h5h 2h4h 2h3h 2h1h 9i9h 7i7h 7i6h '
+            '6i7h 6i6h 6i5h 5i6h 5i5h 5i4h 4i5h 4i4h 4i3h '
+            '3i4h 3i3h 1i1h'.split())
+
+
+def require(condition, message):
+    if not condition:
+        raise AssertionError(message)
+
+
+def board_rows(output):
+    rows = [line.split()[1:] for line in output.splitlines()[1:]]
+    require(len(rows) == 9 and all(len(row) == 9 for row in rows),
+            '盤面を見出しの後に９行×９マスで表示してください。\n' + output)
+    return rows
+
+
+def check_stage(number, run):
+    """run(*args, input=None, ok=True) executes only the program under test."""
+    if number == 2:
+        require(board_rows(run()) == EMPTY, '空の盤の81マスを . で表示してください。')
+    elif number == 3:
+        require(board_rows(run()) == INITIAL, '平手の40枚の配置が期待と違います。')
+    elif number == 4:
+        require(board_rows(run(INITIAL_SFEN)) == INITIAL, 'SFENの初期配置が違います。')
+        require(board_rows(run('9/9/9/9/9/9/9/9/9')) == EMPTY, '空のSFENを読めません。')
+        promoted = board_rows(run('4k4/9/9/9/4+P4/9/9/9/4K4'))
+        require(promoted[4][4] == '+P', '中央の成り歩を +P と表示してください。')
+        for bad in ['9/9', '8/9/9/9/9/9/9/9/9', '91/9/9/9/9/9/9/9/9',
+                    '4+K4/9/9/9/9/9/9/9/9', '4x4/9/9/9/9/9/9/9/9']:
+            run(bad, ok=False)
+    elif number == 5:
+        legal = run().splitlines()
+        require(len(legal) == 30 and set(legal) == LEGAL,
+                '開始局面の合法手30手が重複なく揃っていません。\n' + '\n'.join(legal))
+    elif number == 8:
+        history = run().splitlines()
+        require(len(history) == 5, '既定の玉の往復例は履歴5件です。')
+        require(history[0].startswith('0: occurrence=1 mover=start'), history)
+        require(history[4].startswith('4: occurrence=2 mover=white'), history)
+    elif number == 9:
+        practice = run().splitlines()
+        counts = re.fullmatch(r'legal=(\d+) candidates=(\d+)', practice[0] if practice else '')
+        require(counts is not None and int(counts[1]) == 30, '先頭に legal=30 candidates=件数 を表示してください。')
+        require(0 < int(counts[2]) < 30 and len(practice[1:]) == int(counts[2]), practice)
+        require(set(practice[1:]) <= LEGAL, '候補に開始局面の合法手以外が含まれています。')
+        require('9i9h' not in practice[1:] and '1i1h' not in practice[1:], '隅の香車の静かな移動が残っています。')
+    elif number == 10:
+        evaluations = {}
+        for line in run().splitlines():
+            row = re.fullmatch(r'(\S+) probability=([\d.]+) penalty=(-?\d+)', line)
+            require(row is not None, '評価の表示形式が違います: ' + line)
+            require(row[1] not in evaluations, '着手が重複しています: ' + row[1])
+            evaluations[row[1]] = (float(row[2]), int(row[3]))
+        require(set(evaluations) == LEGAL, '全合法手の評価が揃っていません。')
+        require(all(0 <= p <= 1 for p, _ in evaluations.values()), '確率は0〜1です。')
+        require(abs(sum(p for p, _ in evaluations.values()) - 1) < 0.0001, '確率の合計が1ではありません。')
+        require(evaluations['9g9f'][0] < evaluations['7g7f'][0], '説明用モデルの確率の大小が違います。')
+        require(evaluations['9g9f'][1] < 0 and evaluations['7g7f'][1] == 0, '説明用モデルの減点が違います。')
+    elif number == 11:
+        search = run().splitlines()
+        require(len(search) == 2, 'bestmove と探索結果の２行を表示してください。')
+        require(search[0].removeprefix('bestmove ') in LEGAL, '開始局面の合法手を選べていません。')
+        require(re.fullmatch(r'depth=\d+ nodes=\d+ score=-?\d+ timedOut=(True|False)', search[1]) is not None,
+                'depth、nodes、score、timedOut を表示してください。')
+    elif number not in (1, 6, 7):
+        raise ValueError('このチェックが扱う段階は01〜11です。')
+
+    if number in (1, 6, 7):
+        output = run(input='usi\nisready\nusinewgame\nposition startpos\ngo\nquit\n')
+        require('usiok\n' in output and 'readyok\n' in output, 'USIの接続確認の返事がありません。\n' + output)
+        require('option name' not in output, 'この段階では後のオプションを公開しません。')
+        moves = re.findall(r'^bestmove (.+)$', output, flags=re.MULTILINE)
+        require(len(moves) == 1, 'go に対して bestmove を１回返してください。\n' + output)
+        require(moves == ['resign'] if number == 1 else moves[0] in LEGAL,
+                '投了または合法手の選択が期待と違います。\n' + output)
+    if number == 7:
+        capture = '4k4/9/9/4r4/4R4/9/9/9/4K4 b - 1'
+        output = run(input=f'position sfen {capture}\ngo\nquit\n')
+        require(output == 'bestmove 5e5d\n', '飛車を取る 5e5d を選ぶ例が失敗しました。\n' + output)
+    if number in (6, 7):
+        mate = '4k4/9/9/9/9/9/4r4/3r1r3/4K4 b - 1'
+        output = run(input=f'position sfen {mate}\ngo\nquit\n')
+        require(output == 'bestmove resign\n', '合法手がない局面で投了してください。\n' + output)
+        output = run(input=f'position sfen {mate}\nusinewgame\ngo\nquit\n')
+        moves = re.findall(r'^bestmove (.+)$', output, flags=re.MULTILINE)
+        require(len(moves) == 1 and moves[0] in LEGAL, 'usinewgame で開始局面に戻れていません。\n' + output)
