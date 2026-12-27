@@ -30,6 +30,8 @@ dotnet run --project Step000_Basic/KifuwarabeShogiMaple.Step11_Search -c Release
 
 ## 困ったとき・作り終えたとき
 
+まず [ヒント一覧](../hints/README.md) から、必要な道具の名前や考え方だけ確認できます。
+
 [解答例を開く](../solutions/README.md)。先に自分の実装と違いを予想してから比べましょう。
 
 ## 自動で動作を確認する
