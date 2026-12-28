@@ -86,6 +86,48 @@ class ExportTests(unittest.TestCase):
         self.deploy(1)
         self.assertEqual((self.destination/'src/Shared.cs').read_bytes(),b'class Shared { }')
 
+    def test_nested_hint_markdown_is_deployed_with_local_links(self):
+        folder=self.first.parent/'hints/tasks'
+        folder.mkdir(parents=True)
+        (folder/'README.md').write_text('[Read hint](Hint01.md)\n',encoding='utf-8')
+        (folder/'Hint01.md').write_text('# Secret hint\n\n[Back](README.md)\n',encoding='utf-8')
+        self.deploy(1)
+        target=self.destination/'studies/Step01/hints/tasks'
+        self.assertEqual((target/'README.md').read_text(encoding='utf-8'),'[Read hint](Hint01.md)\n')
+        self.assertIn('# Secret hint',(target/'Hint01.md').read_text(encoding='utf-8'))
+
+    def add_hint_fixture(self, content):
+        folder=self.first.parent/'hints/tasks'
+        folder.mkdir(parents=True)
+        (folder/'Hint01.cs').write_text(content,encoding='utf-8')
+        path=self.first/'Step01.Starter.csproj'
+        tree=ET.parse(path)
+        item=ET.SubElement(tree.getroot().find('ItemGroup'),'Compile',Include='../hints/tasks/*.cs')
+        ET.SubElement(item,'LessonHint').text='true'
+        tree.write(path,encoding='utf-8')
+
+    def test_comment_only_hint_is_a_separate_compiled_document(self):
+        content='// TODO[Step01-01]-[01]: Question only\n\n#region ヒント本文\n// Secret answer\n#endregion\n'
+        self.add_hint_fixture(content)
+        self.deploy()
+        hint=self.destination/'studies/Step01/hints/tasks/Hint01.cs'
+        self.assertEqual(hint.read_text(encoding='utf-8'),content)
+        self.assertFalse((self.destination/'src/Hint01.cs').exists())
+        study=ET.parse(self.destination/'studies/Step01/Step01.csproj')
+        self.assertTrue(any(item.get('Include')=='hints/tasks/*.cs' for item in study.findall('.//Compile')))
+        root=ET.parse(self.destination/'KifuwarabePractice.csproj')
+        self.assertTrue(any(item.get('Include')=='studies/Step*/hints/tasks/*.cs' for item in root.findall('.//Compile')))
+
+    def test_hint_with_executable_code_is_rejected_before_writes(self):
+        self.add_hint_fixture('System.Console.WriteLine("not a comment");\n')
+        with self.assertRaises(exporter.ExportError):self.plan()
+        self.assertFalse(self.destination.exists())
+
+    def test_unbalanced_hint_region_is_rejected(self):
+        self.add_hint_fixture('#region ヒント本文\n// answer\n')
+        with self.assertRaises(exporter.ExportError):self.plan()
+        self.assertFalse(self.destination.exists())
+
     def test_preview_creates_nothing(self):
         self.plan()
         self.assertFalse(self.destination.parent.exists())

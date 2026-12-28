@@ -12,4 +12,9 @@
   <ItemGroup>
     <Compile Include="src/**/*.cs" />
   </ItemGroup>
+  <ItemGroup>
+    <Compile Include="../hints/tasks/*.cs" Link="hints/tasks/%(Filename)%(Extension)">
+      <LessonHint>true</LessonHint>
+    </Compile>
+  </ItemGroup>
 </Project>

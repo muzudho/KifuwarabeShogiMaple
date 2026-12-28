@@ -32,4 +32,9 @@
     <Compile Include="../../KifuwarabeShogiMaple.Step06_RandomMove/starter/src/Protocol/Step06_RandomMove/RandomMoveUsiProgram.cs" Link="src/Protocol/Step06_RandomMove/RandomMoveUsiProgram.cs" />
     <Compile Include="../../KifuwarabeShogiMaple.Step07_MaterialGain/starter/src/Protocol/Step07_MaterialGain/MaterialGainUsiProgram.cs" Link="src/Protocol/Step07_MaterialGain/MaterialGainUsiProgram.cs" />
   </ItemGroup>
+  <ItemGroup>
+    <Compile Include="../hints/tasks/*.cs" Link="hints/tasks/%(Filename)%(Extension)">
+      <LessonHint>true</LessonHint>
+    </Compile>
+  </ItemGroup>
 </Project>

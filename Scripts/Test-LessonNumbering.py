@@ -8,7 +8,7 @@ from pathlib import Path
 import tempfile
 from unittest.mock import patch
 
-from lesson_numbering import format_number, todo_id, task_token
+from lesson_numbering import format_number, todo_id, task_token, hint_filename
 
 
 class NumberingTests(unittest.TestCase):
@@ -22,12 +22,26 @@ class NumberingTests(unittest.TestCase):
             stage_tokens=[]
             for index, entry in enumerate(entries, 1):
                 self.assertTrue(entry['hints'])
+                self.assertEqual(len(entry['hints']),len(entry['hint_titles']))
                 source=(lesson/'starter/src'/entry['file']).read_text(encoding='utf-8-sig')
+                for subtask,(body,title) in enumerate(zip(entry['hints'],entry['hint_titles']),1):
+                    self.assertNotIn(body,source)
+                    self.assertNotIn(title,source)
+                    hint=(lesson/'hints/tasks'/hint_filename(int(stage),index,subtask)).read_text(encoding='utf-8')
+                    self.assertIn(title,hint)
+                    self.assertIn(body,hint)
+                    self.assertNotIn(body,(lesson/'hints/tasks/README.md').read_text(encoding='utf-8'))
                 for subtask in range(len(entry['hints'])+1):
                     token=task_token(int(stage),index,subtask)
-                    self.assertEqual(source.count(f'// {token}:'),1)
+                    target = source if subtask == 0 else (lesson/'hints/tasks'/hint_filename(int(stage),index,subtask)).read_text(encoding='utf-8')
+                    self.assertEqual(target.count(f'// {token}:'),1)
                     label='■ 実装：' if subtask == 0 else '・ ヒント：'
-                    self.assertIn(f'// {token}: {label}',source)
+                    self.assertIn(f'// {token}: {label}',target)
+                    if subtask:
+                        self.assertEqual(target.count('// TODO['),1)
+                        self.assertNotIn(entry['hints'][subtask-1],target.splitlines()[0])
+                        self.assertIn('#region ヒント本文',target)
+                        self.assertIn('#endregion',target)
                     stage_tokens.append(token)
             self.assertEqual(sorted(stage_tokens),stage_tokens)
             tokens.extend(stage_tokens)
@@ -50,7 +64,8 @@ class NumberingTests(unittest.TestCase):
                 (lesson/'exercises').mkdir()
                 count = 1001 if stage == 1 else 1
                 sequence[str(stage)] = [{'file': 'Tasks.cs', 'member': f'Method{i}', 'goal': 'Test task.',
-                                         'hints': ['First hint.', 'Second hint.']}
+                                         'hints': ['First secret answer.', 'Second secret answer.'],
+                                         'hint_titles': ['If the tools are unclear.', 'If the flow is unclear.']}
                                         for i in range(1, count+1)]
                 text = ''.join(f'// TODO: stub\nthrow new System.NotImplementedException("Step{stage:02d}: Method{i} を実装してください。");\n'
                                for i in range(1, count+1))
@@ -63,9 +78,14 @@ class NumberingTests(unittest.TestCase):
             first = generator.LESSONS/'KifuwarabeShogiMaple.Step01_Fixture/starter'
             source = (first/'src/Tasks.cs').read_text(encoding='utf-8')
             guide = (first/'implementation-order.md').read_text(encoding='utf-8')
+            self.assertNotIn('First secret answer.',source)
+            self.assertNotIn('Second secret answer.',source)
+            self.assertNotIn('First secret answer.',guide)
+            self.assertIn('First secret answer.',(first.parent/'hints/tasks/Step01-HH100-Hint01.cs').read_text(encoding='utf-8'))
             for label in ['Step01-99', 'Step01-HH100', 'Step01-HH999', 'Step01-HHH1000']:
                 for subtask in ['00', '01', '02']:
-                    self.assertEqual(source.count(f'TODO[{label}]-[{subtask}]:'), 1)
+                    target = source if subtask == '00' else (first.parent/'hints/tasks'/f'{label}-Hint{subtask}.cs').read_text(encoding='utf-8')
+                    self.assertEqual(target.count(f'TODO[{label}]-[{subtask}]:'), 1)
                 self.assertIn(f'**{label}**', guide)
             with patch('sys.argv', ['Update-ImplementationOrder.py', '--check']), redirect_stdout(io.StringIO()):
                 self.assertEqual(generator.main(), 0)
@@ -117,6 +137,10 @@ class NumberingTests(unittest.TestCase):
         for value in [-1, True, False, 1.5, '0', None]:
             with self.subTest(value=value), self.assertRaises(ValueError):
                 task_token(1, 1, value)
+
+    def test_hint_names_use_the_same_numbering(self):
+        self.assertEqual(hint_filename(1,1,1),'Step01-01-Hint01.cs')
+        self.assertEqual(hint_filename(1,100,100),'Step01-HH100-HintHH100.cs')
 
 
 if __name__ == '__main__':

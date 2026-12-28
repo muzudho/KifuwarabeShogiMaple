@@ -20,4 +20,9 @@
     <Compile Include="../../KifuwarabeShogiMaple.Step05_LegalMove/starter/src/Engine/Foundation/Step05_LegalPosition/Position.TimeLimit.cs" Link="src/Engine/Foundation/Step05_LegalPosition/Position.TimeLimit.cs" />
     <None Update="ExampleData/**/*" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
+  <ItemGroup>
+    <Compile Include="../hints/tasks/*.cs" Link="hints/tasks/%(Filename)%(Extension)">
+      <LessonHint>true</LessonHint>
+    </Compile>
+  </ItemGroup>
 </Project>

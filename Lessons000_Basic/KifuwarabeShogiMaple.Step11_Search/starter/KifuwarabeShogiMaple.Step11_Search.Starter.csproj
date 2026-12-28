@@ -27,4 +27,9 @@
     <Compile Include="../../KifuwarabeShogiMaple.Step10_LearnedEvaluation/starter/src/Engine/Policy/Step10_LearnedEvaluation/AvoidPolicy.cs" Link="src/Engine/Policy/Step10_LearnedEvaluation/AvoidPolicy.cs" />
     <Compile Include="../../KifuwarabeShogiMaple.Step10_LearnedEvaluation/starter/src/Engine/Policy/Step10_LearnedEvaluation/Position.LearnedEvaluation.cs" Link="src/Engine/Policy/Step10_LearnedEvaluation/Position.LearnedEvaluation.cs" />
   </ItemGroup>
+  <ItemGroup>
+    <Compile Include="../hints/tasks/*.cs" Link="hints/tasks/%(Filename)%(Extension)">
+      <LessonHint>true</LessonHint>
+    </Compile>
+  </ItemGroup>
 </Project>

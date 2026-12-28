@@ -3,7 +3,7 @@ import argparse
 import json
 from pathlib import Path
 import re
-from lesson_numbering import todo_id, task_token
+from lesson_numbering import todo_id, task_token, hint_filename, format_number
 
 ROOT = Path(__file__).resolve().parents[1]
 LESSONS = ROOT / 'Lessons000_Basic'
@@ -24,6 +24,7 @@ def main():
         if old != text:
             changed.append(path.relative_to(ROOT).as_posix())
             if not options.check:
+                path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text(text, encoding='utf-8')
 
     for number in range(1, 13):
@@ -37,6 +38,9 @@ def main():
             assert isinstance(entry.get('hints'), list) and entry['hints'], ('Missing hints', number, entry['member'])
             assert all(isinstance(h, str) and h.strip() and '\n' not in h and '\r' not in h
                        for h in entry['hints']), ('Invalid hint', number, entry['member'])
+            assert isinstance(entry.get('hint_titles'), list) and len(entry['hint_titles']) == len(entry['hints']), ('Missing hint titles', number, entry['member'])
+            assert all(isinstance(h, str) and h.strip() and '\n' not in h and '\r' not in h
+                       for h in entry['hint_titles']), ('Invalid hint title', number, entry['member'])
         found = set()
         for source in sorted((starter/'src').rglob('*.cs')):
             relative = source.relative_to(starter/'src').as_posix()
@@ -50,8 +54,6 @@ def main():
                 found.add(key)
                 index, entry = mapping[key]
                 comments = [f'// {task_token(number, index)}: ■ 実装：{entry["goal"]}']
-                comments += [f'// {task_token(number, index, hint_number)}: ・ ヒント：{hint}'
-                             for hint_number, hint in enumerate(entry['hints'], 1)]
                 return '\n'.join(match[1] + line for line in comments) + '\n' + match[2]
 
             updated = TODO.sub(annotate, text)
@@ -62,9 +64,11 @@ def main():
 
 最初は下の **Step{number:02d}-01** のファイルを開き、同じ番号の `TODO` を探してください。終わったら次の番号へ進みます。番号はこの段階の中での実装順で、ファイルやメソッドを改名する必要はありません。
 
-タスク一覧では `TODO[Step{number:02d}-01]-[00]` が本体、同じ項目番号の `[01]` 以降がヒントです。「説明」列を昇順にすると本体→ヒント→次の本体と並びます。ヒントは各メソッド内のコメントにあり、実装の中身は自分で書きます。
+タスク一覧では `TODO[Step{number:02d}-01]-[00]` が本体、同じ項目番号の `[01]` 以降がヒントです。「説明」列を昇順にすると本体→ヒント→次の本体と並びます。実装ファイルには本体のTODOだけを置き、本文はヒント専用のコメントだけのC#ファイルに分けています。
 
 本体は **■ 実装：**、ヒントは **・ ヒント：** が目印です。
+
+タスク一覧のヒント行には困り事の見出しだけが出ます。ダブルクリックすると、対応するヒント専用ファイルが開きます。本文は `#region ヒント本文` にまとめてあり、折りたたまれている場合は必要なときだけ展開します。開いたときの折りたたみ状態はVisual Studioの設定や保存状態に依存します。[項目別ヒント一覧](../hints/tasks/README.md) からも開けます。
 
 前段階の必要な部品は完成済みという前提です。`Program.cs` や段階別の `Entry.cs`、型・定数・フィールドの宣言は準備済みです。
 
@@ -74,6 +78,18 @@ def main():
         for i, entry in enumerate(entries, 1):
             label = todo_id(number, i)
             guide += f"- [ ] **{label}** [{Path(entry['file']).name}](src/{entry['file']}) — `{entry['member']}`\n  {entry['goal']}\n\n"
+        hint_index = f'# Step{number:02d}：項目別ヒント一覧\n\n見出しは困っている内容だけです。本文は必要なヒント専用C#ファイルを開くまで表示しません。各ファイルはコメントと折りたたみ用のregionだけで、実行する処理はありません。タスク一覧の項目番号・サブ番号と対応します。\n\n'
+        for index, entry in enumerate(entries, 1):
+            label = todo_id(number, index)
+            hint_index += f'## {label}：{entry["member"]}\n\n'
+            for hint_number, (title, body) in enumerate(zip(entry['hint_titles'], entry['hints']), 1):
+                name = hint_filename(number, index, hint_number)
+                token = task_token(number, index, hint_number)
+                hint_index += f'- [{token}：{title}]({name})\n'
+                hint_doc = f'// {token}: ・ ヒント：{title}\n\n#region ヒント本文\n// {body}\n#endregion\n'
+                write(lesson/'hints/tasks'/name, hint_doc)
+            hint_index += '\n'
+        write(lesson/'hints/tasks/README.md', hint_index)
         guide += '''## 確認するタイミング
 
 １つ書いたらビルドして、書き間違いや型のエラーを確認します。途中は、まだ書いていないメソッドを呼ぶと `NotImplementedException` で止まります。１つ書くたびにプログラム全体が動くという意味ではありません。

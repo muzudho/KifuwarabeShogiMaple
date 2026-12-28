@@ -23,4 +23,9 @@
     <Compile Include="../../KifuwarabeShogiMaple.Step01_Resign/starter/src/Protocol/Step01_Resign/ResignUsiProgram.cs" Link="src/Protocol/Step01_Resign/ResignUsiProgram.cs" />
     <Compile Include="../../KifuwarabeShogiMaple.Step06_RandomMove/starter/src/Protocol/Step06_RandomMove/RandomMoveUsiProgram.cs" Link="src/Protocol/Step06_RandomMove/RandomMoveUsiProgram.cs" />
   </ItemGroup>
+  <ItemGroup>
+    <Compile Include="../hints/tasks/*.cs" Link="hints/tasks/%(Filename)%(Extension)">
+      <LessonHint>true</LessonHint>
+    </Compile>
+  </ItemGroup>
 </Project>

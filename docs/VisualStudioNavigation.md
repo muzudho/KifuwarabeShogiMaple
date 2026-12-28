@@ -40,7 +40,7 @@ pwsh -NoProfile -STA -File Scripts/Open-VisualStudioLocation.ps1 `
   -SolutionPath "D:/work/MyShogiSolution/MyEngine.slnx"
 ```
 
-`-Todo Step01-01` は、本体を表す `TODO[Step01-01]-[00]:` という文字列を検索します。`-Subtask 1` を加えると `TODO[Step01-01]-[01]:` のヒントへ移動します。検索するのは保存済みファイルではなく、Visual Studioのエディター内の現在のテキストです。未保存の編集で行が増えた場合も、そのテキストを基準に位置を求めます。ソースを編集・保存する操作は行いません。
+`-Todo Step01-01` は、本体を表す `TODO[Step01-01]-[00]:` という文字列を検索します。ヒントは別ファイルなので、ヒント専用の `Step01-01-Hint01.cs` を `-FilePath` に渡し、`-Subtask 1` を加えると `TODO[Step01-01]-[01]:` の行へ移動します。検索するのは保存済みファイルではなく、Visual Studioのエディター内の現在のテキストです。未保存の編集で行が増えた場合も、そのテキストを基準に位置を求めます。ソースを編集・保存する操作は行いません。
 
 100番以降も `-Todo Step01-HH100`、`-Todo Step01-HHH1000` のように指定できます。[番号の規則](LessonNumbering.md)と同じ表記です。
 

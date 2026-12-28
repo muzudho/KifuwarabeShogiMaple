@@ -21,3 +21,7 @@ def task_token(stage, task, subtask=0):
         raise ValueError('Subtask numbers must be nonnegative integers.')
     suffix = '00' if subtask == 0 else format_number(subtask)
     return f'TODO[{todo_id(stage, task)}]-[{suffix}]'
+
+
+def hint_filename(stage, task, hint):
+    return f'{todo_id(stage, task)}-Hint{format_number(hint)}.cs'

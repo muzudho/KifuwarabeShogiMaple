@@ -72,6 +72,23 @@ def read_source(path):
     return path.read_bytes()
 
 
+def validate_hint_source(data):
+    """Hint files can contribute task comments, never executable code or directives."""
+    depth = 0
+    for line in data.decode('utf-8-sig').splitlines():
+        value = line.strip()
+        if not value or value.startswith('//'):
+            continue
+        if value == '#region ヒント本文':
+            depth += 1
+        elif value == '#endregion' and depth:
+            depth -= 1
+        else:
+            raise ExportError('ヒント専用C#にはコメントとヒント本文のregionだけを置けます。')
+    if depth:
+        raise ExportError('ヒント専用C#のregionが閉じていません。')
+
+
 def safe_relative(value):
     path = Path(value)
     if path.is_absolute() or not path.parts or '..' in path.parts or ':' in str(path):
@@ -275,6 +292,7 @@ def make_plan(step, destination, previous=(), lessons=None, project_name='Kifuwa
         records[key] = {'mode': mode, 'sha256': digest(data)}
 
     required = []
+    hint_sources = []
     reused = 0
     program = None
     for item in tree.findall('.//Compile'):
@@ -287,6 +305,12 @@ def make_plan(step, destination, previous=(), lessons=None, project_name='Kifuwa
         for source in matches:
             check_plain_path(source)
             source = source.resolve()
+            if item.findtext('LessonHint') == 'true':
+                if source.parent != (starter.parent / 'hints/tasks').resolve() or source.suffix != '.cs':
+                    raise ExportError(f'ヒント専用C#の場所が不正です: {source}')
+                validate_hint_source(read_source(source))
+                hint_sources.append(source)
+                continue
             relative = source_relative(source, lessons)
             if relative == Path('Program.cs'):
                 if program is not None:
@@ -321,6 +345,10 @@ def make_plan(step, destination, previous=(), lessons=None, project_name='Kifuwa
     ET.SubElement(items, 'Compile', Include='Entry.cs')
     for relative in [Path('Program.cs'), *required]:
         ET.SubElement(items, 'Compile', Include='../../src/' + relative.as_posix(), Link='src/' + relative.as_posix())
+    if hint_sources:
+        ET.SubElement(items, 'Compile', Include='hints/tasks/*.cs')
+        for source in hint_sources:
+            add(study / 'hints/tasks' / source.name, read_source(source), 'コメントだけのヒント専用C#')
     data_folder = starter / 'ExampleData'
     if data_folder.exists():
         for source in sorted(data_folder.rglob('*')):
@@ -337,7 +365,7 @@ def make_plan(step, destination, previous=(), lessons=None, project_name='Kifuwa
         text = text.replace('](../hints/', '](hints/').replace('](../exercises/', '](exercises/')
         add(study / 'implementation-order.md', text.encode('utf-8'), '番号順に実装する手順')
     for section in ['exercises', 'hints']:
-        for source in sorted((starter.parent / section).glob('*.md')):
+        for source in sorted((starter.parent / section).rglob('*.md')):
             text = read_source(source).decode('utf-8-sig')
             def absolute_link(match):
                 link = match.group(1)
@@ -349,7 +377,7 @@ def make_plan(step, destination, previous=(), lessons=None, project_name='Kifuwa
                     return match.group(0)
                 return '](' + resolved.as_posix() + (marker + fragment if marker else '') + ')'
             text = re.sub(r'\]\(([^)]+)\)', absolute_link, text)
-            add(study / section / source.name, text.encode('utf-8'), '問題文・ヒントの手元用コピー')
+            add(study / section / source.relative_to(starter.parent / section), text.encode('utf-8'), '問題文・ヒントの手元用コピー')
     for name in ['Check-Exercise.py', 'growth_stage_checks.py', 'Test-Usi.py']:
         add(Path('studies/tools') / name, read_source(ROOT / 'Scripts' / name), '手元で使う動作確認ツール')
     body = f'''# Step{step:02d}：共通srcで復習する
@@ -364,6 +392,8 @@ def make_plan(step, destination, previous=(), lessons=None, project_name='Kifuwa
 4. 項目番号は `Step{step:02d}-01` のまま、本体は `TODO[Step{step:02d}-01]-[00]`、ヒントは同じ項目番号の `[01]`、`[02]` です。上から順にダブルクリックすると、そのコメントのコード位置へ移動します。
 
 本体は **■ 実装：**、ヒントは **・ ヒント：** が目印です。
+
+ヒント行は困り事の見出しだけです。ダブルクリックすると、対応するヒント専用のC#ファイルが開きます。実装ファイルにはヒント本文を置きません。本文は `#region ヒント本文` の中にあり、折りたたまれている場合は必要なときに展開します。開いたときの折りたたみ状態はVisual Studioの設定や保存状態に依存します。[項目別ヒント一覧](hints/tasks/README.md) からも開けます。
 
 「現在のプロジェクト」だけでは、リンクされた前段階のTODOも含まれるため、段階番号で絞ります。検索欄が見当たらない場合も、説明列を番号順に並べて `Step{step:02d}-` のまとまりから進められます。番号ごとの作業内容は「実装する順番」で確認できます。
 
@@ -409,6 +439,7 @@ python studies/tools/Check-Exercise.py --step {step} --target studies/Step{step:
     items = ET.SubElement(root_project, 'ItemGroup')
     ET.SubElement(items, 'Compile', Include='src/**/*.cs')
     ET.SubElement(items, 'Compile', Include='$(StudyEntryPath)')
+    ET.SubElement(items, 'Compile', Include='studies/Step*/hints/tasks/*.cs')
     ET.SubElement(items, 'None', Update='ExampleData/**/*', CopyToOutputDirectory='PreserveNewest')
     project_file = project_name + '.csproj'
     add(project_file, xml_bytes(root_project), '１つのsrcをビルドする本体プロジェクト', 'managed')
