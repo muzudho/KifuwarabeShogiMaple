@@ -1,6 +1,8 @@
 # Step05：実装する順番
 
-最初は下の **Step05-01** のファイルを開き、同じ番号の `TODO` を探してください。終わったら次の番号へ進みます。番号はこの段階の中での実装順で、ファイルやメソッドを改名する必要はありません。
+最初は下の **Step05-01** のファイルを開き、同じ番号の `TODO` を探してください。終わったら次の課題番号へ進みます。番号は維持しているため、準備済みになった番号は課題一覧から抜けています。
+
+改善のため、番号は飛び番になることがあります。抜けた番号を探して実装する必要はありません。この一覧に表示されている課題の順に進めてください。
 
 タスク一覧では `TODO[Step05-01]-[00]` が実装、同じ項目番号の `[01]` が必読の仕様、`[02]` 以降が任意のヒントです。「説明」列を昇順にすると実装→仕様→ヒント→次の実装と並びます。項目を選んだら、コードを書く前に必ず仕様を開いてください。
 
@@ -11,6 +13,8 @@
 タスク一覧のヒント行には困り事の見出しだけが出ます。ダブルクリックすると、対応するヒント専用ファイルが開きます。本文は `#region ヒント本文` にまとめてあり、折りたたまれている場合は必要なときだけ展開します。開いたときの折りたたみ状態はVisual Studioの設定や保存状態に依存します。[項目別ヒント一覧](../hints/tasks/README.md) からも開けます。
 
 前段階の必要な部品は完成済みという前提です。`Program.cs` や段階別の `Entry.cs`、型・定数・フィールドの宣言は準備済みです。
+
+課題は将棋の盤・駒・合法手・評価・指し手選択とUSIの対局処理を対象にします。段階を切り替えるための取り次ぎ、単純なデータ受け渡し、起動・表示・ファイル入出力などの共通用具は実装済みで配布します。
 
 ## 上から順に進める
 
@@ -59,16 +63,6 @@
 
   **実装前に必ず読む：** [仕様](../docs/Step05-09-Spec.cs)
 
-- [ ] **Step05-10** [Position.cs](src/Engine/Foundation/Step05_LegalPosition/Position.cs) — `Position`
-  盤・持ち駒・手番を保持する。
-
-  **実装前に必ず読む：** [仕様](../docs/Step05-10-Spec.cs)
-
-- [ ] **Step05-11** [Position.cs](src/Engine/Foundation/Step05_LegalPosition/Position.cs) — `BlackToMove`
-  先手番かどうかを返す。
-
-  **実装前に必ず読む：** [仕様](../docs/Step05-11-Spec.cs)
-
 - [ ] **Step05-12** [Position.cs](src/Engine/Foundation/Step05_LegalPosition/Position.cs) — `ReadBoard`
   文字で表した盤をPieceの配列へ変換する。
 
@@ -88,11 +82,6 @@
   startposとsfenを読み分け、続きの入力位置も返す。
 
   **実装前に必ず読む：** [仕様](../docs/Step05-15-Spec.cs)
-
-- [ ] **Step05-16** [Position.TimeLimit.cs](src/Engine/Foundation/Step05_LegalPosition/Position.TimeLimit.cs) — `CheckSearchTime`
-  期限が設定されている場合の時間切れを確認する。
-
-  **実装前に必ず読む：** [仕様](../docs/Step05-16-Spec.cs)
 
 - [ ] **Step05-17** [Position.LegalMoves.cs](src/Engine/Foundation/Step05_LegalPosition/Position.LegalMoves.cs) — `PathClear`
   飛び道具の途中に駒がないかを調べる。
@@ -124,21 +113,6 @@
 
   **実装前に必ず読む：** [仕様](../docs/Step05-22-Spec.cs)
 
-- [ ] **Step05-23** [Position.cs](src/Engine/Foundation/Step05_LegalPosition/Position.cs) — `AllLegalMoves`
-  合法手の一覧を外へ公開する。
-
-  **実装前に必ず読む：** [仕様](../docs/Step05-23-Spec.cs)
-
-- [ ] **Step05-24** [Position.cs](src/Engine/Foundation/Step05_LegalPosition/Position.cs) — `After`
-  １手進める処理を外へ公開する。
-
-  **実装前に必ず読む：** [仕様](../docs/Step05-24-Spec.cs)
-
-- [ ] **Step05-25** [Position.cs](src/Engine/Foundation/Step05_LegalPosition/Position.cs) — `ResearchInCheck`
-  手番側の玉が王手されているかを外へ公開する。
-
-  **実装前に必ず読む：** [仕様](../docs/Step05-25-Spec.cs)
-
 - [ ] **Step05-26** [Position.cs](src/Engine/Foundation/Step05_LegalPosition/Position.cs) — `FindLegalMove`
   USI文字列に合う合法手を探す。
 
@@ -148,6 +122,17 @@
   入力された初期局面と指し手列から、現在の局面を作る。
 
   **実装前に必ず読む：** [仕様](../docs/Step05-27-Spec.cs)
+
+## 準備済み（課題ではありません）
+
+番号は履歴のために残しています。ここを実装する必要はありません。
+
+- Step05-10：`Position.cs` / `Position` — 局面のデータをフィールドへ保存する初期化。
+- Step05-11：`Position.cs` / `BlackToMove` — 保持した手番を公開するアクセサー。
+- Step05-16：`Position.TimeLimit.cs` / `CheckSearchTime` — 各処理が共有する時計の監視用具。
+- Step05-23：`Position.cs` / `AllLegalMoves` — 合法手を公開するだけの取り次ぎ。
+- Step05-24：`Position.cs` / `After` — 局面を進める処理を公開するだけの取り次ぎ。
+- Step05-25：`Position.cs` / `ResearchInCheck` — 王手の判定を公開するだけの取り次ぎ。
 
 ## 確認するタイミング
 

@@ -1,5 +1,9 @@
 # 基礎レッスン
 
+改善のため、番号は飛び番になることがあります。抜けた番号を探して実装する必要はありません。実装手順に表示されている課題の順に進めてください。
+
+課題は将棋のルール・データ・評価・指し手選択とUSIの対局処理に絞っています。段階切替の取り次ぎや共通の起動・表示・入出力は準備済みです。既存番号は維持し、実装する必要がなくなった番号はタスク一覧から外しています。
+
 小さなプログラムから始めて、将棋の思考エンジンを段階的に作るレッスンです。まずは **[Step01：USIで接続して投了する](KifuwarabeShogiMaple.Step01_Resign/README.md)** を開いてください。
 
 作業先は `lesson-workspace.local.json` に保存し、`python Scripts/Export-Starter.py --config lesson-workspace.local.json --step 1` のように実行できます。段階番号だけを変えて、同じ設定で続けられます。
@@ -69,3 +73,5 @@ TODOコメントを残しておけば、行が増えても移動できます。�
 | 12 | [ここから始める](KifuwarabeShogiMaple.Step12_CurrentEngine/README.md) | [実戦用USIエンジンとして動かす](KifuwarabeShogiMaple.Step12_CurrentEngine/exercises/README.md) | [ヒント](KifuwarabeShogiMaple.Step12_CurrentEngine/hints/README.md) | [書き始める](KifuwarabeShogiMaple.Step12_CurrentEngine/starter/README.md) | [解答例](KifuwarabeShogiMaple.Step12_CurrentEngine/solutions/README.md) |
 
 `starter` は自分で実装するプロジェクトです。ソリューションでは `Lessons000_Basic/Starters` にまとめています。前の段階のstarterのソースへリンクして積み上げます。既存の各Stepプロジェクトは、引き続き解答例を動かす入口です。
+
+[課題にする範囲と準備済みの基準](../docs/EngineExercises.md)

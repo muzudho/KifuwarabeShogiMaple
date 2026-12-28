@@ -4,10 +4,6 @@
 
 [共通資料一覧](../../docs/References/README.md)
 
-- [Step09-01：練習用の候補選択](Step09-01-Spec.cs)
-  - [練習用の候補選択](../../docs/References/MapleEngine.md#practice)
-- [Step09-02：練習用の候補選択](Step09-02-Spec.cs)
-  - [練習用の候補選択](../../docs/References/MapleEngine.md#practice)
 - [Step09-03：練習用の候補選択](Step09-03-Spec.cs)
   - [練習用の候補選択](../../docs/References/MapleEngine.md#practice)
 - [Step09-04：練習用の候補選択](Step09-04-Spec.cs)

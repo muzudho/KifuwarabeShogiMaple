@@ -3,6 +3,8 @@ import argparse
 import json
 from pathlib import Path
 import re
+from lesson_text import platform_text
+from lesson_documentation import annotate_contracts
 from lesson_numbering import todo_id, task_token, hint_filename, format_number, spec_filename, hint_task_token
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -21,20 +23,30 @@ def main():
     changed = []
 
     def write(path, text):
-        old = path.read_text(encoding='utf-8-sig') if path.is_file() else None
-        if old != text:
+        old = path.read_bytes() if path.is_file() else None
+        data = platform_text(text.encode('utf-8'), path)
+        if old != data:
             changed.append(path.relative_to(ROOT).as_posix())
             if not options.check:
                 path.parent.mkdir(parents=True, exist_ok=True)
-                path.write_text(text, encoding='utf-8')
+                path.write_bytes(data)
 
     for number in range(1, 13):
         lesson, = LESSONS.glob(f'KifuwarabeShogiMaple.Step{number:02d}_*')
         starter = lesson/'starter'
         entries = sequence[str(number)]
+        exercises = [(i, e) for i, e in enumerate(entries, 1) if not e.get('prepared', False)]
+        prepared = [(i, e) for i, e in enumerate(entries, 1) if e.get('prepared', False)]
+        first_id = todo_id(number, exercises[0][0])
         mapping = {(e['file'], e['member']): (i, e)
-                   for i, e in enumerate(entries, 1)}
-        assert len(mapping) == len(entries), ('Duplicate member', number)
+                   for i, e in exercises}
+        assert len(mapping) == len(exercises), ('Duplicate member', number)
+        for index, entry in prepared:
+            source = starter/'src'/entry['file']
+            text = source.read_text(encoding='utf-8-sig')
+            assert f'準備済み[{todo_id(number, index)}]' in text, ('Missing prepared implementation', number, entry['member'])
+            assert task_token(number, index) not in text, ('Prepared member still has a task', number, entry['member'])
+            assert f'NotImplementedException("Step{number:02d}: {entry["member"]} を実装してください。")' not in text
         for entry in entries:
             assert isinstance(entry.get('notes', []), list) and all(
                 isinstance(note, str) and note.strip() and '\n' not in note and '\r' not in note
@@ -69,12 +81,14 @@ def main():
                 return '\n'.join(match[1] + line for line in comments) + '\n' + match[2]
 
             updated = TODO.sub(annotate, text)
-            if updated != text:
-                write(source, updated)
+            updated = annotate_contracts(updated, [(i, e) for i, e in exercises if e['file'] == relative], number)
+            write(source, updated)
         assert found == set(mapping), ('Stale order', number, set(mapping)-found)
         guide = f'''# Step{number:02d}：実装する順番
 
-最初は下の **Step{number:02d}-01** のファイルを開き、同じ番号の `TODO` を探してください。終わったら次の番号へ進みます。番号はこの段階の中での実装順で、ファイルやメソッドを改名する必要はありません。
+最初は下の **{first_id}** のファイルを開き、同じ番号の `TODO` を探してください。終わったら次の課題番号へ進みます。番号は維持しているため、準備済みになった番号は課題一覧から抜けています。
+
+改善のため、番号は飛び番になることがあります。抜けた番号を探して実装する必要はありません。この一覧に表示されている課題の順に進めてください。
 
 タスク一覧では `TODO[Step{number:02d}-01]-[00]` が実装、同じ項目番号の `[01]` が必読の仕様、`[02]` 以降が任意のヒントです。「説明」列を昇順にすると実装→仕様→ヒント→次の実装と並びます。項目を選んだら、コードを書く前に必ず仕様を開いてください。
 
@@ -86,17 +100,27 @@ def main():
 
 前段階の必要な部品は完成済みという前提です。`Program.cs` や段階別の `Entry.cs`、型・定数・フィールドの宣言は準備済みです。
 
+課題は将棋の盤・駒・合法手・評価・指し手選択とUSIの対局処理を対象にします。段階を切り替えるための取り次ぎ、単純なデータ受け渡し、起動・表示・ファイル入出力などの共通用具は実装済みで配布します。
+
 ## 上から順に進める
 
 '''
-        for i, entry in enumerate(entries, 1):
+        for i, entry in exercises:
             label = todo_id(number, i)
             guide += f"- [ ] **{label}** [{Path(entry['file']).name}](src/{entry['file']}) — `{entry['member']}`\n  {entry['goal']}\n\n"
             guide += f'  **実装前に必ず読む：** [仕様](../docs/{spec_filename(number, i)})\n\n'
+        if prepared:
+            guide += '## 準備済み（課題ではありません）\n\n番号は履歴のために残しています。ここを実装する必要はありません。\n\n'
+            for i, entry in prepared:
+                guide += f'- {todo_id(number, i)}：`{Path(entry["file"]).name}` / `{entry["member"]}` — {entry["prepared_reason"]}\n'
+            guide += '\n'
         spec_index = f'# Step{number:02d}：仕様の参照先一覧（必読）\n\n各項目の参照先を確認し、指定された共通資料の節を読んでから実装してください。ここには課題の答えを抜き出しません。\n\n[共通資料一覧](../../docs/References/README.md)\n\n'
         for index, entry in enumerate(entries, 1):
             label = todo_id(number, index)
             name = spec_filename(number, index)
+            if entry.get('prepared', False):
+                write(lesson/'docs'/name, f'// {label} は準備済みになりました。実装課題ではありません。\n// {entry["prepared_reason"]}\n// 現在の課題は implementation-order.md を参照してください。\n')
+                continue
             titles=' / '.join(r['title'] for r in entry['references'])
             spec_index += f'- [{label}：{titles}]({name})\n'
             for reference in entry['references']:
@@ -110,6 +134,11 @@ def main():
         hint_index = f'# Step{number:02d}：項目別ヒント一覧\n\n見出しは困っている内容だけです。本文は必要なヒント専用C#ファイルを開くまで表示しません。各ファイルはコメントと折りたたみ用のregionだけで、実行する処理はありません。タスク一覧の項目番号・サブ番号と対応します。\n\n'
         for index, entry in enumerate(entries, 1):
             label = todo_id(number, index)
+            if entry.get('prepared', False):
+                for hint_number in range(1, len(entry['hints']) + 1):
+                    write(lesson/'hints/tasks'/hint_filename(number, index, hint_number),
+                          f'// {label} は準備済みです。実装課題とヒントのタスク登録は終了しました。\n// {entry["prepared_reason"]}\n')
+                continue
             hint_index += f'## {label}：{entry["member"]}\n\n'
             for hint_number, (title, body) in enumerate(zip(entry['hint_titles'], entry['hints']), 1):
                 name = hint_filename(number, index, hint_number)
@@ -130,15 +159,16 @@ def main():
                            (lesson/'README.md', 'starter/implementation-order.md'),
                            (lesson/'exercises/README.md', '../starter/implementation-order.md')]:
             text = path.read_text(encoding='utf-8-sig')
+            text = re.sub(r'(?<=：\*\*)Step\d+-[A-Z0-9]+(?=\*\* から番号順に進めます。)', first_id, text)
             marker = '[実装する順番]('
             if marker not in text:
                 at = text.index('\n') + 1
-                text = text[:at] + f'\n[実装する順番]({link})：**Step{number:02d}-01** から番号順に進めます。\n' + text[at:]
-                write(path, text)
+                text = text[:at] + f'\n[実装する順番]({link})：**{first_id}** から番号順に進めます。\n' + text[at:]
+            write(path, text)
     if options.check and changed:
         print('FAIL: generated guidance differs:\n' + '\n'.join(changed))
         return 1
-    print(f'PASS: 12 stages, {sum(len(v) for v in sequence.values())} numbered implementation tasks; {len(changed)} files updated.' if not options.check
+    print(f'PASS: 12 stages, {sum(not e.get("prepared", False) for es in sequence.values() for e in es)} engine exercises; {len(changed)} files updated.' if not options.check
           else 'PASS: all implementation numbers and guides match the reviewed sequence.')
     return 0
 

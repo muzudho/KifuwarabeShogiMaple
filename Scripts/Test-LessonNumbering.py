@@ -21,6 +21,16 @@ class NumberingTests(unittest.TestCase):
             lesson,=lessons.glob(f'KifuwarabeShogiMaple.Step{int(stage):02d}_*')
             stage_tokens=[]
             for index, entry in enumerate(entries, 1):
+                if entry.get('prepared', False):
+                    source=(lesson/'starter/src'/entry['file']).read_text(encoding='utf-8-sig')
+                    self.assertIn(f'準備済み[{todo_id(int(stage),index)}]', source)
+                    self.assertNotIn(task_token(int(stage),index), source)
+                    self.assertNotIn(f'NotImplementedException("Step{int(stage):02d}: {entry["member"]} を実装してください。")', source)
+                    documents=[lesson/'docs'/spec_filename(int(stage),index)]
+                    documents.extend(lesson/'hints/tasks'/hint_filename(int(stage),index,n) for n in range(1,len(entry['hints'])+1))
+                    for document in documents:
+                        self.assertNotIn('// TODO[',document.read_text(encoding='utf-8'))
+                    continue
                 self.assertTrue(entry['hints'])
                 self.assertEqual(len(entry['hints']),len(entry['hint_titles']))
                 source=(lesson/'starter/src'/entry['file']).read_text(encoding='utf-8-sig')

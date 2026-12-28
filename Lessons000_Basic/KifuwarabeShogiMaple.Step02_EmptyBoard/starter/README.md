@@ -1,5 +1,9 @@
 # Step02：自分で書くためのstarter
 
+改善のため、番号は飛び番になることがあります。抜けた番号を探して実装する必要はありません。実装手順に表示されている課題の順に進めてください。
+
+実装するのは「実装する順番」のチェック項目だけです。取り次ぎ・起動・表示などの共通用具は準備済みにしました。準備済みの番号はタスク一覧に出ません。
+
 [実装する順番](implementation-order.md)：**Step02-01** から番号順に進めます。
 
 [課題文](../exercises/README.md) ・ [ヒント](../hints/README.md) ・ [解答例](../solutions/README.md)
@@ -31,7 +35,7 @@ TODOコメントを残しておけば、行が増えても移動できます。�
 
 [タスク一覧の公式説明](https://learn.microsoft.com/en-us/visualstudio/ide/using-the-task-list)（検索欄とその表示位置は、このPCのVS2026では未確認です）。拡張機能や移動スクリプトは不要です。
 
-## 今回書くファイルとメソッド
+## ファイルとメソッドの配置（準備済みを含みます）
 
 ### [Engine/Foundation/Step02_EmptyBoard/Board.cs](src/Engine/Foundation/Step02_EmptyBoard/Board.cs)
 

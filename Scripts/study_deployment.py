@@ -9,6 +9,7 @@ import tempfile
 import textwrap
 import uuid
 import xml.etree.ElementTree as ET
+from lesson_text import platform_text
 
 ROOT = Path(__file__).resolve().parents[1]
 LESSONS = ROOT / 'Lessons000_Basic'
@@ -114,7 +115,7 @@ def source_relative(path, lessons):
 
 def xml_bytes(element):
     ET.indent(element, space='  ')
-    return ET.tostring(element, encoding='utf-8') + b'\n'
+    return platform_text(ET.tostring(element, encoding='utf-8') + b'\n', 'project.csproj')
 
 
 def validate_project_name(name):
@@ -269,6 +270,8 @@ def make_plan(step, destination, previous=(), lessons=None, project_name='Kifuwa
 
     def add(relative, data, origin, mode='preserve', imported=False):
         relative = safe_relative(relative)
+        if not imported:
+            data = platform_text(data, relative)
         key = relative.as_posix()
         folded = key.casefold()
         if folded in additions:
@@ -426,6 +429,8 @@ def make_plan(step, destination, previous=(), lessons=None, project_name='Kifuwa
 [問題文](exercises/README.md) ・ [ヒント](hints/README.md) ・ [学習一覧](../README.md)
 
 ## タスク一覧から実装箇所へ移動する
+
+改善のため、番号は飛び番になることがあります。抜けた番号を探して実装する必要はありません。「実装する順番」に表示されている課題の順に進めてください。
 
 1. Visual Studioの **［表示］→［タスク一覧］** を開きます。標準のショートカットは **Ctrl+\\ を押してから T** です。
 2. 表示対象を選ぶ欄があれば **［コメント］** を選び、**［説明］列を昇順**に並べます。

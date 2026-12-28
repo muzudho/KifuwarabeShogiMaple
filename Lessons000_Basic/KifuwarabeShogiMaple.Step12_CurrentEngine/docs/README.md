@@ -8,7 +8,3 @@
   - [U3 コマンドと応答](../../docs/References/USI.md#u3)
   - [実行と通信のライフサイクル](../../docs/References/MapleEngine.md#runtime)
   - [エンジンオプション一覧](../../docs/References/MapleOptions.md#options)
-- [Step12-02：U3 コマンドと応答 / 実行と通信のライフサイクル / エンジンオプション一覧](Step12-02-Spec.cs)
-  - [U3 コマンドと応答](../../docs/References/USI.md#u3)
-  - [実行と通信のライフサイクル](../../docs/References/MapleEngine.md#runtime)
-  - [エンジンオプション一覧](../../docs/References/MapleOptions.md#options)

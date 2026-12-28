@@ -1,6 +1,8 @@
 # Step07：実装する順番
 
-最初は下の **Step07-01** のファイルを開き、同じ番号の `TODO` を探してください。終わったら次の番号へ進みます。番号はこの段階の中での実装順で、ファイルやメソッドを改名する必要はありません。
+最初は下の **Step07-01** のファイルを開き、同じ番号の `TODO` を探してください。終わったら次の課題番号へ進みます。番号は維持しているため、準備済みになった番号は課題一覧から抜けています。
+
+改善のため、番号は飛び番になることがあります。抜けた番号を探して実装する必要はありません。この一覧に表示されている課題の順に進めてください。
 
 タスク一覧では `TODO[Step07-01]-[00]` が実装、同じ項目番号の `[01]` が必読の仕様、`[02]` 以降が任意のヒントです。「説明」列を昇順にすると実装→仕様→ヒント→次の実装と並びます。項目を選んだら、コードを書く前に必ず仕様を開いてください。
 
@@ -12,6 +14,8 @@
 
 前段階の必要な部品は完成済みという前提です。`Program.cs` や段階別の `Entry.cs`、型・定数・フィールドの宣言は準備済みです。
 
+課題は将棋の盤・駒・合法手・評価・指し手選択とUSIの対局処理を対象にします。段階を切り替えるための取り次ぎ、単純なデータ受け渡し、起動・表示・ファイル入出力などの共通用具は実装済みで配布します。
+
 ## 上から順に進める
 
 - [ ] **Step07-01** [Position.Material.cs](src/Engine/Policy/Step07_MaterialGain/Position.Material.cs) — `Material`
@@ -19,30 +23,23 @@
 
   **実装前に必ず読む：** [仕様](../docs/Step07-01-Spec.cs)
 
-- [ ] **Step07-02** [Position.Material.cs](src/Engine/Policy/Step07_MaterialGain/Position.Material.cs) — `ResearchEvaluation`
-  手番側の駒得評価を外へ公開する。
-
-  **実装前に必ず読む：** [仕様](../docs/Step07-02-Spec.cs)
-
 - [ ] **Step07-03** [Position.Material.cs](src/Engine/Policy/Step07_MaterialGain/Position.Material.cs) — `ResearchOrderScore`
   捕獲する駒と成りの情報から、候補の並べ替え用の点数を求める。
 
   **実装前に必ず読む：** [仕様](../docs/Step07-03-Spec.cs)
-
-- [ ] **Step07-04** [MaterialGainPolicy.cs](src/Engine/Policy/Step07_MaterialGain/MaterialGainPolicy.cs) — `MaterialGainPolicy`
-  前段階の方策に必要な初期化をつなぐ。
-
-  **実装前に必ず読む：** [仕様](../docs/Step07-04-Spec.cs)
 
 - [ ] **Step07-05** [MaterialGainPolicy.cs](src/Engine/Policy/Step07_MaterialGain/MaterialGainPolicy.cs) — `Candidates`
   合法手を駒得で比べ、有望な候補を返す。
 
   **実装前に必ず読む：** [仕様](../docs/Step07-05-Spec.cs)
 
-- [ ] **Step07-06** [MaterialGainUsiProgram.cs](src/Protocol/Step07_MaterialGain/MaterialGainUsiProgram.cs) — `ChooseMove`
-  ランダム方策の代わりに駒得方策へ問い合わせる。
+## 準備済み（課題ではありません）
 
-  **実装前に必ず読む：** [仕様](../docs/Step07-06-Spec.cs)
+番号は履歴のために残しています。ここを実装する必要はありません。
+
+- Step07-02：`Position.Material.cs` / `ResearchEvaluation` — 評価関数の結果を公開するだけの取り次ぎ。
+- Step07-04：`MaterialGainPolicy.cs` / `MaterialGainPolicy` — 継承元への初期化の接続。
+- Step07-06：`MaterialGainUsiProgram.cs` / `ChooseMove` — 通信から駒得方策への取り次ぎ。
 
 ## 確認するタイミング
 

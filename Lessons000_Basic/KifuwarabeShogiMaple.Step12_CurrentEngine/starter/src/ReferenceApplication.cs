@@ -5,7 +5,10 @@ internal static class ReferenceApplication
 {
     public static void Run(string[] args)
     {
-        // TODO[Step12-02]-[00]: ■ 実装：通常の起動でUSIへ進む入口をつなぐ。
-        throw new System.NotImplementedException("Step12: Run を実装してください。");
+        // 準備済み[Step12-02]：開発用コマンドと通常起動を振り分ける入口。（実装不要）
+        CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
+        if (DevelopmentCommands.TryRun(args))
+            return;
+        UsiProtocol.Run();
     }
 }

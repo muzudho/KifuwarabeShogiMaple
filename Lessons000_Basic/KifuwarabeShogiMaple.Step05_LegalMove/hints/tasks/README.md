@@ -47,16 +47,6 @@
 - [TODO[Step05-09]-[02]：動けなくなる駒の種類で迷ったら](Step05-09-Hint01.cs)
 - [TODO[Step05-09]-[03]：成駒にも同じ制限をかけるべきか迷ったら](Step05-09-Hint02.cs)
 
-## Step05-10：Position
-
-- [TODO[Step05-10]-[02]：コンストラクターで何を保持するか迷ったら](Step05-10-Hint01.cs)
-- [TODO[Step05-10]-[03]：引数とフィールドの名前が同じで困ったら](Step05-10-Hint02.cs)
-
-## Step05-11：BlackToMove
-
-- [TODO[Step05-11]-[02]：手番がどこに保存されているか分からなければ](Step05-11-Hint01.cs)
-- [TODO[Step05-11]-[03]：手番を外へ返す方法で迷ったら](Step05-11-Hint02.cs)
-
 ## Step05-12：ReadBoard
 
 - [TODO[Step05-12]-[02]：文字列の盤から何を読むか迷ったら](Step05-12-Hint01.cs)
@@ -76,11 +66,6 @@
 
 - [TODO[Step05-15]-[02]：局面指定の種類の振り分けで迷ったら](Step05-15-Hint01.cs)
 - [TODO[Step05-15]-[03]：入力のどこまで読んだかを返す方法で迷ったら](Step05-15-Hint02.cs)
-
-## Step05-16：CheckSearchTime
-
-- [TODO[Step05-16]-[02]：時間制限が未設定のときの扱いで迷ったら](Step05-16-Hint01.cs)
-- [TODO[Step05-16]-[03]：時間切れを知らせる方法で迷ったら](Step05-16-Hint02.cs)
 
 ## Step05-17：PathClear
 
@@ -111,21 +96,6 @@
 
 - [TODO[Step05-22]-[02]：合法手の候補をどう作るか迷ったら](Step05-22-Hint01.cs)
 - [TODO[Step05-22]-[03]：成りや打ち歩詰めの確認で迷ったら](Step05-22-Hint02.cs)
-
-## Step05-23：AllLegalMoves
-
-- [TODO[Step05-23]-[02]：内部の合法手生成を呼ぶ方法で迷ったら](Step05-23-Hint01.cs)
-- [TODO[Step05-23]-[03]：公開用の入口で何を書くか迷ったら](Step05-23-Hint02.cs)
-
-## Step05-24：After
-
-- [TODO[Step05-24]-[02]：内部の局面更新を呼ぶ方法で迷ったら](Step05-24-Hint01.cs)
-- [TODO[Step05-24]-[03]：元の局面との関係で迷ったら](Step05-24-Hint02.cs)
-
-## Step05-25：ResearchInCheck
-
-- [TODO[Step05-25]-[02]：王手判定に渡す情報で迷ったら](Step05-25-Hint01.cs)
-- [TODO[Step05-25]-[03]：どちらの玉を調べるか迷ったら](Step05-25-Hint02.cs)
 
 ## Step05-26：FindLegalMove
 

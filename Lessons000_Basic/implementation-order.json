@@ -28,7 +28,13 @@
         "返すのは、USIの指し手・特殊な応答として使う値１つだけです。",
         "通信コマンド名・区切りの空白・改行は含めません。標準出力への送信は通信側の担当です。",
         "値の表記は仕様参照先で確認してください。"
-      ]
+      ],
+      "documentation": {
+        "parameters": {},
+        "returns": "通信側へ渡す、USIの指し手・特殊な応答の値１つ。通信側がコマンド名を付けて送るので、ここでは空白や改行を付けません。",
+        "effects": "状態を変更せず、標準出力にも書きません。",
+        "summary": "通信側へ投了を知らせるために、投了を表す応答値を返します。"
+      }
     },
     {
       "file": "Protocol/Step01_Resign/ResignUsiProgram.cs",
@@ -56,7 +62,9 @@
       ],
       "notes": [
         "方策から受け取った値を返す担当です。通信行の組み立てや標準出力への送信は行いません。"
-      ]
+      ],
+      "prepared": true,
+      "prepared_reason": "方策を差し替えるための取り次ぎ。"
     },
     {
       "file": "Protocol/Step01_Resign/ResignUsiProgram.cs",
@@ -89,7 +97,15 @@
       ],
       "notes": [
         "ここは通信担当です。方策から受け取った値に必要なコマンド名を付け、１行の応答として送信します。"
-      ]
+      ],
+      "documentation": {
+        "parameters": {
+          "words": "GUIから届いた１行を、呼び出し側が空白類で分割して空要素を除いた配列。要素数は１以上で、先頭がコマンド名です。例：「usi」→ [\"usi\"]、「go mate」→ [\"go\", \"mate\"]。"
+        },
+        "returns": "思考エンジンの動作を続ける場合は true、終了する場合は false を返します。false を返すと、呼び出し側は次のコマンドを待たずに入力処理を終えます。 この段階で扱わないコマンドには true を返し、次のコマンドを待てるようにします。",
+        "effects": "返事が必要なコマンドでは、GUIへ送る応答を標準出力へ書きます。入力配列は書き換えません。 この段階で扱わないコマンドは、応答もエラー表示もせずに無視します。未知・未対応であることを理由に例外を投げたり、終了したりしません。",
+        "summary": "将棋GUIから届いた１コマンドを処理し、返事と、思考エンジンの動作を続けるかを決めます。"
+      }
     },
     {
       "file": "Protocol/Step01_Resign/ResignUsiProgram.cs",
@@ -119,7 +135,9 @@
           "section": "interfaces",
           "title": "方策と通信のインターフェース"
         }
-      ]
+      ],
+      "prepared": true,
+      "prepared_reason": "標準入力を受け渡す共通の入力ループ。"
     }
   ],
   "2": [
@@ -141,7 +159,13 @@
           "section": "board",
           "title": "盤の格納と表示"
         }
-      ]
+      ],
+      "documentation": {
+        "parameters": {},
+        "returns": null,
+        "effects": "新しく作る盤の81マスを初期化します。出力は行いません。",
+        "summary": "駒の配置を保存できるように、81マスが空の盤を作ります。"
+      }
     },
     {
       "file": "Engine/Foundation/Step02_EmptyBoard/Board.cs",
@@ -161,7 +185,16 @@
           "section": "board",
           "title": "盤の格納と表示"
         }
-      ]
+      ],
+      "documentation": {
+        "parameters": {
+          "file": "９筋側を0、１筋側を8とする列番号。0～8。",
+          "rank": "a段を0、i段を8とする行番号。0～8。"
+        },
+        "returns": "呼び出し側が盤の配列を読み書きするための位置（0～80）。座標が範囲外なら例外で知らせます。",
+        "effects": "状態を変更せず、標準出力にも書きません。",
+        "summary": "指定したマスを読み書きするために、筋・段を配列の位置へ変換します。"
+      }
     },
     {
       "file": "Engine/Foundation/Step02_EmptyBoard/Board.cs",
@@ -181,7 +214,9 @@
           "section": "board",
           "title": "盤の格納と表示"
         }
-      ]
+      ],
+      "prepared": true,
+      "prepared_reason": "盤の格納先を読むためのアクセサー。"
     },
     {
       "file": "Engine/Foundation/Step02_EmptyBoard/Board.cs",
@@ -201,7 +236,9 @@
           "section": "board",
           "title": "盤の格納と表示"
         }
-      ]
+      ],
+      "prepared": true,
+      "prepared_reason": "盤の格納先へ書くためのアクセサー。"
     },
     {
       "file": "Development/Examples/BoardText.cs",
@@ -221,7 +258,9 @@
           "section": "board",
           "title": "盤の格納と表示"
         }
-      ]
+      ],
+      "prepared": true,
+      "prepared_reason": "完成した盤を確認するための表示用具。"
     }
   ],
   "3": [
@@ -243,7 +282,13 @@
           "section": "initial",
           "title": "平手初期局面"
         }
-      ]
+      ],
+      "documentation": {
+        "parameters": {},
+        "returns": "平手の駒を配置した新しい盤。呼び出し側は、この盤から対局用の局面を作ります。",
+        "effects": "新しい盤を作ります。既存の盤は変更しません。",
+        "summary": "平手の対局を始めるための、駒を並べた盤を作ります。"
+      }
     }
   ],
   "4": [
@@ -270,7 +315,15 @@
           "section": "sfen",
           "title": "SFEN盤面の読込"
         }
-      ]
+      ],
+      "documentation": {
+        "parameters": {
+          "placement": "SFENの盤面部分だけ。例：「9/9/9/9/9/9/9/9/9」。手番・持ち駒・手数は含めません。"
+        },
+        "returns": "指定配置の新しい盤。書式が不正なら、FormatExceptionで呼び出し側へ知らせます。",
+        "effects": "新しい盤を作ります。入力文字列は変更しません。",
+        "summary": "指定された配置の盤を作るために、SFENの盤面部分を読み取ります。"
+      }
     }
   ],
   "5": [
@@ -297,7 +350,13 @@
           "section": "rules",
           "title": "駒・指し手・合法手・局面操作"
         }
-      ]
+      ],
+      "documentation": {
+        "parameters": {},
+        "effects": "状態を変更せず、標準出力にも書きません。",
+        "summary": "駒の移動や駒取りを調べるために、このマスに駒があるかを返します。",
+        "value": "駒があればtrue、空マスならfalse。"
+      }
     },
     {
       "file": "Engine/Foundation/Step05_LegalPosition/Pieces.cs",
@@ -322,7 +381,15 @@
           "section": "rules",
           "title": "駒・指し手・合法手・局面操作"
         }
-      ]
+      ],
+      "documentation": {
+        "parameters": {
+          "index": "盤の格納位置0～80。0が9a、80が1i。"
+        },
+        "returns": "指し手の文字列に組み込むUSIのマス表記。空白や改行は含めません。",
+        "effects": "状態を変更せず、標準出力にも書きません。",
+        "summary": "指し手をUSI表記にするために、盤の配列位置をマスの文字列へ変換します。"
+      }
     },
     {
       "file": "Engine/Foundation/Step05_LegalPosition/Pieces.cs",
@@ -347,7 +414,13 @@
           "section": "rules",
           "title": "駒・指し手・合法手・局面操作"
         }
-      ]
+      ],
+      "documentation": {
+        "parameters": {},
+        "returns": "通信側へ渡す、この指し手のUSI表記。通信側がコマンド名を付けるので、ここでは改行も付けません。",
+        "effects": "状態を変更せず、標準出力にも書きません。",
+        "summary": "選んだ指し手を通信側で送れるように、USI表記の文字列へ変換します。"
+      }
     },
     {
       "file": "Engine/Foundation/Step05_LegalPosition/Position.LegalMoves.cs",
@@ -372,7 +445,15 @@
           "section": "rules",
           "title": "駒・指し手・合法手・局面操作"
         }
-      ]
+      ],
+      "documentation": {
+        "parameters": {
+          "black": "先手ならtrue、後手ならfalse。"
+        },
+        "returns": "呼び出し側が、先手・後手のどちらの持ち駒を使うか選ぶための配列の位置。",
+        "effects": "状態を変更せず、標準出力にも書きません。",
+        "summary": "持ち駒を読み書きするために、先手・後手を配列の側の位置へ変換します。"
+      }
     },
     {
       "file": "Engine/Foundation/Step05_LegalPosition/Position.LegalMoves.cs",
@@ -397,7 +478,15 @@
           "section": "rules",
           "title": "駒・指し手・合法手・局面操作"
         }
-      ]
+      ],
+      "documentation": {
+        "parameters": {
+          "symbol": "SFENの駒文字１つ。例：P、p。大小文字は同じ駒種として扱います。"
+        },
+        "returns": "対応する成る前の駒の種類。未知の文字はEmpty。",
+        "effects": "状態を変更せず、標準出力にも書きません。",
+        "summary": "SFENから盤や持ち駒を作るために、駒文字をプログラム内の駒種へ変換します。"
+      }
     },
     {
       "file": "Engine/Foundation/Step05_LegalPosition/Position.LegalMoves.cs",
@@ -422,7 +511,15 @@
           "section": "rules",
           "title": "駒・指し手・合法手・局面操作"
         }
-      ]
+      ],
+      "documentation": {
+        "parameters": {
+          "kind": "成る前の駒の種類。"
+        },
+        "returns": "成った後の種類。成れない種類はEmpty。",
+        "effects": "状態を変更せず、標準出力にも書きません。",
+        "summary": "成る手を調べたり反映したりするために、成った後の駒種を返します。"
+      }
     },
     {
       "file": "Engine/Foundation/Step05_LegalPosition/Position.LegalMoves.cs",
@@ -447,7 +544,15 @@
           "section": "rules",
           "title": "駒・指し手・合法手・局面操作"
         }
-      ]
+      ],
+      "documentation": {
+        "parameters": {
+          "kind": "元へ戻す駒の種類。"
+        },
+        "returns": "成る前の種類。元から成駒でなければ入力と同じ種類。",
+        "effects": "状態を変更せず、標準出力にも書きません。",
+        "summary": "取った駒を持ち駒へ加えるために、成る前の駒種を返します。"
+      }
     },
     {
       "file": "Engine/Foundation/Step05_LegalPosition/Position.LegalMoves.cs",
@@ -472,7 +577,15 @@
           "section": "rules",
           "title": "駒・指し手・合法手・局面操作"
         }
-      ]
+      ],
+      "documentation": {
+        "parameters": {
+          "square": "盤の格納位置0～80。現在の手番側から調べます。"
+        },
+        "returns": "相手陣の最奥を0、自陣の最奥を8とする段の位置。",
+        "effects": "状態を変更せず、標準出力にも書きません。",
+        "summary": "成れる範囲や行き所を調べるために、手番側から見た段の位置を返します。"
+      }
     },
     {
       "file": "Engine/Foundation/Step05_LegalPosition/Position.LegalMoves.cs",
@@ -497,7 +610,16 @@
           "section": "rules",
           "title": "駒・指し手・合法手・局面操作"
         }
-      ]
+      ],
+      "documentation": {
+        "parameters": {
+          "kind": "置く駒の種類。",
+          "distance": "手番側から見た相手陣最奥からの段の位置。0～8（FarRankと同じ表し方）。"
+        },
+        "returns": "その段で行き所がなくなる種類ならtrue、それ以外はfalse。",
+        "effects": "状態を変更せず、標準出力にも書きません。",
+        "summary": "駒を動かす・打つ手を作るときに、その段で行き所がなくなるかを調べます。"
+      }
     },
     {
       "file": "Engine/Foundation/Step05_LegalPosition/Position.cs",
@@ -522,7 +644,9 @@
           "section": "rules",
           "title": "駒・指し手・合法手・局面操作"
         }
-      ]
+      ],
+      "prepared": true,
+      "prepared_reason": "局面のデータをフィールドへ保存する初期化。"
     },
     {
       "file": "Engine/Foundation/Step05_LegalPosition/Position.cs",
@@ -547,7 +671,9 @@
           "section": "rules",
           "title": "駒・指し手・合法手・局面操作"
         }
-      ]
+      ],
+      "prepared": true,
+      "prepared_reason": "保持した手番を公開するアクセサー。"
     },
     {
       "file": "Engine/Foundation/Step05_LegalPosition/Position.cs",
@@ -572,7 +698,15 @@
           "section": "rules",
           "title": "駒・指し手・合法手・局面操作"
         }
-      ]
+      ],
+      "documentation": {
+        "parameters": {
+          "source": "配置の読込処理が作った正常な９×９の盤。各マスは駒や空マスを示す文字列です。"
+        },
+        "returns": "局面の計算で使う81要素の駒配列。入力の盤と同じマス順です。",
+        "effects": "新しい配列を作ります。入力の盤は変更しません。",
+        "summary": "局面の計算に使えるように、文字で表した盤を駒の配列へ変換します。"
+      }
     },
     {
       "file": "Engine/Foundation/Step05_LegalPosition/Position.cs",
@@ -597,7 +731,13 @@
           "section": "rules",
           "title": "駒・指し手・合法手・局面操作"
         }
-      ]
+      ],
+      "documentation": {
+        "parameters": {},
+        "returns": "持ち駒なし・先手番の平手初期局面。",
+        "effects": "新しい局面を作ります。既存の局面は変更しません。",
+        "summary": "平手から指し手を調べ始めるための局面を作ります。"
+      }
     },
     {
       "file": "Engine/Foundation/Step05_LegalPosition/Position.cs",
@@ -622,7 +762,17 @@
           "section": "rules",
           "title": "駒・指し手・合法手・局面操作"
         }
-      ]
+      ],
+      "documentation": {
+        "parameters": {
+          "placement": "SFENの盤面部分。",
+          "turn": "SFENの手番部分。",
+          "inventory": "SFENの持ち駒部分。手番と持ち駒の表記は共通資料を参照。"
+        },
+        "returns": "指し手を調べ始める局面。不正な入力はFormatExceptionで呼び出し側へ知らせます。",
+        "effects": "新しい局面を作ります。",
+        "summary": "任意の配置から指し手を調べ始めるために、SFENから局面を作ります。"
+      }
     },
     {
       "file": "Engine/Foundation/Step05_LegalPosition/Position.cs",
@@ -647,7 +797,15 @@
           "section": "rules",
           "title": "駒・指し手・合法手・局面操作"
         }
-      ]
+      ],
+      "documentation": {
+        "parameters": {
+          "words": "GUIの局面指定から、先頭のpositionを除いた配列。例：[\"startpos\", \"moves\", \"7g7f\"]。sfen形式では手数まで含みます。"
+        },
+        "returns": "開始局面Stateと、まだ読んでいない語の位置Cursor。呼び出し側はCursorから後続の着手列を読みます。不正な入力はFormatException。",
+        "effects": "新しい局面を作ります。入力配列は変更しません。",
+        "summary": "局面指定を読む最初の処理として、開始局面と、後続の入力を読む位置を返します。"
+      }
     },
     {
       "file": "Engine/Foundation/Step05_LegalPosition/Position.TimeLimit.cs",
@@ -672,7 +830,9 @@
           "section": "rules",
           "title": "駒・指し手・合法手・局面操作"
         }
-      ]
+      ],
+      "prepared": true,
+      "prepared_reason": "各処理が共有する時計の監視用具。"
     },
     {
       "file": "Engine/Foundation/Step05_LegalPosition/Position.LegalMoves.cs",
@@ -697,7 +857,18 @@
           "section": "rules",
           "title": "駒・指し手・合法手・局面操作"
         }
-      ]
+      ],
+      "documentation": {
+        "parameters": {
+          "from": "出発マスの格納位置0～80。",
+          "to": "到着マスの格納位置0～80。fromとは異なり、同じ直線または斜線上。",
+          "dx": "到着列－出発列。",
+          "dy": "到着行－出发行。"
+        },
+        "returns": "出発・到着マスを除いた途中に駒がなければtrue。",
+        "effects": "状態を変更せず、標準出力にも書きません。",
+        "summary": "飛車・角・香などの移動を調べるために、出発マスと到着マスの間に障害物がないかを返します。"
+      }
     },
     {
       "file": "Engine/Foundation/Step05_LegalPosition/Position.LegalMoves.cs",
@@ -722,7 +893,17 @@
           "section": "rules",
           "title": "駒・指し手・合法手・局面操作"
         }
-      ]
+      ],
+      "documentation": {
+        "parameters": {
+          "piece": "移動する駒の種類と先後。",
+          "from": "移動元の格納位置0～80。",
+          "to": "移動先の格納位置0～80。"
+        },
+        "returns": "駒の動きと障害物の条件で届くならtrue、届かなければfalse。呼び出し側が、この後に自玉の安全性などを確かめます。",
+        "effects": "状態を変更せず、標準出力にも書きません。",
+        "summary": "合法手を作る途中の判定として、駒の動きと障害物の条件で移動先へ届くかを調べます。"
+      }
     },
     {
       "file": "Engine/Foundation/Step05_LegalPosition/Position.LegalMoves.cs",
@@ -747,7 +928,15 @@
           "section": "rules",
           "title": "駒・指し手・合法手・局面操作"
         }
-      ]
+      ],
+      "documentation": {
+        "parameters": {
+          "file": "筋の列番号0～8。９筋側が0。"
+        },
+        "returns": "指定筋に手番側の成っていない歩があればtrue。",
+        "effects": "状態を変更せず、標準出力にも書きません。",
+        "summary": "歩を打つ手が二歩にならないかを調べるために、その筋の自分の歩を探します。"
+      }
     },
     {
       "file": "Engine/Foundation/Step05_LegalPosition/Position.LegalMoves.cs",
@@ -772,7 +961,15 @@
           "section": "rules",
           "title": "駒・指し手・合法手・局面操作"
         }
-      ]
+      ],
+      "documentation": {
+        "parameters": {
+          "move": "現在の局面で合法と確認済みの指し手。"
+        },
+        "returns": "次の手番の指し手を調べられる、１手後の新しい局面。元の局面とは別に返します。",
+        "effects": "新しい盤・持ち駒を作り、元の局面は変更しません。",
+        "summary": "指し手の先を調べられるように、１手進めた別の局面を作ります。"
+      }
     },
     {
       "file": "Engine/Foundation/Step05_LegalPosition/Position.LegalMoves.cs",
@@ -797,7 +994,15 @@
           "section": "rules",
           "title": "駒・指し手・合法手・局面操作"
         }
-      ]
+      ],
+      "documentation": {
+        "parameters": {
+          "side": "調べる玉の側。先手ならtrue、後手ならfalse。双方の玉が存在する局面を前提とします。"
+        },
+        "returns": "指定した側の玉が王手されていればtrue。",
+        "effects": "状態を変更せず、標準出力にも書きません。",
+        "summary": "玉の安全や詰みを調べるために、指定した側の玉が王手されているかを返します。"
+      }
     },
     {
       "file": "Engine/Foundation/Step05_LegalPosition/Position.LegalMoves.cs",
@@ -822,7 +1027,15 @@
           "section": "rules",
           "title": "駒・指し手・合法手・局面操作"
         }
-      ]
+      ],
+      "documentation": {
+        "parameters": {
+          "allowDrops": "駒打ちを候補に含めるならtrue。既定値はtrue。"
+        },
+        "returns": "現在の手番側が指せる合法手の一覧。呼び出し側がこの中から次の１手を選びます。合法手がなければ空です。",
+        "effects": "元の局面は変更しません。列挙中に探索期限へ達するとTimeoutException。",
+        "summary": "次の１手を選ぶ処理へ渡すために、現在の手番側が指せる合法手を列挙します。"
+      }
     },
     {
       "file": "Engine/Foundation/Step05_LegalPosition/Position.cs",
@@ -847,7 +1060,9 @@
           "section": "rules",
           "title": "駒・指し手・合法手・局面操作"
         }
-      ]
+      ],
+      "prepared": true,
+      "prepared_reason": "合法手を公開するだけの取り次ぎ。"
     },
     {
       "file": "Engine/Foundation/Step05_LegalPosition/Position.cs",
@@ -872,7 +1087,9 @@
           "section": "rules",
           "title": "駒・指し手・合法手・局面操作"
         }
-      ]
+      ],
+      "prepared": true,
+      "prepared_reason": "局面を進める処理を公開するだけの取り次ぎ。"
     },
     {
       "file": "Engine/Foundation/Step05_LegalPosition/Position.cs",
@@ -897,7 +1114,9 @@
           "section": "rules",
           "title": "駒・指し手・合法手・局面操作"
         }
-      ]
+      ],
+      "prepared": true,
+      "prepared_reason": "王手の判定を公開するだけの取り次ぎ。"
     },
     {
       "file": "Engine/Foundation/Step05_LegalPosition/Position.cs",
@@ -922,7 +1141,15 @@
           "section": "rules",
           "title": "駒・指し手・合法手・局面操作"
         }
-      ]
+      ],
+      "documentation": {
+        "parameters": {
+          "usi": "指し手だけのUSI文字列。例：「7g7f」。通信コマンド名は含めません。"
+        },
+        "returns": "入力のUSI表記と一致する合法手。呼び出し側はその手を局面へ反映できます。一致する合法手がなければFormatException。",
+        "effects": "状態を変更せず、標準出力にも書きません。",
+        "summary": "GUIから届いた指し手を局面へ反映するために、同じUSI表記の合法手を探します。"
+      }
     },
     {
       "file": "Engine/Foundation/Step05_LegalPosition/Position.cs",
@@ -947,7 +1174,15 @@
           "section": "rules",
           "title": "駒・指し手・合法手・局面操作"
         }
-      ]
+      ],
+      "documentation": {
+        "parameters": {
+          "words": "positionという先頭語を除いた配列。例：[\"startpos\", \"moves\", \"7g7f\"]。"
+        },
+        "returns": "着手列を反映した現在局面。呼び出し側はこれを次の思考に使います。不正な入力や着手はFormatException。",
+        "effects": "新しい局面を作ります。入力配列は変更しません。",
+        "summary": "GUIが指定した局面を再現するために、開始局面から着手列を反映します。"
+      }
     }
   ],
   "6": [
@@ -969,7 +1204,9 @@
           "section": "policy",
           "title": "候補を選ぶ方策"
         }
-      ]
+      ],
+      "prepared": true,
+      "prepared_reason": "方策のために局面を保持する初期化。"
     },
     {
       "file": "Engine/Policy/Step06_RandomMove/RandomMovePolicy.cs",
@@ -989,7 +1226,9 @@
           "section": "policy",
           "title": "候補を選ぶ方策"
         }
-      ]
+      ],
+      "prepared": true,
+      "prepared_reason": "後の方策が候補を差し替えるための入口。"
     },
     {
       "file": "Engine/Policy/Step06_RandomMove/RandomMovePolicy.cs",
@@ -1009,7 +1248,13 @@
           "section": "policy",
           "title": "候補を選ぶ方策"
         }
-      ]
+      ],
+      "documentation": {
+        "parameters": {},
+        "returns": "通信側へ渡す１手または投了のUSI応答値。コマンド名を付けて送るのは通信側の担当です。",
+        "effects": "乱数を使用します。保持する局面は進めず、出力もしません。",
+        "summary": "通信側へ次の１手を返すために、候補からランダムに選びます。"
+      }
     },
     {
       "file": "Protocol/Step06_RandomMove/RandomMoveUsiProgram.cs",
@@ -1029,7 +1274,9 @@
           "section": "policy",
           "title": "候補を選ぶ方策"
         }
-      ]
+      ],
+      "prepared": true,
+      "prepared_reason": "通信からランダム方策への取り次ぎ。"
     },
     {
       "file": "Protocol/Step06_RandomMove/RandomMoveUsiProgram.cs",
@@ -1049,7 +1296,15 @@
           "section": "policy",
           "title": "候補を選ぶ方策"
         }
-      ]
+      ],
+      "documentation": {
+        "parameters": {
+          "words": "空白類で分割済みの１コマンド。要素数は１以上。例：[\"position\", \"startpos\", \"moves\", \"7g7f\"]。"
+        },
+        "returns": "思考エンジンの動作を続ける場合は true、終了する場合は false を返します。false を返すと、呼び出し側は次のコマンドを待たずに入力処理を終えます。",
+        "effects": "次の思考に使う局面を更新・初期化します。必要な応答や入力エラーは標準出力へ書いてGUIに伝えます。",
+        "summary": "GUIの局面指定や新しい対局の通知を受けて、次の１手を考える局面を更新します。"
+      }
     }
   ],
   "7": [
@@ -1071,7 +1326,15 @@
           "section": "evaluation",
           "title": "駒の価値と評価"
         }
-      ]
+      ],
+      "documentation": {
+        "parameters": {
+          "own": "評価する側。先手ならtrue、後手ならfalse。"
+        },
+        "returns": "指定側から見た自分－相手の駒の価値。自分が得なら正。",
+        "effects": "状態を変更せず、標準出力にも書きません。",
+        "summary": "指し手の良し悪しを比べるために、指定した側の駒の損得を点数にします。"
+      }
     },
     {
       "file": "Engine/Policy/Step07_MaterialGain/Position.Material.cs",
@@ -1091,7 +1354,9 @@
           "section": "evaluation",
           "title": "駒の価値と評価"
         }
-      ]
+      ],
+      "prepared": true,
+      "prepared_reason": "評価関数の結果を公開するだけの取り次ぎ。"
     },
     {
       "file": "Engine/Policy/Step07_MaterialGain/Position.Material.cs",
@@ -1111,7 +1376,15 @@
           "section": "evaluation",
           "title": "駒の価値と評価"
         }
-      ]
+      ],
+      "documentation": {
+        "parameters": {
+          "move": "現在の局面で合法な指し手。"
+        },
+        "returns": "探索で候補を並べ替えるための点数。１手後の局面全体を評価した点数ではありません。",
+        "effects": "状態を変更せず、標準出力にも書きません。",
+        "summary": "探索で候補を調べる順番を決めるために、駒取り・成りの点数を返します。"
+      }
     },
     {
       "file": "Engine/Policy/Step07_MaterialGain/MaterialGainPolicy.cs",
@@ -1131,7 +1404,9 @@
           "section": "evaluation",
           "title": "駒の価値と評価"
         }
-      ]
+      ],
+      "prepared": true,
+      "prepared_reason": "継承元への初期化の接続。"
     },
     {
       "file": "Engine/Policy/Step07_MaterialGain/MaterialGainPolicy.cs",
@@ -1151,7 +1426,13 @@
           "section": "evaluation",
           "title": "駒の価値と評価"
         }
-      ]
+      ],
+      "documentation": {
+        "parameters": {},
+        "returns": "駒得の最高点に並ぶ候補すべて。呼び出し側が最後に１手をランダムに選びます。合法手なしなら空です。",
+        "effects": "状態を変更せず、標準出力にも書きません。",
+        "summary": "最後のランダム選択へ渡す前に、駒得の点数が最も高い候補へ絞ります。"
+      }
     },
     {
       "file": "Protocol/Step07_MaterialGain/MaterialGainUsiProgram.cs",
@@ -1171,7 +1452,9 @@
           "section": "evaluation",
           "title": "駒の価値と評価"
         }
-      ]
+      ],
+      "prepared": true,
+      "prepared_reason": "通信から駒得方策への取り次ぎ。"
     }
   ],
   "8": [
@@ -1193,7 +1476,13 @@
           "section": "history",
           "title": "局面キーと履歴"
         }
-      ]
+      ],
+      "documentation": {
+        "parameters": {},
+        "effects": "状態を変更せず、標準出力にも書きません。",
+        "summary": "千日手の判定で同じ局面を数えられるように、比較用の文字列を返します。",
+        "value": "同じ配置・持ち駒・手番なら同じになる比較用の文字列。呼び出し側が、この文字列ごとの出現回数を数えます。手数は含めません。"
+      }
     },
     {
       "file": "Engine/Foundation/Step08_RepetitionHistory/Position.History.cs",
@@ -1213,7 +1502,9 @@
           "section": "history",
           "title": "局面キーと履歴"
         }
-      ]
+      ],
+      "prepared": true,
+      "prepared_reason": "履歴を読み取り専用で公開するアクセサー。"
     },
     {
       "file": "Engine/Foundation/Step08_RepetitionHistory/Position.History.cs",
@@ -1233,7 +1524,18 @@
           "section": "history",
           "title": "局面キーと履歴"
         }
-      ]
+      ],
+      "documentation": {
+        "parameters": {
+          "history": "これまでの局面キー別の出現回数。",
+          "key": "次に追加する局面のキー。",
+          "attackKey": "途中に追加する攻め側の局面キー。なければnull。",
+          "replyKey": "途中に追加する応手後の局面キー。なければnull。"
+        },
+        "returns": "次の局面を加えても同一局面の４回目に達しなければtrue、４回目以降になるならfalse。呼び出し側が、探索でその手を先へ進めるか判断します。",
+        "effects": "状態を変更せず、標準出力にも書きません。",
+        "summary": "探索で次の局面へ進めるかを判断するために、同一局面の４回目にならないかを返します。"
+      }
     },
     {
       "file": "Engine/Foundation/Step08_RepetitionHistory/Position.History.cs",
@@ -1253,7 +1555,16 @@
           "section": "history",
           "title": "局面キーと履歴"
         }
-      ]
+      ],
+      "documentation": {
+        "parameters": {
+          "words": "positionの先頭語を除いた配列。例：[\"startpos\", \"moves\", \"7g7f\"]。",
+          "trackRepetitions": "初期局面と各着手後の履歴を記録するならtrue。"
+        },
+        "returns": "次の思考で使う現在局面。履歴を記録した場合は、呼び出し側が千日手や連続王手の判定に使えます。",
+        "effects": "新しい局面と必要な履歴を作ります。入力配列は変更しません。",
+        "summary": "次の指し手で千日手や連続王手を調べられるように、指定局面と、必要なら途中の履歴を作ります。"
+      }
     }
   ],
   "9": [
@@ -1275,7 +1586,9 @@
           "section": "practice",
           "title": "練習用の候補選択"
         }
-      ]
+      ],
+      "prepared": true,
+      "prepared_reason": "設定が選ばれているかを確認する共通処理。"
     },
     {
       "file": "Engine/Policy/Step09_PracticeOptions/BeginnerStrategies.cs",
@@ -1295,7 +1608,9 @@
           "section": "practice",
           "title": "練習用の候補選択"
         }
-      ]
+      ],
+      "prepared": true,
+      "prepared_reason": "練習用オプションをまとめる既定設定。"
     },
     {
       "file": "Engine/Policy/Step09_PracticeOptions/BeginnerStrategies.cs",
@@ -1315,7 +1630,15 @@
           "section": "practice",
           "title": "練習用の候補選択"
         }
-      ]
+      ],
+      "documentation": {
+        "parameters": {
+          "kind": "成りを含めた駒の種類。"
+        },
+        "returns": "取り合う駒を比べるための順位。対応しない種類は0。呼び出し側が、駒得の点数とは別の尺度として使います。",
+        "effects": "状態を変更せず、標準出力にも書きません。",
+        "summary": "駒を取り合う手の損得を比べるために、交換比較用の順位を返します。"
+      }
     },
     {
       "file": "Engine/Policy/Step09_PracticeOptions/BeginnerStrategies.cs",
@@ -1335,7 +1658,16 @@
           "section": "practice",
           "title": "練習用の候補選択"
         }
-      ]
+      ],
+      "documentation": {
+        "parameters": {
+          "candidates": "比較する合法手の配列。空配列も可。",
+          "predicate": "指し手１つを受け取り、優先する手ならtrue、それ以外はfalseを返す判定関数。"
+        },
+        "returns": "次の比較や指し手選択へ渡す候補。条件に合う手がなければ、元の候補を残します。",
+        "effects": "入力配列は変更せず、渡された判定関数を呼び出します。期限に達するとTimeoutException。",
+        "summary": "指し手の候補を絞る段階で、渡された条件に合う候補を優先します。"
+      }
     },
     {
       "file": "Engine/Policy/Step09_PracticeOptions/BeginnerStrategies.cs",
@@ -1355,7 +1687,15 @@
           "section": "practice",
           "title": "練習用の候補選択"
         }
-      ]
+      ],
+      "documentation": {
+        "parameters": {
+          "move": "現在の局面で合法な指し手。"
+        },
+        "returns": "駒取りではない初期位置の端の香車の移動ならtrue。",
+        "effects": "元の局面を変更せず、出力もしません。",
+        "summary": "端の香車を動かしすぎない方針で使うために、駒取りでない香車の移動を見分けます。"
+      }
     },
     {
       "file": "Engine/Policy/Step09_PracticeOptions/BeginnerStrategies.cs",
@@ -1375,7 +1715,13 @@
           "section": "practice",
           "title": "練習用の候補選択"
         }
-      ]
+      ],
+      "documentation": {
+        "parameters": {},
+        "returns": "中央７筋で初期位置に自分の歩が残っていない筋の数。",
+        "effects": "状態を変更せず、標準出力にも書きません。",
+        "summary": "序盤に歩を進める方針で使うために、中央付近の歩が初期位置を離れた筋の数を返します。"
+      }
     },
     {
       "file": "Engine/Policy/Step09_PracticeOptions/BeginnerStrategies.cs",
@@ -1395,7 +1741,15 @@
           "section": "practice",
           "title": "練習用の候補選択"
         }
-      ]
+      ],
+      "documentation": {
+        "parameters": {
+          "move": "現在の局面で合法な指し手。"
+        },
+        "returns": "中央寄りの初期位置の歩を空マスへ進める手ならtrue。",
+        "effects": "元の局面を変更せず、出力もしません。",
+        "summary": "序盤に歩を進める方針で使うために、初期位置の中央寄りの歩を突く手を見分けます。"
+      }
     },
     {
       "file": "Engine/Policy/Step09_PracticeOptions/BeginnerStrategies.cs",
@@ -1415,7 +1769,15 @@
           "section": "practice",
           "title": "練習用の候補選択"
         }
-      ]
+      ],
+      "documentation": {
+        "parameters": {
+          "target": "対象マスの格納位置0～80。空マス・自駒・玉ではfalse。"
+        },
+        "returns": "手番側が対象の相手駒を次の１手で合法に取れればtrue。",
+        "effects": "局面は変更しません。期限に達するとTimeoutException。",
+        "summary": "駒をただ取りされる手を避けるために、相手駒を次の１手で取れるかを調べます。"
+      }
     },
     {
       "file": "Engine/Policy/Step09_PracticeOptions/BeginnerStrategies.cs",
@@ -1435,7 +1797,15 @@
           "section": "practice",
           "title": "練習用の候補選択"
         }
-      ]
+      ],
+      "documentation": {
+        "parameters": {
+          "move": "現在の局面で合法な桂馬の指し手。"
+        },
+        "returns": "桂馬の不成りの利きを残す有用性があればtrue。",
+        "effects": "元の局面を変更せず、出力もしません。",
+        "summary": "成り・不成りを選ぶために、不成りの桂馬の利きを残す意味があるかを調べます。"
+      }
     },
     {
       "file": "Engine/Policy/Step09_PracticeOptions/BeginnerStrategies.cs",
@@ -1455,7 +1825,15 @@
           "section": "practice",
           "title": "練習用の候補選択"
         }
-      ]
+      ],
+      "documentation": {
+        "parameters": {
+          "legal": "現在局面の合法手配列。"
+        },
+        "returns": "成り・不成りの好みで絞った合法手。呼び出し側が、残った手にほかの好みも反映します。",
+        "effects": "元の局面・入力配列は変更しません。期限に達するとTimeoutException。",
+        "summary": "指す候補を絞るときに、同じ移動先の成り・不成りを比べます。"
+      }
     },
     {
       "file": "Engine/Policy/Step09_PracticeOptions/BeginnerStrategies.cs",
@@ -1475,7 +1853,15 @@
           "section": "practice",
           "title": "練習用の候補選択"
         }
-      ]
+      ],
+      "documentation": {
+        "parameters": {
+          "move": "現在の局面で合法な指し手。"
+        },
+        "returns": "相手に取り返されると不利な交換ならtrue。",
+        "effects": "元の局面は変更しません。探索中に期限へ達するとTimeoutException。",
+        "summary": "損になる駒取りを避けるために、相手に取り返される交換かを調べます。"
+      }
     },
     {
       "file": "Engine/Policy/Step09_PracticeOptions/BeginnerStrategies.cs",
@@ -1495,7 +1881,15 @@
           "section": "practice",
           "title": "練習用の候補選択"
         }
-      ]
+      ],
+      "documentation": {
+        "parameters": {
+          "move": "現在の局面で合法な指し手。"
+        },
+        "returns": "その手の後に自分の大駒を相手が合法に取れるならtrue。",
+        "effects": "元の局面は変更しません。探索中に期限へ達するとTimeoutException。",
+        "summary": "歩交換の候補を残すか判断するために、その手の後に大駒を取られないかを調べます。"
+      }
     },
     {
       "file": "Engine/Policy/Step09_PracticeOptions/BeginnerStrategies.cs",
@@ -1515,7 +1909,15 @@
           "section": "practice",
           "title": "練習用の候補選択"
         }
-      ]
+      ],
+      "documentation": {
+        "parameters": {
+          "move": "現在の局面で合法な指し手。"
+        },
+        "returns": "歩を突いた後、歩で取るすべての応手に安全な取り返しがあればtrue。",
+        "effects": "元の局面は変更しません。探索中に期限へ達するとTimeoutException。",
+        "summary": "安全な歩交換を候補に残すために、歩を取られた後の取り返しを調べます。"
+      }
     },
     {
       "file": "Engine/Policy/Step09_PracticeOptions/BeginnerStrategies.cs",
@@ -1535,7 +1937,15 @@
           "section": "practice",
           "title": "練習用の候補選択"
         }
-      ]
+      ],
+      "documentation": {
+        "parameters": {
+          "move": "現在の局面で合法な指し手。"
+        },
+        "returns": "その手で王手し、相手に合法な応手がなければtrue。",
+        "effects": "元の局面は変更しません。探索中に期限へ達するとTimeoutException。",
+        "summary": "ほかの好みより詰む手を優先するために、その１手で詰むかを調べます。"
+      }
     },
     {
       "file": "Engine/Policy/Step09_PracticeOptions/BeginnerStrategies.cs",
@@ -1555,7 +1965,16 @@
           "section": "practice",
           "title": "練習用の候補選択"
         }
-      ]
+      ],
+      "documentation": {
+        "parameters": {
+          "legal": "現在局面の合法手配列。",
+          "options": "有効にする練習用の方策設定。各条件は共通資料を参照。"
+        },
+        "returns": "次の比較や指し手選択へ渡す候補。合法手があるときは、候補を１つ以上残します。",
+        "effects": "元の局面・入力配列は変更しません。期限に達するとTimeoutException。",
+        "summary": "次の１手を選ぶ前に、設定された練習用の好みで合法手の候補を絞ります。"
+      }
     },
     {
       "file": "Engine/Policy/Step09_PracticeOptions/BeginnerStrategies.cs",
@@ -1575,7 +1994,17 @@
           "section": "practice",
           "title": "練習用の候補選択"
         }
-      ]
+      ],
+      "documentation": {
+        "parameters": {
+          "legal": "現在局面の合法手配列。",
+          "options": "練習用の方策設定。",
+          "immediateMateFirstPass": "他の好みより先に１手詰めの候補を確かめるならtrue。"
+        },
+        "returns": "次の１手を選ぶ処理へ渡す、即詰み確認と設定を反映した候補。",
+        "effects": "元の局面・入力配列は変更しません。期限に達するとTimeoutException。",
+        "summary": "次の１手を選ぶ前に、即詰みの確認と練習用の好みを候補へ反映します。"
+      }
     }
   ],
   "10": [
@@ -1597,7 +2026,15 @@
           "section": "model",
           "title": "モデル形式と候補の確率"
         }
-      ]
+      ],
+      "documentation": {
+        "parameters": {
+          "move": "現在の局面で合法な指し手。"
+        },
+        "returns": "モデルの重みを調べるときに使う特徴名の配列。モデル内のキーと同じ形式で返します。",
+        "effects": "状態を変更せず、標準出力にも書きません。",
+        "summary": "モデルで指し手を評価するために、局面と指し手を特徴名へ変換します。"
+      }
     },
     {
       "file": "Engine/Policy/Step10_LearnedEvaluation/AvoidPolicy.cs",
@@ -1617,7 +2054,9 @@
           "section": "model",
           "title": "モデル形式と候補の確率"
         }
-      ]
+      ],
+      "prepared": true,
+      "prepared_reason": "モデルを読むファイル入出力と形式検査。"
     },
     {
       "file": "Engine/Policy/Step10_LearnedEvaluation/AvoidPolicy.cs",
@@ -1637,7 +2076,16 @@
           "section": "model",
           "title": "モデル形式と候補の確率"
         }
-      ]
+      ],
+      "documentation": {
+        "parameters": {
+          "position": "特徴を調べる現在局面。",
+          "moves": "重複のない合法手の一覧。"
+        },
+        "returns": "各指し手に確率を対応付けた辞書。次の減点計算がこの確率を使います。候補なしなら空、候補があれば確率の合計は1です。",
+        "effects": "状態を変更せず、標準出力にも書きません。",
+        "summary": "候補をモデルで比べるために、特徴の重みから各指し手の確率を求めます。"
+      }
     },
     {
       "file": "Engine/Policy/Step10_LearnedEvaluation/AvoidPolicy.cs",
@@ -1657,7 +2105,16 @@
           "section": "model",
           "title": "モデル形式と候補の確率"
         }
-      ]
+      ],
+      "documentation": {
+        "parameters": {
+          "position": "特徴を調べる現在局面。",
+          "moves": "重複のない合法手の一覧。"
+        },
+        "returns": "各指し手に減点を対応付けた辞書。探索側が候補の点数へ加えます。最有力候補は0、候補なしなら空です。",
+        "effects": "状態を変更せず、標準出力にも書きません。",
+        "summary": "探索の点数へモデルの好みを反映するために、確率を各指し手の減点へ変換します。"
+      }
     }
   ],
   "11": [
@@ -1679,7 +2136,13 @@
           "section": "search",
           "title": "探索と反則回避"
         }
-      ]
+      ],
+      "documentation": {
+        "parameters": {},
+        "returns": "反則につながる指し手の集合。呼び出し側が探索候補から除くときに使います。履歴がなければ空です。",
+        "effects": "局面・履歴は変更しません。期限に達するとTimeoutException。",
+        "summary": "探索候補から連続王手の反則を避けるために、反則につながる指し手を調べます。"
+      }
     },
     {
       "file": "Engine/Policy/Step11_Search/Position.Search.cs",
@@ -1699,7 +2162,15 @@
           "section": "search",
           "title": "探索と反則回避"
         }
-      ]
+      ],
+      "documentation": {
+        "parameters": {
+          "avoidPerpetualCheckLoss": "連続王手の反則になる候補を避けるならtrue。"
+        },
+        "returns": "これから探索する最初の合法手候補。反則回避で候補をすべてなくすことはしません。",
+        "effects": "局面・履歴は変更しません。期限に達するとTimeoutException。",
+        "summary": "探索を始めるときに、反則回避の設定に従って最初の候補を返します。"
+      }
     },
     {
       "file": "Engine/Policy/Step11_Search/Position.Search.cs",
@@ -1719,7 +2190,16 @@
           "section": "search",
           "title": "探索と反則回避"
         }
-      ]
+      ],
+      "documentation": {
+        "parameters": {
+          "baseline": "現在採用している合法手。",
+          "roots": "比較対象となる最初の合法手候補。"
+        },
+        "returns": "改善した指し手と点数。呼び出し側が現在の採用手と置き換えます。対象外・改善なしならnullで、元の採用手を残します。",
+        "effects": "探索した節点をLastNodesへ加算します。元の局面・候補は変更しません。期限に達するとTimeoutException。",
+        "summary": "現在の候補を角交換の候補と比べ直し、改善する手が見つかれば返します。"
+      }
     },
     {
       "file": "Engine/Policy/Step11_Search/Position.Search.cs",
@@ -1739,7 +2219,27 @@
           "section": "search",
           "title": "探索と反則回避"
         }
-      ]
+      ],
+      "documentation": {
+        "parameters": {
+          "milliseconds": "探索に使う時間の上限（ミリ秒）。0～1000。範囲外は例外。",
+          "immediateMateFirstPass": "１手詰めの候補を先に確かめるか。",
+          "avoidImmediateMateOnTimeout": "時間切れ時の即詰み回避を使うか。",
+          "avoidPerpetualCheckLoss": "連続王手の反則回避を使うか。",
+          "scoreQuietFourfoldRepetition": "静かな手による千日手を評価へ反映するか。",
+          "reviewBishopExchange": "角交換の比較を追加するか。",
+          "checkForcedMateInThree": "応手が強制される三手詰めの確認を使うか。",
+          "checkTwoReplyMateInThree": "２応手の三手詰め確認を使うか。",
+          "beginner": "練習用の候補選択設定。",
+          "checkThreeReplyMateInThree": "３応手の三手詰め確認を使うか。",
+          "checkMateInThreeWithHistory": "履歴を考慮した三手詰め確認を使うか。",
+          "checkFourReplyMateInThree": "４応手の三手詰め確認を使うか。",
+          "scoreNonPerpetualFourfoldRepetition": "連続王手以外の千日手を評価へ反映するか。"
+        },
+        "returns": "通信側へ渡すために選んだ合法手。合法手がなければnullで、通信側が投了の応答にします。",
+        "effects": "LastScore・LastNodes・LastDepth・LastTimedOutを更新し、呼び出し側が思考結果を確認できるようにします。元の盤・持ち駒は変更しません。",
+        "summary": "通信側へ次の１手を返すために、持ち時間の範囲で候補とその先の局面を比べます。"
+      }
     }
   ],
   "12": [
@@ -1771,7 +2271,13 @@
           "section": "options",
           "title": "エンジンオプション一覧"
         }
-      ]
+      ],
+      "documentation": {
+        "parameters": {},
+        "returns": null,
+        "effects": "GUIの命令を標準入力から読み、USI応答を標準出力へ書きます。局面・設定・探索状態を更新します。終了命令または入力の終わりで呼び出し元へ戻り、思考エンジンの動作を終えます。",
+        "summary": "GUIから届く命令に従って、局面の設定・指し手の探索・応答を行い、対局を進めます。"
+      }
     },
     {
       "file": "ReferenceApplication.cs",
@@ -1801,7 +2307,9 @@
           "section": "options",
           "title": "エンジンオプション一覧"
         }
-      ]
+      ],
+      "prepared": true,
+      "prepared_reason": "開発用コマンドと通常起動を振り分ける入口。"
     }
   ]
 }

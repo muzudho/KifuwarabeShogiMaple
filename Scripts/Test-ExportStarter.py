@@ -8,6 +8,7 @@ from unittest.mock import patch
 import xml.etree.ElementTree as ET
 
 import study_deployment as exporter
+from lesson_text import platform_text
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -162,12 +163,12 @@ class ExportTests(unittest.TestCase):
         (references/'Protocol.md').write_text('# All responses\nMove, resign, win and gameover.\n',encoding='utf-8')
         self.deploy()
         deployed=self.destination/'studies/docs/References/Protocol.md'
-        self.assertEqual(deployed.read_bytes(),(references/'Protocol.md').read_bytes())
+        self.assertEqual(deployed.read_bytes(),platform_text((references/'Protocol.md').read_bytes(),deployed))
         project=ET.parse(self.destination/'studies/Step01/Step01.csproj')
         self.assertTrue(any(item.get('Include')=='../docs/References/*.md' and item.get('Link')=='docs/References/%(Filename)%(Extension)' for item in project.findall('.//None')))
         (references/'Protocol.md').write_bytes(b'# Revised complete reference\n')
         exporter.apply_plan(exporter.make_plan(1,self.destination,lessons=self.lessons,refresh=True))
-        self.assertEqual(deployed.read_bytes(),(references/'Protocol.md').read_bytes())
+        self.assertEqual(deployed.read_bytes(),platform_text((references/'Protocol.md').read_bytes(),deployed))
         deployed.write_bytes(b'# Learner notes\n')
         exporter.apply_plan(exporter.make_plan(1,self.destination,lessons=self.lessons,refresh=True))
         self.assertEqual(deployed.read_bytes(),b'# Learner notes\n')
@@ -185,7 +186,7 @@ class ExportTests(unittest.TestCase):
         spec=self.destination/'studies/docs/Step01/Spec.cs'
         (self.first.parent/'docs/Spec.cs').write_bytes(b'// Revised contract\n')
         exporter.apply_plan(exporter.make_plan(1,self.destination,lessons=self.lessons,refresh=True))
-        self.assertEqual(spec.read_bytes(),b'// Revised contract\n')
+        self.assertEqual(spec.read_bytes(),platform_text(b'// Revised contract\n',spec))
         spec.write_bytes(b'// My notes\n')
         (self.first.parent/'docs/Spec.cs').write_bytes(b'// New contract\n')
         exporter.apply_plan(exporter.make_plan(1,self.destination,lessons=self.lessons,refresh=True))

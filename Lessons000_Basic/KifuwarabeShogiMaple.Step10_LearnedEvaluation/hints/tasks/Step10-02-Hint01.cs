@@ -1,5 +1,2 @@
-// TODO[Step10-02]-[02]: ・ ヒント：モデルのファイルを読む名前を忘れたら
-
-#region ヒント本文
-// File.ReadAllTextでJSONを読み、JsonSerializer.Deserializeでモデルへ変換できる。
-#endregion
+// Step10-02 は準備済みです。実装課題とヒントのタスク登録は終了しました。
+// モデルを読むファイル入出力と形式検査。

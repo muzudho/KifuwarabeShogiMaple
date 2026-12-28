@@ -6,7 +6,8 @@ internal sealed partial class Position
     private static long? searchDeadline = null;
     private static void CheckSearchTime()
     {
-        // TODO[Step05-16]-[00]: ■ 実装：期限が設定されている場合の時間切れを確認する。
-        throw new System.NotImplementedException("Step05: CheckSearchTime を実装してください。");
+        // 準備済み[Step05-16]：各処理が共有する時計の監視用具。（実装不要）
+        if (searchDeadline is long d && System.Diagnostics.Stopwatch.GetTimestamp() >= d)
+            throw new TimeoutException("research search budget");
     }
 }

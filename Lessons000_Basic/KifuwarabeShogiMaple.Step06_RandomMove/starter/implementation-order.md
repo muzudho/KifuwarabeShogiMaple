@@ -1,6 +1,8 @@
 # Step06：実装する順番
 
-最初は下の **Step06-01** のファイルを開き、同じ番号の `TODO` を探してください。終わったら次の番号へ進みます。番号はこの段階の中での実装順で、ファイルやメソッドを改名する必要はありません。
+最初は下の **Step06-03** のファイルを開き、同じ番号の `TODO` を探してください。終わったら次の課題番号へ進みます。番号は維持しているため、準備済みになった番号は課題一覧から抜けています。
+
+改善のため、番号は飛び番になることがあります。抜けた番号を探して実装する必要はありません。この一覧に表示されている課題の順に進めてください。
 
 タスク一覧では `TODO[Step06-01]-[00]` が実装、同じ項目番号の `[01]` が必読の仕様、`[02]` 以降が任意のヒントです。「説明」列を昇順にすると実装→仕様→ヒント→次の実装と並びます。項目を選んだら、コードを書く前に必ず仕様を開いてください。
 
@@ -12,32 +14,27 @@
 
 前段階の必要な部品は完成済みという前提です。`Program.cs` や段階別の `Entry.cs`、型・定数・フィールドの宣言は準備済みです。
 
+課題は将棋の盤・駒・合法手・評価・指し手選択とUSIの対局処理を対象にします。段階を切り替えるための取り次ぎ、単純なデータ受け渡し、起動・表示・ファイル入出力などの共通用具は実装済みで配布します。
+
 ## 上から順に進める
-
-- [ ] **Step06-01** [RandomMovePolicy.cs](src/Engine/Policy/Step06_RandomMove/RandomMovePolicy.cs) — `RandomMovePolicy`
-  受け取った局面を、方策が使うフィールドに保持する。
-
-  **実装前に必ず読む：** [仕様](../docs/Step06-01-Spec.cs)
-
-- [ ] **Step06-02** [RandomMovePolicy.cs](src/Engine/Policy/Step06_RandomMove/RandomMovePolicy.cs) — `Candidates`
-  現在の局面から合法手を集める。
-
-  **実装前に必ず読む：** [仕様](../docs/Step06-02-Spec.cs)
 
 - [ ] **Step06-03** [RandomMovePolicy.cs](src/Engine/Policy/Step06_RandomMove/RandomMovePolicy.cs) — `ChooseMove`
   候補からランダムに選び、候補がなければ投了する。
 
   **実装前に必ず読む：** [仕様](../docs/Step06-03-Spec.cs)
 
-- [ ] **Step06-04** [RandomMoveUsiProgram.cs](src/Protocol/Step06_RandomMove/RandomMoveUsiProgram.cs) — `ChooseMove`
-  現在の局面をランダム方策へ渡す。
-
-  **実装前に必ず読む：** [仕様](../docs/Step06-04-Spec.cs)
-
 - [ ] **Step06-05** [RandomMoveUsiProgram.cs](src/Protocol/Step06_RandomMove/RandomMoveUsiProgram.cs) — `HandleCommand`
   positionを受け取り、それ以外はStep01の処理へ渡す。
 
   **実装前に必ず読む：** [仕様](../docs/Step06-05-Spec.cs)
+
+## 準備済み（課題ではありません）
+
+番号は履歴のために残しています。ここを実装する必要はありません。
+
+- Step06-01：`RandomMovePolicy.cs` / `RandomMovePolicy` — 方策のために局面を保持する初期化。
+- Step06-02：`RandomMovePolicy.cs` / `Candidates` — 後の方策が候補を差し替えるための入口。
+- Step06-04：`RandomMoveUsiProgram.cs` / `ChooseMove` — 通信からランダム方策への取り次ぎ。
 
 ## 確認するタイミング
 

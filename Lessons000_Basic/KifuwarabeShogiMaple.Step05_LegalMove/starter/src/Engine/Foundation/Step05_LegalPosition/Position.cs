@@ -11,40 +11,139 @@ internal sealed partial class Position
 
     private Position(Piece[] board, int[, ] hands, bool black)
     {
-        // TODO[Step05-10]-[00]: ■ 実装：盤・持ち駒・手番を保持する。
-        throw new System.NotImplementedException("Step05: Position を実装してください。");
+        // 準備済み[Step05-10]：局面のデータをフィールドへ保存する初期化。（実装不要）
+        this.board = board;
+        this.hands = hands;
+        this.black = black;
     }
 
+    /// <summary>平手から指し手を調べ始めるための局面を作ります。</summary>
+    /// <returns>持ち駒なし・先手番の平手初期局面。</returns>
+    /// <remarks>
+    ///     <pre>
+    ///         副作用：新しい局面を作ります。
+    ///         既存の局面は変更しません。
+    ///
+    ///         詳細は <c>docs/References/MapleEngine.md</c>「駒・指し手・合法手・局面操作」。
+    ///     </pre>
+    /// </remarks>
     public static Position Start()
     {
         // TODO[Step05-13]-[00]: ■ 実装：平手初期局面を作る。
         throw new System.NotImplementedException("Step05: Start を実装してください。");
     }
 
+    /// <summary>GUIが指定した局面を再現するために、開始局面から着手列を反映します。</summary>
+    /// <param name="words">
+    ///     <pre>
+    ///         positionという先頭語を除いた配列。
+    ///
+    ///         例：["startpos", "moves", "7g7f"]。
+    ///     </pre>
+    /// </param>
+    /// <returns>着手列を反映した現在局面。呼び出し側はこれを次の思考に使います。不正な入力や着手はFormatException。</returns>
+    /// <remarks>
+    ///     <pre>
+    ///         副作用：新しい局面を作ります。
+    ///         入力配列は変更しません。
+    ///
+    ///         詳細は <c>docs/References/MapleEngine.md</c>「駒・指し手・合法手・局面操作」。
+    ///     </pre>
+    /// </remarks>
     public static Position FromCommand(string[] words)
     {
         // TODO[Step05-27]-[00]: ■ 実装：入力された初期局面と指し手列から、現在の局面を作る。
         throw new System.NotImplementedException("Step05: FromCommand を実装してください。");
     }
 
+    /// <summary>局面指定を読む最初の処理として、開始局面と、後続の入力を読む位置を返します。</summary>
+    /// <param name="words">
+    ///     <pre>
+    ///         GUIの局面指定から、先頭のpositionを除いた配列。
+    ///
+    ///         例：["startpos", "moves", "7g7f"]。
+    ///         sfen形式では手数まで含みます。
+    ///     </pre>
+    /// </param>
+    /// <returns>
+    ///     <pre>
+    ///         開始局面Stateと、まだ読んでいない語の位置Cursor。
+    ///         呼び出し側はCursorから後続の着手列を読みます。
+    ///         不正な入力はFormatException。
+    ///     </pre>
+    /// </returns>
+    /// <remarks>
+    ///     <pre>
+    ///         副作用：新しい局面を作ります。
+    ///         入力配列は変更しません。
+    ///
+    ///         詳細は <c>docs/References/MapleEngine.md</c>「駒・指し手・合法手・局面操作」。
+    ///     </pre>
+    /// </remarks>
     private static (Position State, int Cursor) ReadCommandStart(string[] words)
     {
         // TODO[Step05-15]-[00]: ■ 実装：startposとsfenを読み分け、続きの入力位置も返す。
         throw new System.NotImplementedException("Step05: ReadCommandStart を実装してください。");
     }
 
+    /// <summary>GUIから届いた指し手を局面へ反映するために、同じUSI表記の合法手を探します。</summary>
+    /// <param name="usi">
+    ///     <pre>
+    ///         指し手だけのUSI文字列。
+    ///
+    ///         例：「7g7f」。
+    ///         通信コマンド名は含めません。
+    ///     </pre>
+    /// </param>
+    /// <returns>
+    ///     <pre>
+    ///         入力のUSI表記と一致する合法手。
+    ///         呼び出し側はその手を局面へ反映できます。
+    ///         一致する合法手がなければFormatException。
+    ///     </pre>
+    /// </returns>
+    /// <remarks>
+    ///     <pre>
+    ///         副作用：状態を変更せず、標準出力にも書きません。
+    ///
+    ///         詳細は <c>docs/References/MapleEngine.md</c>「駒・指し手・合法手・局面操作」。
+    ///     </pre>
+    /// </remarks>
     private Move FindLegalMove(string usi)
     {
         // TODO[Step05-26]-[00]: ■ 実装：USI文字列に合う合法手を探す。
         throw new System.NotImplementedException("Step05: FindLegalMove を実装してください。");
     }
 
+    /// <summary>局面の計算に使えるように、文字で表した盤を駒の配列へ変換します。</summary>
+    /// <param name="source">配置の読込処理が作った正常な９×９の盤。各マスは駒や空マスを示す文字列です。</param>
+    /// <returns>局面の計算で使う81要素の駒配列。入力の盤と同じマス順です。</returns>
+    /// <remarks>
+    ///     <pre>
+    ///         副作用：新しい配列を作ります。
+    ///         入力の盤は変更しません。
+    ///
+    ///         詳細は <c>docs/References/MapleEngine.md</c>「駒・指し手・合法手・局面操作」。
+    ///     </pre>
+    /// </remarks>
     private static Piece[] ReadBoard(Board source)
     {
         // TODO[Step05-12]-[00]: ■ 実装：文字で表した盤をPieceの配列へ変換する。
         throw new System.NotImplementedException("Step05: ReadBoard を実装してください。");
     }
 
+    /// <summary>任意の配置から指し手を調べ始めるために、SFENから局面を作ります。</summary>
+    /// <param name="placement">SFENの盤面部分。</param>
+    /// <param name="turn">SFENの手番部分。</param>
+    /// <param name="inventory">SFENの持ち駒部分。手番と持ち駒の表記は共通資料を参照。</param>
+    /// <returns>指し手を調べ始める局面。不正な入力はFormatExceptionで呼び出し側へ知らせます。</returns>
+    /// <remarks>
+    ///     <pre>
+    ///         副作用：新しい局面を作ります。
+    ///
+    ///         詳細は <c>docs/References/MapleEngine.md</c>「駒・指し手・合法手・局面操作」。
+    ///     </pre>
+    /// </remarks>
     private static Position ReadSfen(string placement, string turn, string inventory)
     {
         // TODO[Step05-14]-[00]: ■ 実装：盤・手番・持ち駒を読んで局面を作る。
@@ -55,29 +154,29 @@ internal sealed partial class Position
     {
         get
         {
-            // TODO[Step05-11]-[00]: ■ 実装：先手番かどうかを返す。
-            throw new System.NotImplementedException("Step05: BlackToMove を実装してください。");
+            // 準備済み[Step05-11]：保持した手番を公開するアクセサー。（実装不要）
+            return black;
         }
     }
 
     public IEnumerable<Move> AllLegalMoves()
     {
-        // TODO[Step05-23]-[00]: ■ 実装：合法手の一覧を外へ公開する。
-        throw new System.NotImplementedException("Step05: AllLegalMoves を実装してください。");
+        // 準備済み[Step05-23]：合法手を公開するだけの取り次ぎ。（実装不要）
+        return LegalMoves();
     }
 
     public Position After(Move move)
     {
-        // TODO[Step05-24]-[00]: ■ 実装：１手進める処理を外へ公開する。
-        throw new System.NotImplementedException("Step05: After を実装してください。");
+        // 準備済み[Step05-24]：局面を進める処理を公開するだけの取り次ぎ。（実装不要）
+        return Apply(move);
     }
 
     internal bool ResearchInCheck
     {
         get
         {
-            // TODO[Step05-25]-[00]: ■ 実装：手番側の玉が王手されているかを外へ公開する。
-            throw new System.NotImplementedException("Step05: ResearchInCheck を実装してください。");
+            // 準備済み[Step05-25]：王手の判定を公開するだけの取り次ぎ。（実装不要）
+            return InCheck(black);
         }
     }
 }

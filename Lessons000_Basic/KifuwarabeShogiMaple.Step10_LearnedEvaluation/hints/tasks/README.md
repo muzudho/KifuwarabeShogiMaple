@@ -7,11 +7,6 @@
 - [TODO[Step10-01]-[02]：局面や指し手から特徴を作る方法で迷ったら](Step10-01-Hint01.cs)
 - [TODO[Step10-01]-[03]：手番の向きや特徴名の合わせ方で迷ったら](Step10-01-Hint02.cs)
 
-## Step10-02：Load
-
-- [TODO[Step10-02]-[02]：モデルのファイルを読む名前を忘れたら](Step10-02-Hint01.cs)
-- [TODO[Step10-02]-[03]：読んだモデルの入力検査で迷ったら](Step10-02-Hint02.cs)
-
 ## Step10-03：Probabilities
 
 - [TODO[Step10-03]-[02]：候補の重みの集計で迷ったら](Step10-03-Hint01.cs)

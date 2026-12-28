@@ -7,11 +7,6 @@
 - [TODO[Step08-01]-[02]：同一局面を比べる材料で迷ったら](Step08-01-Hint01.cs)
 - [TODO[Step08-01]-[03]：手番や持ち駒を区別する必要性で迷ったら](Step08-01-Hint02.cs)
 
-## Step08-02：RepetitionHistory
-
-- [TODO[Step08-02]-[02]：履歴がまだない場合の扱いで迷ったら](Step08-02-Hint01.cs)
-- [TODO[Step08-02]-[03]：履歴を読み取り用に返す方法で迷ったら](Step08-02-Hint02.cs)
-
 ## Step08-03：IsBeforeFourfold
 
 - [TODO[Step08-03]-[02]：過去の出現回数を調べる方法で迷ったら](Step08-03-Hint01.cs)

@@ -6,8 +6,6 @@
 
 - [Step10-01：モデル形式と候補の確率](Step10-01-Spec.cs)
   - [モデル形式と候補の確率](../../docs/References/MapleEngine.md#model)
-- [Step10-02：モデル形式と候補の確率](Step10-02-Spec.cs)
-  - [モデル形式と候補の確率](../../docs/References/MapleEngine.md#model)
 - [Step10-03：モデル形式と候補の確率](Step10-03-Spec.cs)
   - [モデル形式と候補の確率](../../docs/References/MapleEngine.md#model)
 - [Step10-04：モデル形式と候補の確率](Step10-04-Spec.cs)

@@ -5,7 +5,7 @@ internal sealed class MaterialGainUsiProgram : RandomMoveUsiProgram
 
     protected override string ChooseMove()
     {
-        // TODO[Step07-06]-[00]: ■ 実装：ランダム方策の代わりに駒得方策へ問い合わせる。
-        throw new System.NotImplementedException("Step07: ChooseMove を実装してください。");
+        // 準備済み[Step07-06]：通信から駒得方策への取り次ぎ。（実装不要）
+        return new MaterialGainPolicy(position).ChooseMove();
     }
 }
