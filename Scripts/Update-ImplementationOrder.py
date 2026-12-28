@@ -3,6 +3,7 @@ import argparse
 import json
 from pathlib import Path
 import re
+from lesson_numbering import todo_id
 
 ROOT = Path(__file__).resolve().parents[1]
 LESSONS = ROOT / 'Lessons000_Basic'
@@ -27,7 +28,7 @@ def main():
         lesson, = LESSONS.glob(f'KifuwarabeShogiMaple.Step{number:02d}_*')
         starter = lesson/'starter'
         entries = sequence[str(number)]
-        mapping = {(e['file'], e['member']): (f'Step{number:02d}-{i:02d}', e['goal'])
+        mapping = {(e['file'], e['member']): (todo_id(number, i), e['goal'])
                    for i, e in enumerate(entries, 1)}
         assert len(mapping) == len(entries), ('Duplicate member', number)
         found = set()
@@ -58,7 +59,7 @@ def main():
 
 '''
         for i, entry in enumerate(entries, 1):
-            label = f'Step{number:02d}-{i:02d}'
+            label = todo_id(number, i)
             guide += f"- [ ] **{label}** [{Path(entry['file']).name}](src/{entry['file']}) — `{entry['member']}`\n  {entry['goal']}\n\n"
         guide += '''## 確認するタイミング
 

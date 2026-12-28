@@ -46,6 +46,8 @@ for project in projects:
     for document in [starter / 'README.md', project.parent / 'exercises/README.md']:
         text = document.read_text(encoding='utf-8')
         for target in re.findall(r'\]\(([^)]+)\)', text):
+            if '://' in target or target.startswith('#'):
+                continue
             assert (document.parent / target).exists(), (document, target)
     if (project.parent / 'ExampleData').exists():
         assert (starter / 'ExampleData/sample-policy.json').is_file()

@@ -1,0 +1,15 @@
+"""Stable lesson numbers whose ordinal text order follows their numeric order."""
+
+
+def format_number(number):
+    """01..99, HH100..HH999, HHH1000..HHH9999, and so on."""
+    if type(number) is not int or number < 1:
+        raise ValueError('Lesson numbers must be positive integers.')
+    digits = str(number)
+    if number < 100:
+        return digits.zfill(2)
+    return 'H' * (len(digits) - 1) + digits
+
+
+def todo_id(stage, task):
+    return f'Step{format_number(stage)}-{format_number(task)}'

@@ -1,0 +1,86 @@
+"""Check stable IDs and text order at each digit-width boundary."""
+import unittest
+from contextlib import redirect_stdout
+import importlib.util
+import io
+import json
+from pathlib import Path
+import tempfile
+from unittest.mock import patch
+
+from lesson_numbering import format_number, todo_id
+
+
+class NumberingTests(unittest.TestCase):
+    def test_generator_handles_a_thousand_tasks(self):
+        root = Path(__file__).resolve().parents[1]
+        artifacts = root/'artifacts'
+        artifacts.mkdir(exist_ok=True)
+        spec = importlib.util.spec_from_file_location('implementation_order_test', root/'Scripts/Update-ImplementationOrder.py')
+        generator = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(generator)
+        with tempfile.TemporaryDirectory(prefix='numbering-', dir=artifacts) as temporary:
+            generator.ROOT = Path(temporary)
+            generator.LESSONS = generator.ROOT/'Lessons000_Basic'
+            sequence = {}
+            for stage in range(1, 13):
+                lesson = generator.LESSONS/f'KifuwarabeShogiMaple.Step{stage:02d}_Fixture'
+                (lesson/'starter/src').mkdir(parents=True)
+                (lesson/'exercises').mkdir()
+                count = 1001 if stage == 1 else 1
+                sequence[str(stage)] = [{'file': 'Tasks.cs', 'member': f'Method{i}', 'goal': 'Test task.'}
+                                        for i in range(1, count+1)]
+                text = ''.join(f'// TODO: stub\nthrow new System.NotImplementedException("Step{stage:02d}: Method{i} を実装してください。");\n'
+                               for i in range(1, count+1))
+                (lesson/'starter/src/Tasks.cs').write_text(text, encoding='utf-8')
+                for p in [lesson/'README.md', lesson/'starter/README.md', lesson/'exercises/README.md']:
+                    p.write_text('# Fixture\n', encoding='utf-8')
+            (generator.LESSONS/'implementation-order.json').write_text(json.dumps(sequence), encoding='utf-8')
+            with patch('sys.argv', ['Update-ImplementationOrder.py']), redirect_stdout(io.StringIO()):
+                self.assertEqual(generator.main(), 0)
+            first = generator.LESSONS/'KifuwarabeShogiMaple.Step01_Fixture/starter'
+            source = (first/'src/Tasks.cs').read_text(encoding='utf-8')
+            guide = (first/'implementation-order.md').read_text(encoding='utf-8')
+            for label in ['Step01-99', 'Step01-HH100', 'Step01-HH999', 'Step01-HHH1000']:
+                self.assertIn(f'TODO[{label}]:', source)
+                self.assertIn(f'**{label}**', guide)
+            with patch('sys.argv', ['Update-ImplementationOrder.py', '--check']), redirect_stdout(io.StringIO()):
+                self.assertEqual(generator.main(), 0)
+
+    def test_existing_numbers_do_not_change(self):
+        self.assertEqual([format_number(n) for n in range(1, 100)],
+                         [f'{n:02d}' for n in range(1, 100)])
+        self.assertEqual(todo_id(1, 1), 'Step01-01')
+
+    def test_boundary_examples(self):
+        numbers = [98, 99, 100, 101, 998, 999, 1000, 1001, 9999, 10000]
+        labels = [format_number(n) for n in numbers]
+        self.assertEqual(labels, ['98', '99', 'HH100', 'HH101', 'HH998', 'HH999',
+                                  'HHH1000', 'HHH1001', 'HHH9999', 'HHHH10000'])
+        self.assertEqual(sorted(labels), labels)
+
+    def test_no_collisions_or_order_reversal(self):
+        labels = [format_number(n) for n in range(1, 20001)]
+        self.assertEqual(len(set(labels)), len(labels))
+        self.assertEqual(sorted(labels), labels)
+
+    def test_larger_boundaries(self):
+        for digits in range(2, 13):
+            with self.subTest(digits=digits):
+                labels = [format_number(n) for n in [10**digits-1, 10**digits, 10**digits+1]]
+                self.assertEqual(sorted(labels), labels)
+
+    def test_complete_ids_sort_in_stage_then_task_order(self):
+        numbers = [1, 9, 10, 98, 99, 100, 101, 999, 1000, 1001]
+        ids = [todo_id(stage, task) for stage in numbers for task in numbers]
+        self.assertEqual(sorted(ids), ids)
+        self.assertEqual(todo_id(1, 100), 'Step01-HH100')
+
+    def test_invalid_numbers_are_rejected(self):
+        for value in [0, -1, True, False, 1.5, '100', None]:
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                format_number(value)
+
+
+if __name__ == '__main__':
+    unittest.main()

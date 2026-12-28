@@ -85,6 +85,8 @@ python studies/tools/Check-Exercise.py --step 1 --target studies/Step01/bin/Rele
 
 ## 実装の始め方
 
+実装順の番号は `01`～`99`、`HH100`～`HH999`、`HHH1000`～と続けます。Hと数字の間に区切り文字は入れません。[番号の規則](LessonNumbering.md)を参照してください。
+
 各段階のREADMEから `implementation-order.md` を開き、`Step01-01` のような番号順に進めます。実装するメソッドの `TODO` に同じ番号が付いています。例えばStep01は、`ResignPolicy.ChooseMove` → `ResignUsiProgram.ChooseMove` → `HandleCommand` → `Run` の順です。１つ書くたびにビルドし、段階全体を書き終えたら動作確認します。途中の未実装メソッドで止まることはあります。
 
 ## 同じ段階の教材を新版へ更新する
