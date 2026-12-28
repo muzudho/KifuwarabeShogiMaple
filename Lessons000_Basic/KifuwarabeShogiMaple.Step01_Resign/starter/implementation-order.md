@@ -26,6 +26,13 @@
 - [ ] **Step01-03** [ResignUsiProgram.cs](src/Protocol/Step01_Resign/ResignUsiProgram.cs) — `HandleCommand`
   usi・isready・go・quitへの返事と、続行するかどうかを決める。
 
+  **実装要件（必須）：**
+
+  - 通常の go では、準備済みの ChooseMove() を呼び、指し手または投了の応答値を受け取ってください。
+  - 受け取った値に bestmove コマンド名を付け、USI仕様の書式で１行だけ標準出力へ送ってください。
+  - この通信処理内で投了の応答値を決め打ちせず、Step01-01 の方策による判断を利用してください。
+  - go mate は通常の指し手要求と区別し、USI仕様の詰将棋解答が未対応である応答を送ってください。
+
   **実装前に必ず読む：** [仕様](../docs/Step01-03-Spec.cs)
 
 ## 準備済み（課題ではありません）

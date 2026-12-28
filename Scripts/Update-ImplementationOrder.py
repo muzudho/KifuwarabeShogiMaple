@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 LESSONS = ROOT / 'Lessons000_Basic'
 TODO = re.compile(r'(?m)^([ \t]*)// TODO(?:\[[^\]]+\])?(?:-\[[^\]]+\])?:[^\n]*'
                   r'(?:\n[ \t]*// TODO(?:\[[^\]]+\])?(?:-\[[^\]]+\])?:[^\n]*)*'
-                  r'(?:\n[ \t]*// 補足：[^\n]*)*'
+                  r'(?:\n[ \t]*// (?:補足|実装要件)：[^\n]*)*'
                   r'\n([ \t]*throw new System.NotImplementedException\("Step(\d+): (.+?) を実装してください。"\);)')
 
 
@@ -48,6 +48,9 @@ def main():
             assert task_token(number, index) not in text, ('Prepared member still has a task', number, entry['member'])
             assert f'NotImplementedException("Step{number:02d}: {entry["member"]} を実装してください。")' not in text
         for entry in entries:
+            assert isinstance(entry.get('requirements', []), list) and all(
+                isinstance(requirement, str) and requirement.strip() and '\n' not in requirement and '\r' not in requirement
+                for requirement in entry.get('requirements', [])), ('Invalid implementation requirements', number, entry['member'])
             assert isinstance(entry.get('notes', []), list) and all(
                 isinstance(note, str) and note.strip() and '\n' not in note and '\r' not in note
                 for note in entry.get('notes', [])), ('Invalid implementation notes', number, entry['member'])
@@ -77,6 +80,7 @@ def main():
                 found.add(key)
                 index, entry = mapping[key]
                 comments = [f'// {task_token(number, index)}: ■ 実装：{entry["goal"]}']
+                comments.extend('// 実装要件：' + requirement for requirement in entry.get('requirements', []))
                 comments.extend('// 補足：' + note for note in entry.get('notes', []))
                 return '\n'.join(match[1] + line for line in comments) + '\n' + match[2]
 
@@ -108,6 +112,9 @@ def main():
         for i, entry in exercises:
             label = todo_id(number, i)
             guide += f"- [ ] **{label}** [{Path(entry['file']).name}](src/{entry['file']}) — `{entry['member']}`\n  {entry['goal']}\n\n"
+            if entry.get('requirements'):
+                guide += '  **実装要件（必須）：**\n\n'
+                guide += ''.join('  - ' + requirement + '\n' for requirement in entry['requirements']) + '\n'
             guide += f'  **実装前に必ず読む：** [仕様](../docs/{spec_filename(number, i)})\n\n'
         if prepared:
             guide += '## 準備済み（課題ではありません）\n\n番号は履歴のために残しています。ここを実装する必要はありません。\n\n'

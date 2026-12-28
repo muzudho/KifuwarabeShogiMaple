@@ -52,7 +52,10 @@ internal class ResignUsiProgram
     protected virtual bool HandleCommand(string[] words)
     {
         // TODO[Step01-03]-[00]: ■ 実装：usi・isready・go・quitへの返事と、続行するかどうかを決める。
-        // 補足：ここは通信担当です。方策から受け取った値に必要なコマンド名を付け、１行の応答として送信します。
+        // 実装要件：通常の go では、準備済みの ChooseMove() を呼び、指し手または投了の応答値を受け取ってください。
+        // 実装要件：受け取った値に bestmove コマンド名を付け、USI仕様の書式で１行だけ標準出力へ送ってください。
+        // 実装要件：この通信処理内で投了の応答値を決め打ちせず、Step01-01 の方策による判断を利用してください。
+        // 実装要件：go mate は通常の指し手要求と区別し、USI仕様の詰将棋解答が未対応である応答を送ってください。
         throw new System.NotImplementedException("Step01: HandleCommand を実装してください。");
     }
 }
