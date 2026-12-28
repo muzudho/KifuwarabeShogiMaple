@@ -1,9 +1,8 @@
-// TODO[Step02-02]-[01]: ■ 仕様：Indexの入出力・守る条件（必読）
+// TODO[Step02-02]-[01]: ■ 仕様参照：盤の格納と表示（必読）
 
-// 対象: Engine/Foundation/Step02_EmptyBoard/Board.cs
-// メンバー: Index
-// 実装前に必ず読み、入出力と守る条件を確認してください。
+// 出典一覧です。ソリューションエクスプローラーの docs/References で資料を開き、指定の節を読んでください。
+// 共通資料には他の動作の定義も含まれます。今回必要な情報を資料から探してください。
 //
-// ・ file・rankをintで受け取り、配列の添字をintで返す。
-// ・ 同じ段の９マスが連続する並びで、(0,0)は0、(8,8)は80になる。
-// ・ どちらかの座標が0～8でなければArgumentOutOfRangeException。
+// 資料: docs/References/MapleEngine.md
+// 節: 盤の格納と表示 (#board)
+//

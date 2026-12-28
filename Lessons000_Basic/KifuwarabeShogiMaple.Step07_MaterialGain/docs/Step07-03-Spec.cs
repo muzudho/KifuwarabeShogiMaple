@@ -1,9 +1,8 @@
-// TODO[Step07-03]-[01]: ■ 仕様：ResearchOrderScoreの入出力・守る条件（必読）
+// TODO[Step07-03]-[01]: ■ 仕様参照：駒の価値と評価（必読）
 
-// 対象: Engine/Policy/Step07_MaterialGain/Position.Material.cs
-// メンバー: ResearchOrderScore
-// 実装前に必ず読み、入出力と守る条件を確認してください。
+// 出典一覧です。ソリューションエクスプローラーの docs/References で資料を開き、指定の節を読んでください。
+// 共通資料には他の動作の定義も含まれます。今回必要な情報を資料から探してください。
 //
-// ・ 正常なMoveを受け取り、intを返す。
-// ・ 捕獲する駒の価値の２倍と、成ることによる価値の増分の和を返す。
-// ・ 探索候補の並べ替え用の点数。子局面を作った後の全体評価とは異なり、局面は変更しない。
+// 資料: docs/References/MapleEngine.md
+// 節: 駒の価値と評価 (#evaluation)
+//

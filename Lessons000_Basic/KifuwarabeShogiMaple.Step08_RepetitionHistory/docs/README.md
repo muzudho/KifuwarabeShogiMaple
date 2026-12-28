@@ -1,8 +1,14 @@
-# Step08：仕様一覧（必読）
+# Step08：仕様の参照先一覧（必読）
 
-各項目の実装前に対応する仕様を開いてください。完成時の入出力や守る条件を定めています。ヒントは必要なときだけ読むものですが、仕様は全員が参照する前提です。
+各項目の参照先を確認し、指定された共通資料の節を読んでから実装してください。ここには課題の答えを抜き出しません。
 
-- [Step08-01：ResearchKeyの入出力・守る条件（必読）](Step08-01-Spec.cs)
-- [Step08-02：RepetitionHistoryの入出力・守る条件（必読）](Step08-02-Spec.cs)
-- [Step08-03：IsBeforeFourfoldの入出力・守る条件（必読）](Step08-03-Spec.cs)
-- [Step08-04：FromCommandの入出力・守る条件（必読）](Step08-04-Spec.cs)
+[共通資料一覧](../../docs/References/README.md)
+
+- [Step08-01：局面キーと履歴](Step08-01-Spec.cs)
+  - [局面キーと履歴](../../docs/References/MapleEngine.md#history)
+- [Step08-02：局面キーと履歴](Step08-02-Spec.cs)
+  - [局面キーと履歴](../../docs/References/MapleEngine.md#history)
+- [Step08-03：局面キーと履歴](Step08-03-Spec.cs)
+  - [局面キーと履歴](../../docs/References/MapleEngine.md#history)
+- [Step08-04：局面キーと履歴](Step08-04-Spec.cs)
+  - [局面キーと履歴](../../docs/References/MapleEngine.md#history)

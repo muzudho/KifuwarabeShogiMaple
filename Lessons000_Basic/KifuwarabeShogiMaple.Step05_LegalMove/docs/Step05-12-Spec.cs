@@ -1,9 +1,11 @@
-// TODO[Step05-12]-[01]: ■ 仕様：ReadBoardの入出力・守る条件（必読）
+// TODO[Step05-12]-[01]: ■ 仕様参照：U4 局面と指し手の表記 / 駒・指し手・合法手・局面操作（必読）
 
-// 対象: Engine/Foundation/Step05_LegalPosition/Position.cs
-// メンバー: ReadBoard
-// 実装前に必ず読み、入出力と守る条件を確認してください。
+// 出典一覧です。ソリューションエクスプローラーの docs/References で資料を開き、指定の節を読んでください。
+// 共通資料には他の動作の定義も含まれます。今回必要な情報を資料から探してください。
 //
-// ・ 正常なBoardを受け取り、81要素のPiece配列を返す。
-// ・ 「.」は空、大小文字は先手・後手、先頭の+は成駒。Boardの段順・列順を保つ。
-// ・ 入力のBoardを変更しない。
+// 資料: docs/References/USI.md
+// 節: U4 局面と指し手の表記 (#u4)
+//
+// 資料: docs/References/MapleEngine.md
+// 節: 駒・指し手・合法手・局面操作 (#rules)
+//

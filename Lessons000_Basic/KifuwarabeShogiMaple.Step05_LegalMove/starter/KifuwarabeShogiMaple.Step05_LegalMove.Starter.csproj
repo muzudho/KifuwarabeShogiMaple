@@ -6,7 +6,6 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
-    <!-- 未実装のひな形ではフィールドがまだ使われないため、この警告だけを抑えます。 -->
     <NoWarn>$(NoWarn);CS0169;CS0414;CS0649</NoWarn>
   </PropertyGroup>
   <ItemGroup>
@@ -24,5 +23,8 @@
     <Compile Include="../docs/*.cs" Link="docs/%(Filename)%(Extension)">
       <LessonSpec>true</LessonSpec>
     </Compile>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="../../docs/References/*.md" Link="docs/References/%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>

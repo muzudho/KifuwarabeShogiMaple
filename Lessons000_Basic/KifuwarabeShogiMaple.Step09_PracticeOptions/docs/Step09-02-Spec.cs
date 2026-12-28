@@ -1,9 +1,8 @@
-// TODO[Step09-02]-[01]: ■ 仕様：Allの入出力・守る条件（必読）
+// TODO[Step09-02]-[01]: ■ 仕様参照：練習用の候補選択（必読）
 
-// 対象: Engine/Policy/Step09_PracticeOptions/BeginnerStrategies.cs
-// メンバー: All
-// 実装前に必ず読み、入出力と守る条件を確認してください。
+// 出典一覧です。ソリューションエクスプローラーの docs/References で資料を開き、指定の節を読んでください。
+// 共通資料には他の動作の定義も含まれます。今回必要な情報を資料から探してください。
 //
-// ・ 引数なし。戻り値はBeginnerMoveOptions。
-// ・ 端の香車維持・中央の歩・即取り回避・成り優先を有効にし、駒取りはAvoidLosingExchangeにする。
-// ・ PreferProtectedPawnExchangeは既定のfalseのまま。
+// 資料: docs/References/MapleEngine.md
+// 節: 練習用の候補選択 (#practice)
+//

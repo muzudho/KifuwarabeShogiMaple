@@ -1,9 +1,11 @@
-// TODO[Step01-01]-[01]: ■ 仕様：返す文字列と、出力の担当（必読）
+// TODO[Step01-01]-[01]: ■ 仕様参照：U2 指し手・特殊な応答・終局通知 / 方策と通信のインターフェース（必読）
 
-// 対象: Engine/Policy/Step01_Resign/ResignPolicy.cs
-// メンバー: ChooseMove
-// 実装前に必ず読み、入出力と守る条件を確認してください。
+// 出典一覧です。ソリューションエクスプローラーの docs/References で資料を開き、指定の節を読んでください。
+// 共通資料には他の動作の定義も含まれます。今回必要な情報を資料から探してください。
 //
-// ・ 引数なし。戻り値はstring。
-// ・ 小文字のresignだけを返す。Resignやbestmove resignは返さない。
-// ・ 標準出力への書き込みは行わない。通信のbestmoveという語は通信側が付ける。
+// 資料: docs/References/USI.md
+// 節: U2 指し手・特殊な応答・終局通知 (#u2)
+//
+// 資料: docs/References/MapleEngine.md
+// 節: 方策と通信のインターフェース (#interfaces)
+//

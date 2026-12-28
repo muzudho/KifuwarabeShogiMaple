@@ -9,6 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 LESSONS = ROOT / 'Lessons000_Basic'
 TODO = re.compile(r'(?m)^([ \t]*)// TODO(?:\[[^\]]+\])?(?:-\[[^\]]+\])?:[^\n]*'
                   r'(?:\n[ \t]*// TODO(?:\[[^\]]+\])?(?:-\[[^\]]+\])?:[^\n]*)*'
+                  r'(?:\n[ \t]*// 補足：[^\n]*)*'
                   r'\n([ \t]*throw new System.NotImplementedException\("Step(\d+): (.+?) を実装してください。"\);)')
 
 
@@ -35,10 +36,16 @@ def main():
                    for i, e in enumerate(entries, 1)}
         assert len(mapping) == len(entries), ('Duplicate member', number)
         for entry in entries:
-            assert isinstance(entry.get('spec'), list) and entry['spec'], ('Missing specification', number, entry['member'])
-            assert all(isinstance(s, str) and s.strip() and '\n' not in s and '\r' not in s
-                       for s in entry['spec']), ('Invalid specification', number, entry['member'])
-            assert isinstance(entry.get('spec_title'), str) and entry['spec_title'].strip()
+            assert isinstance(entry.get('notes', []), list) and all(
+                isinstance(note, str) and note.strip() and '\n' not in note and '\r' not in note
+                for note in entry.get('notes', [])), ('Invalid implementation notes', number, entry['member'])
+            assert isinstance(entry.get('references'), list) and entry['references'], ('Missing references', number, entry['member'])
+            for reference in entry['references']:
+                assert all(isinstance(reference.get(k), str) and reference[k].strip() and '\n' not in reference[k] and '\r' not in reference[k]
+                           for k in ['document', 'section', 'title']), ('Invalid reference', reference)
+                assert re.fullmatch(r'[A-Za-z0-9-]+\.md', reference['document']), reference
+                document = LESSONS/'docs/References'/reference['document']
+                assert f'<a id="{reference["section"]}"></a>' in document.read_text(encoding='utf-8'), ('Missing section', reference)
             assert isinstance(entry.get('hints'), list) and entry['hints'], ('Missing hints', number, entry['member'])
             assert all(isinstance(h, str) and h.strip() and '\n' not in h and '\r' not in h
                        for h in entry['hints']), ('Invalid hint', number, entry['member'])
@@ -58,6 +65,7 @@ def main():
                 found.add(key)
                 index, entry = mapping[key]
                 comments = [f'// {task_token(number, index)}: ■ 実装：{entry["goal"]}']
+                comments.extend('// 補足：' + note for note in entry.get('notes', []))
                 return '\n'.join(match[1] + line for line in comments) + '\n' + match[2]
 
             updated = TODO.sub(annotate, text)
@@ -70,9 +78,9 @@ def main():
 
 タスク一覧では `TODO[Step{number:02d}-01]-[00]` が実装、同じ項目番号の `[01]` が必読の仕様、`[02]` 以降が任意のヒントです。「説明」列を昇順にすると実装→仕様→ヒント→次の実装と並びます。項目を選んだら、コードを書く前に必ず仕様を開いてください。
 
-本体は **■ 実装：**、必読の仕様は **■ 仕様：**、任意のヒントは **・ ヒント：** が目印です。
+本体は **■ 実装：**、資料への案内は **■ 仕様参照：**、任意のヒントは **・ ヒント：** が目印です。
 
-仕様には入力・戻り値・出力文字列・守る条件を記載し、折りたたみ用のregionには隠していません。[仕様一覧](../docs/README.md)からも開けます。
+仕様参照は出典一覧です。読む資料と節だけを案内し、課題の答えは抜き出しません。プロジェクトの `docs/References/` にある共通資料を開いて、指定された節を読んでから実装します。[参照先一覧](../docs/README.md)からも開けます。
 
 タスク一覧のヒント行には困り事の見出しだけが出ます。ダブルクリックすると、対応するヒント専用ファイルが開きます。本文は `#region ヒント本文` にまとめてあり、折りたたまれている場合は必要なときだけ展開します。開いたときの折りたたみ状態はVisual Studioの設定や保存状態に依存します。[項目別ヒント一覧](../hints/tasks/README.md) からも開けます。
 
@@ -85,25 +93,20 @@ def main():
             label = todo_id(number, i)
             guide += f"- [ ] **{label}** [{Path(entry['file']).name}](src/{entry['file']}) — `{entry['member']}`\n  {entry['goal']}\n\n"
             guide += f'  **実装前に必ず読む：** [仕様](../docs/{spec_filename(number, i)})\n\n'
-        spec_index = f'# Step{number:02d}：仕様一覧（必読）\n\n各項目の実装前に対応する仕様を開いてください。完成時の入出力や守る条件を定めています。ヒントは必要なときだけ読むものですが、仕様は全員が参照する前提です。\n\n'
+        spec_index = f'# Step{number:02d}：仕様の参照先一覧（必読）\n\n各項目の参照先を確認し、指定された共通資料の節を読んでから実装してください。ここには課題の答えを抜き出しません。\n\n[共通資料一覧](../../docs/References/README.md)\n\n'
         for index, entry in enumerate(entries, 1):
             label = todo_id(number, index)
             name = spec_filename(number, index)
-            spec_index += f'- [{label}：{entry["spec_title"]}]({name})\n'
-            spec_doc = f'// {task_token(number, index, 1)}: ■ 仕様：{entry["spec_title"]}\n\n'
-            spec_doc += f'// 対象: {entry["file"]}\n// メンバー: {entry["member"]}\n// 実装前に必ず読み、入出力と守る条件を確認してください。\n//\n'
-            spec_doc += '\n'.join('// ・ ' + line for line in entry['spec']) + '\n'
+            titles=' / '.join(r['title'] for r in entry['references'])
+            spec_index += f'- [{label}：{titles}]({name})\n'
+            for reference in entry['references']:
+                spec_index += f'  - [{reference["title"]}](../../docs/References/{reference["document"]}#{reference["section"]})\n'
+            spec_doc = f'// {task_token(number, index, 1)}: ■ 仕様参照：{titles}（必読）\n\n'
+            spec_doc += '// 出典一覧です。ソリューションエクスプローラーの docs/References で資料を開き、指定の節を読んでください。\n// 共通資料には他の動作の定義も含まれます。今回必要な情報を資料から探してください。\n//\n'
+            for reference in entry['references']:
+                spec_doc += f'// 資料: docs/References/{reference["document"]}\n// 節: {reference["title"]} (#{reference["section"]})\n//\n'
             write(lesson/'docs'/name, spec_doc)
         write(lesson/'docs/README.md', spec_index)
-        if number == 12:
-            protocol = ROOT/'KifuwarabeShogiMaple.Reference/src/Protocol/Step12_CurrentEngine/UsiProtocol.cs'
-            if protocol.is_file():
-                lines = protocol.read_text(encoding='utf-8-sig').splitlines()
-                protocol_options = [line.strip() for line in lines if line.strip().startswith('option name ')]
-                assert protocol_options
-                protocol_doc = '# Step12：USIのオプション定義（必読）\n\nこのレッスンのusi応答で通知する定義です。名前の大小文字・型・既定値・範囲を表記どおりに扱います。\n\n```text\n' + '\n'.join(protocol_options) + '\n```\n\n'
-                protocol_doc += '通常の探索時間の上限は200ms。movetime指定時は通信の余裕を差し引き、残り時間・秒読み・加算時間の指定時も余裕を確保します。infinite/ponderの結果はstop/ponderhitまで公開を保留します。\n'
-                write(lesson/'docs/ProtocolOptions.md', protocol_doc)
         hint_index = f'# Step{number:02d}：項目別ヒント一覧\n\n見出しは困っている内容だけです。本文は必要なヒント専用C#ファイルを開くまで表示しません。各ファイルはコメントと折りたたみ用のregionだけで、実行する処理はありません。タスク一覧の項目番号・サブ番号と対応します。\n\n'
         for index, entry in enumerate(entries, 1):
             label = todo_id(number, index)

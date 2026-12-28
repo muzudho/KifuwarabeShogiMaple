@@ -374,8 +374,15 @@ def make_plan(step, destination, previous=(), lessons=None, project_name='Kifuwa
             add(spec_folder / source.name, read_source(source), '必読の仕様専用C#')
         for source in sorted((starter.parent / 'docs').glob('*.md')):
             add(spec_folder / source.name, read_source(source), '仕様書の案内・プロトコル定義')
+        reference_sources = sorted((lessons / 'docs/References').glob('*.md'))
+        for source in reference_sources:
+            add(Path('studies/docs/References') / source.name, read_source(source), '課題から独立した共通の参照資料')
+        if reference_sources:
+            ET.SubElement(items, 'None', Include='../docs/References/*.md', Link='docs/References/%(Filename)%(Extension)')
         spec_steps = sorted({name.split('/')[2] for name in records if name.startswith('studies/docs/Step')})
-        spec_index = '# 仕様書（実装前に必ず読む）\n\nタスク一覧のサブ番号[01]が各項目の仕様です。該当する段階の一覧からも開けます。\n\n'
+        spec_index = '# 仕様の参照先一覧（実装前に必ず読む）\n\nタスク一覧のサブ番号[01]は出典一覧です。読む資料と節を確認してから、共通資料を開いてください。\n\n'
+        if reference_sources:
+            spec_index += '[共通の参照資料](References/README.md)\n\n'
         spec_index += '\n'.join(f'- [{name}]({name}/README.md)' for name in spec_steps) + '\n'
         add('studies/docs/README.md', spec_index.encode('utf-8'), '必読仕様の段階別一覧', 'managed')
     data_folder = starter / 'ExampleData'
@@ -425,9 +432,9 @@ def make_plan(step, destination, previous=(), lessons=None, project_name='Kifuwa
 3. タスク一覧の検索欄に **`Step{step:02d}-`** と入力し、この段階のTODOに絞ります。
 4. 項目番号は `Step{step:02d}-01` のまま、`[00]` が実装、`[01]` が必読の仕様、`[02]` 以降が任意のヒントです。項目を選んだら、コードを書く前に必ず `[01]` の仕様を開いてください。
 
-本体は **■ 実装：**、必読の仕様は **■ 仕様：**、任意のヒントは **・ ヒント：** が目印です。
+本体は **■ 実装：**、出典一覧は **■ 仕様参照：**、任意のヒントは **・ ヒント：** が目印です。
 
-仕様は入力・戻り値・出力文字列・守る条件を定める文書で、折りたたみ用のregionには隠していません。タスク一覧の仕様行をダブルクリックすると仕様専用ファイルが開きます。[この段階の仕様一覧](../docs/Step{step:02d}/README.md)・[仕様書全体](../docs/README.md)からも開けます。
+タスク一覧の仕様参照をダブルクリックすると、読む資料・節の出典一覧が開きます。そこには課題の答えを抜き出しません。ソリューションエクスプローラーの **docs/References** から共通資料を開いて、指定された節を読んでください。[この段階の参照先一覧](../docs/Step{step:02d}/README.md)・[共通資料](../docs/References/README.md)からも開けます。
 
 ヒント行は困り事の見出しだけです。ダブルクリックすると、対応するヒント専用のC#ファイルが開きます。実装ファイルにはヒント本文を置きません。本文は `#region ヒント本文` の中にあり、折りたたまれている場合は必要なときに展開します。開いたときの折りたたみ状態はVisual Studioの設定や保存状態に依存します。[項目別ヒント一覧](hints/tasks/README.md) からも開けます。
 
@@ -477,6 +484,7 @@ python studies/tools/Check-Exercise.py --step {step} --target studies/Step{step:
     ET.SubElement(items, 'Compile', Include='$(StudyEntryPath)')
     ET.SubElement(items, 'Compile', Include='studies/Step*/hints/tasks/*.cs')
     ET.SubElement(items, 'Compile', Include='studies/docs/Step*/*.cs')
+    ET.SubElement(items, 'None', Update='studies/docs/References/*.md', Link='docs/References/%(Filename)%(Extension)')
     ET.SubElement(items, 'None', Update='ExampleData/**/*', CopyToOutputDirectory='PreserveNewest')
     project_file = project_name + '.csproj'
     add(project_file, xml_bytes(root_project), '１つのsrcをビルドする本体プロジェクト', 'managed')

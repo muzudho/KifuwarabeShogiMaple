@@ -1,9 +1,8 @@
-// TODO[Step10-02]-[01]: ■ 仕様：Loadの入出力・守る条件（必読）
+// TODO[Step10-02]-[01]: ■ 仕様参照：モデル形式と候補の確率（必読）
 
-// 対象: Engine/Policy/Step10_LearnedEvaluation/AvoidPolicy.cs
-// メンバー: Load
-// 実装前に必ず読み、入出力と守る条件を確認してください。
+// 出典一覧です。ソリューションエクスプローラーの docs/References で資料を開き、指定の節を読んでください。
+// 共通資料には他の動作の定義も含まれます。今回必要な情報を資料から探してください。
 //
-// ・ モデルJSONファイルのパスを受け取り、AvoidPolicyを返す。
-// ・ Versionが1、Weightsが存在し、すべての重みが有限の数値であるモデルを読み込む。
-// ・ 空モデルや条件違反はFormatException。JSONの書式エラーとファイル入出力の例外は呼び出し側へ伝わる。
+// 資料: docs/References/MapleEngine.md
+// 節: モデル形式と候補の確率 (#model)
+//

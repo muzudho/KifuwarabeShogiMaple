@@ -1,9 +1,14 @@
-// TODO[Step12-01]-[01]: ■ 仕様：Runの入出力・守る条件（必読）
+// TODO[Step12-01]-[01]: ■ 仕様参照：U3 コマンドと応答 / 実行と通信のライフサイクル / エンジンオプション一覧（必読）
 
-// 対象: Protocol/Step12_CurrentEngine/UsiProtocol.cs
-// メンバー: Run
-// 実装前に必ず読み、入出力と守る条件を確認してください。
+// 出典一覧です。ソリューションエクスプローラーの docs/References で資料を開き、指定の節を読んでください。
+// 共通資料には他の動作の定義も含まれます。今回必要な情報を資料から探してください。
 //
-// ・ 標準入力でUSIコマンドを受信し、標準出力で応答する。戻り値なし。
-// ・ usi→エンジン名・作者・option定義・usiok、isready→readyok。positionで局面、setoptionで設定を更新する。通常goはinfoとbestmoveを高々１回公開し、合法手なしはbestmove resign。
-// ・ go mateはcheckmate notimplemented。go infinite/ponderでは結果を保留し、stop/ponderhitで１回公開する。quit・入力終端で終了。空行と未知のコマンドは読み飛ばす。具体的なoption名と既定値は同じdocsフォルダーのProtocolOptions.mdを必ず参照する。
+// 資料: docs/References/USI.md
+// 節: U3 コマンドと応答 (#u3)
+//
+// 資料: docs/References/MapleEngine.md
+// 節: 実行と通信のライフサイクル (#runtime)
+//
+// 資料: docs/References/MapleOptions.md
+// 節: エンジンオプション一覧 (#options)
+//

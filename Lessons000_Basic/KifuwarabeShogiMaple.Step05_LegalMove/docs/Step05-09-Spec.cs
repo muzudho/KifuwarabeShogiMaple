@@ -1,9 +1,11 @@
-// TODO[Step05-09]-[01]: ■ 仕様：DeadRankの入出力・守る条件（必読）
+// TODO[Step05-09]-[01]: ■ 仕様参照：U4 局面と指し手の表記 / 駒・指し手・合法手・局面操作（必読）
 
-// 対象: Engine/Foundation/Step05_LegalPosition/Position.LegalMoves.cs
-// メンバー: DeadRank
-// 実装前に必ず読み、入出力と守る条件を確認してください。
+// 出典一覧です。ソリューションエクスプローラーの docs/References で資料を開き、指定の節を読んでください。
+// 共通資料には他の動作の定義も含まれます。今回必要な情報を資料から探してください。
 //
-// ・ 駒の種類とFarRankでの段の距離を受け取り、boolを返す。
-// ・ 歩・香の距離0、桂の距離0または1でtrue。
-// ・ それ以外の組み合わせはfalse。成りの選択や王手の判定は行わない。
+// 資料: docs/References/USI.md
+// 節: U4 局面と指し手の表記 (#u4)
+//
+// 資料: docs/References/MapleEngine.md
+// 節: 駒・指し手・合法手・局面操作 (#rules)
+//

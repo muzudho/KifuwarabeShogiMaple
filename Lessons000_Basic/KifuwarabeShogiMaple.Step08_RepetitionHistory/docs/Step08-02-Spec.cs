@@ -1,9 +1,8 @@
-// TODO[Step08-02]-[01]: ■ 仕様：RepetitionHistoryの入出力・守る条件（必読）
+// TODO[Step08-02]-[01]: ■ 仕様参照：局面キーと履歴（必読）
 
-// 対象: Engine/Foundation/Step08_RepetitionHistory/Position.History.cs
-// メンバー: RepetitionHistory
-// 実装前に必ず読み、入出力と守る条件を確認してください。
+// 出典一覧です。ソリューションエクスプローラーの docs/References で資料を開き、指定の節を読んでください。
+// 共通資料には他の動作の定義も含まれます。今回必要な情報を資料から探してください。
 //
-// ・ 引数なし。戻り値はRepetitionEntryの読み取り用一覧。
-// ・ 記録がなければ空の一覧、あれば初期局面から現在までを記録順に返す。
-// ・ 呼び出し側がこの戻り値を通して元の一覧を変更できないようにする。
+// 資料: docs/References/MapleEngine.md
+// 節: 局面キーと履歴 (#history)
+//

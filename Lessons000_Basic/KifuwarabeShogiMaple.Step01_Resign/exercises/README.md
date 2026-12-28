@@ -49,13 +49,13 @@ python Scripts/Export-Starter.py --config lesson-workspace.local.json --step 1 -
 ## 自分で実装すること
 
 1. 標準入力を１行ずつ読み、空行を読み飛ばして、終了指示まで次の入力を待つ。
-2. usi にはエンジン名・作者名・usiok の３行、isready には readyok を返す。
-3. 通常の go には bestmove resign を１回返す。go mate には checkmate notimplemented を返す。
+2. 起動確認と準備確認のコマンドに、USI資料U3で定める応答を返す。エンジン名はNameの値、作者名はmuzudhoとする。
+3. 通常の思考開始には投了を１回通知する。詰将棋の解答要求には未対応を通知する。通信上の表記はUSI資料U2・U3で調べる。
 4. quit または入力の終端で終了する。position や usi と関係のない入力で落ちない。盤面、探索、後の段階のオプションは持ち込まない。
 
 ## 完成の確かめ方
 
-- usi、isready、position startpos、go、quit をそれぞれ別の行で送る。usiok、readyok、bestmove resign が順に現れ、終了すること。
+- usi、isready、position startpos、go、quit をそれぞれ別の行で送る。対応する応答がUSI資料の定義どおりに現れ、終了すること。
 - 空行をはさんだ入力、go mate、入力の終端でも試す。
 
 お手本を動かす場合は、リポジトリーのルートで次を実行します。自分の実装と出力を比べてください。
@@ -85,4 +85,4 @@ python studies/tools/Check-Exercise.py --step 1 --target studies/Step01/bin/Rele
 
 ## 実装前に必ず読む仕様
 
-[この段階の仕様一覧](../docs/README.md)を開いて、取り組む項目の仕様を必ず読んでください。タスク一覧では、実装の `[00]` に続く `[01]` が仕様です。入力・戻り値・正確な文字列などを確認してから実装し、書き方に困ったときだけ `[02]` 以降のヒントを開きます。
+[この段階の仕様一覧](../docs/README.md)を開いて、取り組む項目の参照先を確認してください。タスク一覧では `[00]` が実装、`[01]` が出典一覧です。ソリューションエクスプローラーの docs/References で共通資料を開き、指定された節を必ず読んでから実装します。書き方に困ったときだけ `[02]` 以降のヒントを開きます。

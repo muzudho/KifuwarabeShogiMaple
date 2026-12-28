@@ -154,6 +154,24 @@ class ExportTests(unittest.TestCase):
         root=ET.parse(self.destination/'KifuwarabePractice.csproj')
         self.assertTrue(any(item.get('Include')=='studies/docs/Step*/*.cs' for item in root.findall('.//Compile')))
 
+    def test_common_reference_material_is_copied_once_and_linked(self):
+        self.add_spec_fixture('// TODO[Step01-01]-[01]: Read the communication reference\n')
+        references=self.lessons/'docs/References'
+        references.mkdir(parents=True)
+        (references/'README.md').write_text('[Protocol](Protocol.md)\n',encoding='utf-8')
+        (references/'Protocol.md').write_text('# All responses\nMove, resign, win and gameover.\n',encoding='utf-8')
+        self.deploy()
+        deployed=self.destination/'studies/docs/References/Protocol.md'
+        self.assertEqual(deployed.read_bytes(),(references/'Protocol.md').read_bytes())
+        project=ET.parse(self.destination/'studies/Step01/Step01.csproj')
+        self.assertTrue(any(item.get('Include')=='../docs/References/*.md' and item.get('Link')=='docs/References/%(Filename)%(Extension)' for item in project.findall('.//None')))
+        (references/'Protocol.md').write_bytes(b'# Revised complete reference\n')
+        exporter.apply_plan(exporter.make_plan(1,self.destination,lessons=self.lessons,refresh=True))
+        self.assertEqual(deployed.read_bytes(),(references/'Protocol.md').read_bytes())
+        deployed.write_bytes(b'# Learner notes\n')
+        exporter.apply_plan(exporter.make_plan(1,self.destination,lessons=self.lessons,refresh=True))
+        self.assertEqual(deployed.read_bytes(),b'# Learner notes\n')
+
     def test_spec_code_and_hidden_regions_are_rejected_before_writes(self):
         for content in ['class Hidden {}\n','#region Contract\n// Required\n#endregion\n']:
             with self.subTest(content=content):

@@ -32,15 +32,18 @@ class NumberingTests(unittest.TestCase):
                     self.assertIn(body,hint)
                     self.assertNotIn(body,(lesson/'hints/tasks/README.md').read_text(encoding='utf-8'))
                 specification=(lesson/'docs'/spec_filename(int(stage),index)).read_text(encoding='utf-8')
-                self.assertIn(entry['spec_title'], specification)
+                for reference in entry['references']:
+                    self.assertIn(reference['title'], specification)
+                    self.assertIn(reference['document'], specification)
                 self.assertNotIn('#region', specification)
-                for paragraph in entry['spec']:
-                    self.assertIn(paragraph, specification)
+                self.assertNotIn('resign', specification)
+                self.assertNotIn('bestmove', specification)
+                self.assertNotIn('戻り値', specification)
                 for subtask in range(len(entry['hints'])+2):
                     token=task_token(int(stage),index,subtask)
                     target = source if subtask == 0 else specification if subtask == 1 else (lesson/'hints/tasks'/hint_filename(int(stage),index,subtask-1)).read_text(encoding='utf-8')
                     self.assertEqual(target.count(f'// {token}:'),1)
-                    label='■ 実装：' if subtask == 0 else '■ 仕様：' if subtask == 1 else '・ ヒント：'
+                    label='■ 実装：' if subtask == 0 else '■ 仕様参照：' if subtask == 1 else '・ ヒント：'
                     self.assertIn(f'// {token}: {label}',target)
                     if subtask >= 2:
                         self.assertEqual(target.count('// TODO['),1)
@@ -62,6 +65,9 @@ class NumberingTests(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix='numbering-', dir=artifacts) as temporary:
             generator.ROOT = Path(temporary)
             generator.LESSONS = generator.ROOT/'Lessons000_Basic'
+            references=generator.LESSONS/'docs/References'
+            references.mkdir(parents=True)
+            (references/'Fixture.md').write_text('<a id="contract"></a>\nRequired behavior.\n',encoding='utf-8')
             sequence = {}
             for stage in range(1, 13):
                 lesson = generator.LESSONS/f'KifuwarabeShogiMaple.Step{stage:02d}_Fixture'
@@ -70,7 +76,7 @@ class NumberingTests(unittest.TestCase):
                 count = 1001 if stage == 1 else 1
                 sequence[str(stage)] = [{'file': 'Tasks.cs', 'member': f'Method{i}', 'goal': 'Test task.',
                                          'hints': ['First secret answer.', 'Second secret answer.'],
-                                         'spec': ['Required behavior.'], 'spec_title': 'Contract',
+                                         'references': [{'document':'Fixture.md','section':'contract','title':'Contract'}],
                                          'hint_titles': ['If the tools are unclear.', 'If the flow is unclear.']}
                                         for i in range(1, count+1)]
                 text = ''.join(f'// TODO: stub\nthrow new System.NotImplementedException("Step{stage:02d}: Method{i} を実装してください。");\n'

@@ -1,9 +1,11 @@
-// TODO[Step05-26]-[01]: ■ 仕様：FindLegalMoveの入出力・守る条件（必読）
+// TODO[Step05-26]-[01]: ■ 仕様参照：U4 局面と指し手の表記 / 駒・指し手・合法手・局面操作（必読）
 
-// 対象: Engine/Foundation/Step05_LegalPosition/Position.cs
-// メンバー: FindLegalMove
-// 実装前に必ず読み、入出力と守る条件を確認してください。
+// 出典一覧です。ソリューションエクスプローラーの docs/References で資料を開き、指定の節を読んでください。
+// 共通資料には他の動作の定義も含まれます。今回必要な情報を資料から探してください。
 //
-// ・ USIの指し手文字列を受け取り、Moveを返す。
-// ・ 現在の合法手の中で、USI表記が一致する１手を返す。
-// ・ 合う合法手がなければFormatException。局面を進める処理は行わない。
+// 資料: docs/References/USI.md
+// 節: U4 局面と指し手の表記 (#u4)
+//
+// 資料: docs/References/MapleEngine.md
+// 節: 駒・指し手・合法手・局面操作 (#rules)
+//
