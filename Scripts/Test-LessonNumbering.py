@@ -26,6 +26,8 @@ class NumberingTests(unittest.TestCase):
                 for subtask in range(len(entry['hints'])+1):
                     token=task_token(int(stage),index,subtask)
                     self.assertEqual(source.count(f'// {token}:'),1)
+                    label='■ 実装：' if subtask == 0 else '・ ヒント：'
+                    self.assertIn(f'// {token}: {label}',source)
                     stage_tokens.append(token)
             self.assertEqual(sorted(stage_tokens),stage_tokens)
             tokens.extend(stage_tokens)
