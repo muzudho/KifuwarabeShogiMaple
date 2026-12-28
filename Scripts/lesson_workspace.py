@@ -2,7 +2,7 @@
 import json
 from pathlib import Path
 
-from study_deployment import ExportError, validate_project_name
+from lesson_configuration import ExportError, validate_project_name
 
 
 def load_workspace(path):

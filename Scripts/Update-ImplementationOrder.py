@@ -166,6 +166,15 @@ def main():
                            (lesson/'README.md', 'starter/implementation-order.md'),
                            (lesson/'exercises/README.md', '../starter/implementation-order.md')]:
             text = path.read_text(encoding='utf-8-sig')
+            introduction = lesson/'introduction.md'
+            if introduction.is_file():
+                opening = '<!-- lesson-introduction -->\n' + introduction.read_text(encoding='utf-8-sig').strip() + '\n<!-- /lesson-introduction -->'
+                block = re.compile(r'<!-- lesson-introduction -->.*?<!-- /lesson-introduction -->', re.DOTALL)
+                if block.search(text):
+                    text = block.sub(lambda _: opening, text, count=1)
+                else:
+                    at = text.index('\n') + 1
+                    text = text[:at] + '\n' + opening + '\n' + text[at:]
             text = re.sub(r'(?<=：\*\*)Step\d+-[A-Z0-9]+(?=\*\* から番号順に進めます。)', first_id, text)
             marker = '[実装する順番]('
             if marker not in text:

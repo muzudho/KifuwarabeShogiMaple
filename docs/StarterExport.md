@@ -1,14 +1,14 @@
 # 共通srcと段階別studiesへのデプロイ
 
-`Scripts/Export-Starter.py` は、実装の実体を１つの `src/` に集め、段階ごとの問題文・ヒント・復習用プロジェクトを `studies/Step01/` などに用意します。Pythonの標準ライブラリーだけで動きます。
+`Scripts/Deploy-Starter.py` は、実装の実体を１つの `src/` に集め、段階ごとの問題文・ヒント・復習用プロジェクトを `studies/Step01/` などに用意します。Pythonの標準ライブラリーだけで動きます。
 
 ## 最初の準備
 
 毎回同じ作業先を使う場合は、設定ファイルを指定できます。このPC用にはリポジトリー直下の `lesson-workspace.local.json` を用意しています。ローカル設定はGitの対象外です。
 
 ```powershell
-python Scripts/Export-Starter.py --config lesson-workspace.local.json --step 1
-python Scripts/Export-Starter.py --config lesson-workspace.local.json --step 1 --apply
+python Scripts/Deploy-Starter.py --config lesson-workspace.local.json --step 1
+python Scripts/Deploy-Starter.py --config lesson-workspace.local.json --step 1 --apply
 ```
 
 次は `--step 2` に変えるだけです。新しく設定を作る場合は [設定例](../Configs/lesson-workspace.example.json) を `lesson-workspace.local.json` にコピーして編集します。
@@ -32,8 +32,8 @@ python Scripts/Export-Starter.py --config lesson-workspace.local.json --step 1 -
 配布元リポジトリーのルートで実行します。`--solution-directory` はソリューションフォルダー、`--project-name` はプロジェクト名です。直下にその名前のプロジェクトフォルダーを作成します。全段階で同じ２つの指定を使います。
 
 ```powershell
-python Scripts/Export-Starter.py --step 1 --solution-directory "D:/work/MyShogiSolution" --project-name "MyEngine"
-python Scripts/Export-Starter.py --step 1 --solution-directory "D:/work/MyShogiSolution" --project-name "MyEngine" --apply
+python Scripts/Deploy-Starter.py --step 1 --solution-directory "D:/work/MyShogiSolution" --project-name "MyEngine"
+python Scripts/Deploy-Starter.py --step 1 --solution-directory "D:/work/MyShogiSolution" --project-name "MyEngine" --apply
 ```
 
 最初のコマンドは確認だけで、フォルダーもファイルも作りません。表示内容を確認して `--apply` を付けると、再確認して書き込みます。
@@ -59,8 +59,8 @@ MyShogiSolution/
 ## 次の段階も同じ指定で
 
 ```powershell
-python Scripts/Export-Starter.py --step 2 --solution-directory "D:/work/MyShogiSolution" --project-name "MyEngine"
-python Scripts/Export-Starter.py --step 2 --solution-directory "D:/work/MyShogiSolution" --project-name "MyEngine" --apply
+python Scripts/Deploy-Starter.py --step 2 --solution-directory "D:/work/MyShogiSolution" --project-name "MyEngine"
+python Scripts/Deploy-Starter.py --step 2 --solution-directory "D:/work/MyShogiSolution" --project-name "MyEngine" --apply
 ```
 
 `src/` の自作コードを保持して、新しい部品と `studies/Step02/` を追加します。段階ごとのフォルダーをコピー先に指定する必要はありません。通常は `--previous` も不要です。未実装のメソッドは自分で埋めてください。
@@ -100,8 +100,8 @@ python studies/tools/Check-Exercise.py --step 1 --target studies/Step01/bin/Rele
 配布元リポジトリーで、更新したい段階だけ指定します。
 
 ```powershell
-python Scripts/Export-Starter.py --config lesson-workspace.local.json --step 1 --refresh
-python Scripts/Export-Starter.py --config lesson-workspace.local.json --step 1 --refresh --apply
+python Scripts/Deploy-Starter.py --config lesson-workspace.local.json --step 1 --refresh
+python Scripts/Deploy-Starter.py --config lesson-workspace.local.json --step 1 --refresh --apply
 ```
 
 Step01の問題文・ヒント・実装手順・起動用ファイルと、必要なスケルトンや確認ツールを確認します。配布時の内容から変更されていないファイルだけを、新しい配布内容に差し替えます。自作コードや書き込んだメモは保持します。更新も従来のStepフォルダー内で行うため、旧版のStepフォルダーが増えることはありません。
@@ -123,8 +123,8 @@ Step02以降の教材を追加・削除する操作ではありません。必�
 管理下でない既存プロジェクトへ自動で混ぜることはしません。以前の独立した作業フォルダーから移る場合は、新しいコピー先と `--previous` を指定します。
 
 ```powershell
-python Scripts/Export-Starter.py --step 2 --solution-directory "D:/work/MyShogiSolution" --project-name "MyEngine" --previous "D:/work/OldPractice"
-python Scripts/Export-Starter.py --step 2 --solution-directory "D:/work/MyShogiSolution" --project-name "MyEngine" --previous "D:/work/OldPractice" --apply
+python Scripts/Deploy-Starter.py --step 2 --solution-directory "D:/work/MyShogiSolution" --project-name "MyEngine" --previous "D:/work/OldPractice"
+python Scripts/Deploy-Starter.py --step 2 --solution-directory "D:/work/MyShogiSolution" --project-name "MyEngine" --previous "D:/work/OldPractice" --apply
 ```
 
 必要なsrcのうち、同じ相対パスのファイルを引き継ぎます。古いProgram.csは起動構成が異なるため取り込みません。複数の引き継ぎ元の内容が食い違う場合は止まります。引き継ぎ元は変更しません。
@@ -146,3 +146,15 @@ python Scripts/Export-Starter.py --step 2 --solution-directory "D:/work/MyShogiS
 共通資料の実体は `Lessons000_Basic/docs/References/` に１つだけあります。USIの規約、本エンジンのインターフェース、オプション定義をまとめ、複数の課題から参照します。課題番号を付けない資料なので、他の応答や関連する機能も併せて読めます。
 
 デプロイ後も共通資料の実体は `studies/docs/References/` に１つです。復習用プロジェクトにはNone項目のリンクを登録し、ソリューションエクスプローラーの docs/References からMarkdownを開けます。タスク一覧用の出典一覧C#は `studies/docs/StepNN/` に置き、コメントのみか検査します。`--refresh` は未編集の資料と案内を更新し、学習者が編集したコードやメモを保持します。
+
+## 同じ設定ファイルでビルドと判定をする
+
+配布元リポジトリーのルートで、デプロイと同じ設定を使います。
+
+```powershell
+python Scripts/Check-Exercise.py --config lesson-workspace.local.json --step 1
+```
+
+設定のsolution_directoryとproject_nameから復習用のStepプロジェクトを探し、Releaseでビルドしてから動作確認します。出力先はMSBuildのTargetPathを取得するため、DLLのパスや対象フレームワーク名を手入力しません。ビルドに失敗した場合は中止し、古いDLLを判定しません。Debugなら `--configuration Debug` を追加します。
+
+相対パスは設定ファイルの場所を基準にします。設定項目や設定ファイルを増やす必要はありません。従来の `--target` 指定は、ビルド済みのexe・dllを直接判定する場合に引き続き使えます。`--config` と `--target` は同時に指定できません。

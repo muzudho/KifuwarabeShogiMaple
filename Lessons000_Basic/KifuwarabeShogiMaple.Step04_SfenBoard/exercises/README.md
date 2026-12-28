@@ -1,5 +1,15 @@
 # Step04：SFENの駒配置を表示する
 
+<!-- lesson-introduction -->
+平手だけでなく、好きな配置から将棋を調べられるようにしましょう。局面を文字で表すSFENのうち、盤面を表す部分を読み取ります。
+
+このステップでは、駒の文字、連続する空マス、段の区切り、成り駒の表記を盤へ置き換えます。書式が間違っているときに、それを呼び出し側へ知らせることも学びます。
+
+完成すると、文字列で指定した配置を表示できます。次のステップでは、手番や持ち駒も加えて、実際に指せる手を作っていきます。
+<!-- /lesson-introduction -->
+
+[実装し終わったら：ビルドして合否を確認する](#実装後の判定)
+
 改善のため、番号は飛び番になることがあります。抜けた番号を探して実装する必要はありません。実装手順に表示されている課題の順に進めてください。
 
 [実装する順番](../starter/implementation-order.md)：**Step04-01** から番号順に進めます。
@@ -9,13 +19,13 @@
 配布元リポジトリーのルートで実行します。作業先はリポジトリー直下の `lesson-workspace.local.json` に設定します。[設定例](../../../Configs/lesson-workspace.example.json)をコピーして編集できます。全段階で同じ設定を指定します。プロジェクトフォルダーはスクリプトが作ります。
 
 ```powershell
-python Scripts/Export-Starter.py --step 4 --config lesson-workspace.local.json
+python Scripts/Deploy-Starter.py --step 4 --config lesson-workspace.local.json
 ```
 
 これは確認だけです。表示を確認してから `--apply` を付けます。
 
 ```powershell
-python Scripts/Export-Starter.py --step 4 --config lesson-workspace.local.json --apply
+python Scripts/Deploy-Starter.py --step 4 --config lesson-workspace.local.json --apply
 ```
 
 自作の `src/` を保持して、新しい部品と `studies/Step04/` を追加します。復習用プロジェクトは共通srcへのリンクです。管理下でない既存プロジェクトや異なる内容の同名ファイルには上書きしません。[安全なデプロイと以前の実装の引き継ぎ](../../../docs/StarterExport.md)を参照してください。
@@ -27,13 +37,13 @@ python Scripts/Export-Starter.py --step 4 --config lesson-workspace.local.json -
 同じ段階にもう一度取り組むとき、配布元の教材が更新されていれば、配布元リポジトリーのルートで次を実行します。まず更新内容を確認します。
 
 ```powershell
-python Scripts/Export-Starter.py --config lesson-workspace.local.json --step 4 --refresh
+python Scripts/Deploy-Starter.py --config lesson-workspace.local.json --step 4 --refresh
 ```
 
 表示を確認してから、`--apply` を付けて反映します。
 
 ```powershell
-python Scripts/Export-Starter.py --config lesson-workspace.local.json --step 4 --refresh --apply
+python Scripts/Deploy-Starter.py --config lesson-workspace.local.json --step 4 --refresh --apply
 ```
 
 配布時から編集していない問題文・ヒント・スケルトンなどを、同じStepフォルダー内で新版に差し替えます。自分で書いたコードやメモは保持します。古いStepフォルダーを丸ごと削除する必要はありません。
@@ -83,16 +93,35 @@ dotnet run --project Lessons000_Basic/KifuwarabeShogiMaple.Step04_SfenBoard -c R
 
 [解答例を開く](../solutions/README.md)。先に自分の実装と違いを予想してから比べましょう。
 
-## 自動で動作を確認する
+## 実装後の判定
 
-デプロイ先の作業用ルートで、今回の段階をビルドして確認します。
+1. Visual Studioで編集したファイルをすべて保存します。
+2. PowerShellまたはVisual Studioのターミナルで、次の２行を実行します。
+3. デプロイと同じ設定ファイルから対象Stepを探し、ビルドと判定を自動で行います。プロジェクトやDLLのパスを手で合わせる必要はありません。
 
 ```powershell
-dotnet build studies/Step04/Step04.csproj -c Release
-python studies/tools/Check-Exercise.py --step 4 --target studies/Step04/bin/Release/net8.0/KifuwarabeStudy.Step04.dll
+Set-Location -LiteralPath 'D:/github.com/muzudho/KifuwarabeShogiMaple'
+python Scripts/Check-Exercise.py --config lesson-workspace.local.json --step 4
 ```
 
-別の構成で作ったプログラムには、配布元の `Scripts/Check-Exercise.py` に自分のDLLやexeを指定しても使えます。PASSは用意した動作例を通過した意味で、完全性や進捗率ではありません。クラス名や書き方は採点しません。
+設定ファイル名を変えている場合は、`--config`にそのファイルを指定します。設定内の相対パスは、設定ファイルがある場所を基準にします。ビルド構成はReleaseです。Debugを使う場合は`--configuration Debug`を追加します。
+
+DLLの場所は、ビルド後にMSBuildから取得します。対象フレームワーク名や出力先を変えても、ここにDLLのパスを書き直す必要はありません。ビルドに失敗した場合は判定を中止し、古いDLLを判定しません。
+
+自動判定は、必要な入力を自分のプログラムへ送り、出力を確認して終了します。**判定の前にdotnet runで手動起動する必要はありません。**
+
+| 表示 | 判定と次にすること |
+| --- | --- |
+| `PASS Step04: 用意した確認例をすべて通過しました。` | この自動チェックは合格です。問題文の実装要件も確認できたら、次の課題へ進めます。 |
+| `FAIL Step04: ...` | この自動チェックは不合格です。続く説明や実際の出力を読み、実装を直して、保存・ビルド・判定をやり直します。 |
+| `判定中止 Step04: ...` またはビルドエラー | 動作の判定はしていません。設定やビルドエラーを直し、同じコマンドを実行します。 |
+| プロジェクトが見つからない | 設定ファイルの作業先・プロジェクト名と、指定した段階をデプロイ済みかを確認します。 |
+| 対象のDLLが見つからない | 段階番号、ビルド成功、プロジェクトの出力設定を確認します。 |
+
+PASSは用意した動作例を通過した意味です。すべての局面の正しさや、指定したメソッドを使ったかなど、実装の書き方を保証する判定ではありません。問題文の「実装要件（必須）」も自分のコードと照合してください。
+
+USIの段階を手動で起動した場合、画面が止まって見えてもコマンド入力を待っていることがあります。手動確認を終えるときはquitを入力します。自動判定では、この操作も判定ツールが行います。
+
 
 ## 実装前に必ず読む仕様
 

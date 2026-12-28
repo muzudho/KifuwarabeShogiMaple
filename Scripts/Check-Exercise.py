@@ -6,19 +6,31 @@ import subprocess
 import sys
 
 from growth_stage_checks import check_stage
+from lesson_check_workspace import build_workspace_target
+from lesson_configuration import ExportError
 
 
 def main():
-    parser = argparse.ArgumentParser(description='自分で作った実行ファイルを段階別に動作確認します。先にビルドしてください。')
+    parser = argparse.ArgumentParser(description='設定ファイルを使ってビルドと段階別の動作確認を行います。')
     parser.add_argument('--step', type=int, choices=range(1, 13), required=True, help='課題の段階番号（1〜12）')
-    parser.add_argument('--target', type=Path, required=True, help='自分のビルド済み .exe または .dll のパス')
+    location = parser.add_mutually_exclusive_group(required=True)
+    location.add_argument('--config', type=Path, help='デプロイと同じ作業先のJSON設定。対象Stepをビルドしてから判定します。')
+    location.add_argument('--target', type=Path, help='従来方式：ビルド済み .exe または .dll を直接指定（自動ビルドなし）')
+    parser.add_argument('--configuration', choices=['Debug', 'Release'], default='Release', help='--configでのビルド構成。既定はRelease。')
     options = parser.parse_args()
-    target = options.target.resolve()
+    environment = os.environ.copy()
+    environment['DOTNET_CLI_TELEMETRY_OPTOUT'] = '1'
+    environment['DOTNET_CLI_USE_MSBUILD_SERVER'] = '0'
+    environment['MSBUILDUSESERVER'] = '0'
+    try:
+        target = (build_workspace_target(options.config, options.step, options.configuration, environment)
+                  if options.config else options.target.resolve())
+    except (ExportError, OSError, subprocess.TimeoutExpired) as error:
+        print(f'判定中止 Step{options.step:02d}: {error}', file=sys.stderr)
+        return 1
     if not target.is_file() or target.suffix.lower() not in ('.dll', '.exe'):
         parser.error('--target に存在する .exe または .dll を指定してください。')
     command = ['dotnet', str(target)] if target.suffix.lower() == '.dll' else [str(target)]
-    environment = os.environ.copy()
-    environment['DOTNET_CLI_TELEMETRY_OPTOUT'] = '1'
     print(f'Step{options.step:02d} 確認対象: {target}', flush=True)
 
     def run(*args, input=None, ok=True):

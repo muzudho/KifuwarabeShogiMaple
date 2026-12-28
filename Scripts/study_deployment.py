@@ -10,15 +10,12 @@ import textwrap
 import uuid
 import xml.etree.ElementTree as ET
 from lesson_text import platform_text
+from lesson_configuration import ExportError, validate_project_name
 
 ROOT = Path(__file__).resolve().parents[1]
 LESSONS = ROOT / 'Lessons000_Basic'
 STATE = Path('studies/.starter-deployment.json')
 LOCK = '.starter-deploy.lock'
-
-
-class ExportError(Exception):
-    pass
 
 
 @dataclass
@@ -118,11 +115,38 @@ def xml_bytes(element):
     return platform_text(ET.tostring(element, encoding='utf-8') + b'\n', 'project.csproj')
 
 
-def validate_project_name(name):
-    if (not isinstance(name, str) or not re.fullmatch(r'[A-Za-z_][A-Za-z0-9_.-]*', name)
-            or name.endswith('.') or name.split('.')[0].upper() in
-            {'CON', 'PRN', 'AUX', 'NUL', *[f'COM{i}' for i in range(1, 10)], *[f'LPT{i}' for i in range(1, 10)]}):
-        raise ExportError('プロジェクト名は英字か_で始め、英数字・_・-・.だけを使用してください。予約名や末尾の.は使用できません。')
+def verification_instructions(step, *, directory=None, project=None, target=None, checker='studies/tools/Check-Exercise.py', source_starter=False):
+    project = project or f'studies/Step{step:02d}/Step{step:02d}.csproj'
+    target = target or f'studies/Step{step:02d}/bin/Release/net8.0/KifuwarabeStudy.Step{step:02d}.dll'
+    cd = "Set-Location -LiteralPath '" + ROOT.as_posix().replace("'", "''") + "'\n"
+    if source_starter:
+        preparation = '2. PowerShellまたはVisual Studioのターミナルで、配布元リポジトリーのルートへ移動します。\n3. ビルドに成功してから、判定コマンドを実行します。'
+        commands = f'```powershell\n{cd}dotnet build {project} -c Release\n```\n\n```powershell\npython {checker} --step {step} --target {target}\n```'
+    else:
+        preparation = '2. PowerShellまたはVisual Studioのターミナルで、次の２行を実行します。\n3. デプロイと同じ設定ファイルから対象Stepを探し、ビルドと判定を自動で行います。プロジェクトやDLLのパスを手で合わせる必要はありません。'
+        commands = f'```powershell\n{cd}python Scripts/Check-Exercise.py --config lesson-workspace.local.json --step {step}\n```\n\n設定ファイル名を変えている場合は、`--config`にそのファイルを指定します。設定内の相対パスは、設定ファイルがある場所を基準にします。ビルド構成はReleaseです。Debugを使う場合は`--configuration Debug`を追加します。\n\nDLLの場所は、ビルド後にMSBuildから取得します。対象フレームワーク名や出力先を変えても、ここにDLLのパスを書き直す必要はありません。ビルドに失敗した場合は判定を中止し、古いDLLを判定しません。'
+    return f'''## 実装後の判定
+
+1. Visual Studioで編集したファイルをすべて保存します。
+{preparation}
+
+{commands}
+
+自動判定は、必要な入力を自分のプログラムへ送り、出力を確認して終了します。**判定の前にdotnet runで手動起動する必要はありません。**
+
+| 表示 | 判定と次にすること |
+| --- | --- |
+| `PASS Step{step:02d}: 用意した確認例をすべて通過しました。` | この自動チェックは合格です。問題文の実装要件も確認できたら、次の課題へ進めます。 |
+| `FAIL Step{step:02d}: ...` | この自動チェックは不合格です。続く説明や実際の出力を読み、実装を直して、保存・ビルド・判定をやり直します。 |
+| `判定中止 Step{step:02d}: ...` またはビルドエラー | 動作の判定はしていません。設定やビルドエラーを直し、同じコマンドを実行します。 |
+| プロジェクトが見つからない | 設定ファイルの作業先・プロジェクト名と、指定した段階をデプロイ済みかを確認します。 |
+| 対象のDLLが見つからない | 段階番号、ビルド成功、プロジェクトの出力設定を確認します。 |
+
+PASSは用意した動作例を通過した意味です。すべての局面の正しさや、指定したメソッドを使ったかなど、実装の書き方を保証する判定ではありません。問題文の「実装要件（必須）」も自分のコードと照合してください。
+
+USIの段階を手動で起動した場合、画面が止まって見えてもコマンド入力を待っていることがあります。手動確認を終えるときはquitを入力します。自動判定では、この操作も判定ツールが行います。
+
+'''
 
 
 def make_solution_plan(step, solution_directory, project_name, previous=(), lessons=None, refresh=False):
@@ -422,11 +446,14 @@ def make_plan(step, destination, previous=(), lessons=None, project_name='Kifuwa
                 return '](' + resolved.as_posix() + (marker + fragment if marker else '') + ')'
             text = re.sub(r'\]\(([^)]+)\)', absolute_link, text)
             add(study / section / source.relative_to(starter.parent / section), text.encode('utf-8'), '問題文・ヒントの手元用コピー')
-    for name in ['Check-Exercise.py', 'growth_stage_checks.py', 'Test-Usi.py']:
+    for name in ['Check-Exercise.py', 'growth_stage_checks.py', 'Test-Usi.py',
+                 'lesson_workspace.py', 'lesson_configuration.py', 'lesson_check_workspace.py']:
         add(Path('studies/tools') / name, read_source(ROOT / 'Scripts' / name), '手元で使う動作確認ツール')
     body = f'''# Step{step:02d}：共通srcで復習する
 
 [問題文](exercises/README.md) ・ [ヒント](hints/README.md) ・ [学習一覧](../README.md)
+
+[実装し終わったら：ビルドして合否を確認する](#実装後の判定)
 
 ## タスク一覧から実装箇所へ移動する
 
@@ -457,13 +484,7 @@ TODOを残しておけば、実装して行が増えてもタスク一覧から�
 
 実装の実体はプロジェクト直下の `src/` にあります。このフォルダーの `Step{step:02d}.csproj` は、その段階に必要なsrcだけをリンクしています。`Entry.cs` はこの段階の入力と結果表示の入口です。リンクから編集した内容は共通srcにも反映されます。
 
-作業用プロジェクトのルートで実行します。
-
-```powershell
-dotnet build studies/Step{step:02d}/Step{step:02d}.csproj -c Release
-dotnet run --project studies/Step{step:02d}/Step{step:02d}.csproj -c Release --no-build
-python studies/tools/Check-Exercise.py --step {step} --target studies/Step{step:02d}/bin/Release/net8.0/KifuwarabeStudy.Step{step:02d}.dll
-```
+実装が終わったら、[実装後の判定](#実装後の判定)でビルドと自動チェックを行います。
 
 過去のコードの保存ではなく、今のsrcをこの段階の部品だけで動かす仕組みです。コピー内の資料リンクや事前準備コマンドは配布元リポジトリーを参照します。次の段階も同じ作業用ルートへデプロイしてください。
 
@@ -472,6 +493,16 @@ python studies/tools/Check-Exercise.py --step {step} --target studies/Step{step:
 '''
     if order.is_file():
         body = body.replace('[問題文](exercises/README.md)', '[実装する順番](implementation-order.md) ・ [問題文](exercises/README.md)', 1)
+    introduction = starter.parent / 'introduction.md'
+    if introduction.is_file():
+        opening = read_source(introduction).decode('utf-8-sig').strip()
+        body = body.replace('\n\n', '\n\n' + opening + '\n\n', 1)
+        overview = starter.parent / 'README.md'
+        if overview.is_file():
+            title = read_source(overview).decode('utf-8-sig').splitlines()[0]
+            if title.startswith(f'# Step{step:02d}：'):
+                body = title + '\n' + body.split('\n', 1)[1]
+    body = body.replace('## タスク一覧から実装箇所へ移動する', verification_instructions(step, directory=target) + '## タスク一覧から実装箇所へ移動する', 1)
     body += '\n'.join(f'- [{p.as_posix()}](../../src/{p.as_posix()})' for p in required) + '\n'
     add(study / 'README.md', body.encode('utf-8'), '復習用の案内')
     steps = sorted(set(steps + [step]))
@@ -511,18 +542,16 @@ python studies/tools/Check-Exercise.py --step {step} --target studies/Step{step:
 
 実装の実体は `src/` の１箇所です。[studiesの案内](studies/README.md)から、問題文・ヒント・段階ごとの復習用プロジェクトを開けます。`KifuwarabePractice.slnx` に本体と各段階の入口をまとめています。
 
-```powershell
-dotnet build KifuwarabePractice.csproj -c Release
-dotnet run --project KifuwarabePractice.csproj -c Release --no-build
-```
+実装後のビルドと判定は、上の「自動判定」の案内で、デプロイと同じ設定ファイルを指定して実行します。プロジェクトやDLLのパスを手で組み立てる必要はありません。
 
-本体はデプロイ済みの最も大きい段階で起動します。次の課題も配布元の `Scripts/Export-Starter.py` で同じ作業用ルートへデプロイします。自作srcは保持され、新しい部品と復習用の入口が増えます。未実装箇所は自分で埋めてください。
+本体はデプロイ済みの最も大きい段階で起動します。次の課題も配布元の `Scripts/Deploy-Starter.py` で同じ作業用ルートへデプロイします。自作srcは保持され、新しい部品と復習用の入口が増えます。未実装箇所は自分で埋めてください。
 
 `src/Program.cs` は全段階共用の短い起動入口です。段階ごとの起動処理は `studies/StepNN/Entry.cs` にあります。`studies/Active.props`、ソリューション、デプロイ管理JSONなどはツールが更新します。手で変更されていれば、上書きせず止まります。
 
 以前の独立した作業フォルダーから移す場合は、新しい作業先へ `--previous` で必要なsrcを引き継げます。元のProgram.csは起動構成が異なるため取り込みません。元のフォルダーやファイルは変更しません。
 '''
     readme = readme.replace('KifuwarabePractice', project_name)
+    readme = readme.replace('# 自分で作るきふわらべ\n', f'# 自分で作るきふわらべ\n\n[実装し終わったら：Step{active:02d}の自動判定](studies/Step{active:02d}/README.md#実装後の判定)\n')
     if not emit_solution:
         readme = readme.replace(f'`{project_name}.slnx`', '１つ上のフォルダーのソリューション')
     add('README.md', readme.encode('utf-8'), '作業用の案内')

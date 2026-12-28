@@ -29,7 +29,7 @@ class WorkspaceTests(unittest.TestCase):
         self.config.write_text(json.dumps(self.data), encoding='utf-8')
 
     def cli(self, *args, success=True):
-        process = subprocess.run([sys.executable, str(ROOT/'Scripts/Export-Starter.py'),
+        process = subprocess.run([sys.executable, str(ROOT/'Scripts/Deploy-Starter.py'),
                                   '--config', str(self.config), '--step', '1', *args],
                                  cwd=self.base, capture_output=True)
         self.assertEqual(process.returncode == 0, success, process.stderr.decode('utf-8', errors='replace'))
