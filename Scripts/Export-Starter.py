@@ -18,6 +18,7 @@ def main():
     parser.add_argument('--project-name', help='作成するプロジェクト名（--solution-directoryでは必須）')
     parser.add_argument('--previous', type=Path, action='append', default=None, help='以前の別の作業場所のsrcを取り込む場合。複数回指定できます。指定時は設定のprevious全体を置き換えます。')
     parser.add_argument('--apply', action='store_true', help='再確認してデプロイする（省略時は確認だけ）')
+    parser.add_argument('--refresh', action='store_true', help='指定段階の教材と必要なスケルトンを更新する。配布時から編集されたファイルは保持します。')
     args = parser.parse_args()
     if args.config is not None:
         if args.destination is not None:
@@ -39,13 +40,13 @@ def main():
     try:
         if args.config is not None:
             print(f'設定ファイル: {args.config.absolute()}')
-        plan = (make_solution_plan(args.step, args.solution_directory, args.project_name, args.previous)
-                if args.solution_directory is not None else make_plan(args.step, args.destination, args.previous))
+        plan = (make_solution_plan(args.step, args.solution_directory, args.project_name, args.previous, refresh=args.refresh)
+                if args.solution_directory is not None else make_plan(args.step, args.destination, args.previous, refresh=args.refresh))
         print(f'Step{plan.step:02d} デプロイ先: {plan.destination}')
         print(f'追加・管理更新: {len(plan.files)}ファイル。変更せず保持: {len(plan.kept)}ファイル。通常起動: Step{plan.active_step:02d}')
         print(f'別の作業場所から引き継ぐ部品: {plan.reused}ファイル。')
         for relative, origin in plan.origins.items():
-            action = '追加' if plan.expected[relative] is None else '管理更新'
+            action = '追加' if plan.expected[relative] is None else '更新'
             print(f'  {action} {relative.as_posix()} <- {origin}')
         for relative in plan.kept:
             print(f'  保持 {relative.as_posix()}')

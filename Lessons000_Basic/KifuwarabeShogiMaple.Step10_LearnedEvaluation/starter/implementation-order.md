@@ -1,0 +1,25 @@
+# Step10：実装する順番
+
+最初は下の **Step10-01** のファイルを開き、同じ番号の `TODO` を探してください。終わったら次の番号へ進みます。番号はこの段階の中での実装順で、ファイルやメソッドを改名する必要はありません。
+
+前段階の必要な部品は完成済みという前提です。`Program.cs` や段階別の `Entry.cs`、型・定数・フィールドの宣言は準備済みです。
+
+## 上から順に進める
+
+- [ ] **Step10-01** [Position.LearnedEvaluation.cs](src/Engine/Policy/Step10_LearnedEvaluation/Position.LearnedEvaluation.cs) — `PolicyFeatures`
+  局面と指し手から、モデルで使う特徴の名前を取り出す。
+
+- [ ] **Step10-02** [AvoidPolicy.cs](src/Engine/Policy/Step10_LearnedEvaluation/AvoidPolicy.cs) — `Load`
+  モデルファイルを読み、形式と数値を確認する。
+
+- [ ] **Step10-03** [AvoidPolicy.cs](src/Engine/Policy/Step10_LearnedEvaluation/AvoidPolicy.cs) — `Probabilities`
+  特徴の重みから候補ごとの確率を求める。
+
+- [ ] **Step10-04** [AvoidPolicy.cs](src/Engine/Policy/Step10_LearnedEvaluation/AvoidPolicy.cs) — `Penalties`
+  確率を候補の減点へ変換する。
+
+## 確認するタイミング
+
+１つ書いたらビルドして、書き間違いや型のエラーを確認します。途中は、まだ書いていないメソッドを呼ぶと `NotImplementedException` で止まります。１つ書くたびにプログラム全体が動くという意味ではありません。
+
+この一覧が終わったら、この段階のREADMEにある実行と動作確認へ進みます。道具の名前を忘れたら [ヒント一覧](../hints/README.md)、作る動作を確認したいときは [問題文](../exercises/README.md) を開いてください。

@@ -83,6 +83,25 @@ python studies/tools/Check-Exercise.py --step 1 --target studies/Step01/bin/Rele
 
 各段階は、その時点で必要な共通srcだけを使います。過去のコードの保存ではなく、今のコードを小さな部品構成で動かす仕組みです。PASSは用意した動作例を通過した意味で、完全性の保証ではありません。
 
+## 実装の始め方
+
+各段階のREADMEから `implementation-order.md` を開き、`Step01-01` のような番号順に進めます。実装するメソッドの `TODO` に同じ番号が付いています。例えばStep01は、`ResignPolicy.ChooseMove` → `ResignUsiProgram.ChooseMove` → `HandleCommand` → `Run` の順です。１つ書くたびにビルドし、段階全体を書き終えたら動作確認します。途中の未実装メソッドで止まることはあります。
+
+## 同じ段階の教材を新版へ更新する
+
+配布元リポジトリーで、更新したい段階だけ指定します。
+
+```powershell
+python Scripts/Export-Starter.py --config lesson-workspace.local.json --step 1 --refresh
+python Scripts/Export-Starter.py --config lesson-workspace.local.json --step 1 --refresh --apply
+```
+
+Step01の問題文・ヒント・実装手順・起動用ファイルと、必要なスケルトンや確認ツールを確認します。配布時の内容から変更されていないファイルだけを、新しい配布内容に差し替えます。自作コードや書き込んだメモは保持します。更新も従来のStepフォルダー内で行うため、旧版のStepフォルダーが増えることはありません。
+
+Step02以降の教材を追加・削除する操作ではありません。必要な共通srcには前段階の部品が含まれる場合があります。共有部品も、編集してあれば保持します。別の段階のstudiesフォルダー、ビルド出力、自作ファイルを削除しません。自作コードを消して最初からやり直す操作とも異なります。
+
+初回デプロイ時に記録したハッシュで判別するため、一度配布内容を編集してあれば、`--refresh` でも自動で上書きしません。保持されたファイルは一覧に表示されます。内容を見比べながら取り込んでください。
+
 ## 保持するファイルと管理ファイル
 
 自作ソース、各段階のEntry.cs・プロジェクト・問題文・ヒントなどは、一度追加した後は保持します。同じ段階の再実行で初期スケルトンへ戻りません。

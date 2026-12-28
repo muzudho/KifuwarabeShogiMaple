@@ -1,5 +1,7 @@
 # Step02：空の盤を表示する
 
+[実装する順番](../starter/implementation-order.md)：**Step02-01** から番号順に進めます。
+
 ## 事前準備：共通srcへこの段階を追加する
 
 配布元リポジトリーのルートで実行します。作業先はリポジトリー直下の `lesson-workspace.local.json` に設定します。[設定例](../../../Configs/lesson-workspace.example.json)をコピーして編集できます。全段階で同じ設定を指定します。プロジェクトフォルダーはスクリプトが作ります。
@@ -17,6 +19,24 @@ python Scripts/Export-Starter.py --step 2 --config lesson-workspace.local.json -
 自作の `src/` を保持して、新しい部品と `studies/Step02/` を追加します。復習用プロジェクトは共通srcへのリンクです。管理下でない既存プロジェクトや異なる内容の同名ファイルには上書きしません。[安全なデプロイと以前の実装の引き継ぎ](../../../docs/StarterExport.md)を参照してください。
 
 ソリューションフォルダーの `.slnx` を開き、プロジェクト内の `studies/Step02/README.md` から始めます。元のリポジトリーのstarterを直接編集する方法も使えます。
+
+## 再挑戦：教材を新しい版に更新する
+
+同じ段階にもう一度取り組むとき、配布元の教材が更新されていれば、配布元リポジトリーのルートで次を実行します。まず更新内容を確認します。
+
+```powershell
+python Scripts/Export-Starter.py --config lesson-workspace.local.json --step 2 --refresh
+```
+
+表示を確認してから、`--apply` を付けて反映します。
+
+```powershell
+python Scripts/Export-Starter.py --config lesson-workspace.local.json --step 2 --refresh --apply
+```
+
+配布時から編集していない問題文・ヒント・スケルトンなどを、同じStepフォルダー内で新版に差し替えます。自分で書いたコードやメモは保持します。古いStepフォルダーを丸ごと削除する必要はありません。
+
+**この操作は、自作コードを初期化して最初からやり直す操作ではありません。** 編集済みのファイルは保持されるため、新版と見比べながら取り組んでください。更新後は「実装する順番」の最初の番号から進めます。[更新と保持の詳しい説明](../../../docs/StarterExport.md)も参照してください。
 
 ## この段階の目標
 

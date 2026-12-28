@@ -3,7 +3,7 @@ internal static class InitialBoard
 {
     public static Board Create()
     {
-        // TODO: 課題文・ヒントと、同じ名前の解答例を参照して実装します。
+        // TODO[Step03-01]: 空の盤に、平手初期局面の駒を配置する。
         throw new System.NotImplementedException("Step03: Create を実装してください。");
     }
 }

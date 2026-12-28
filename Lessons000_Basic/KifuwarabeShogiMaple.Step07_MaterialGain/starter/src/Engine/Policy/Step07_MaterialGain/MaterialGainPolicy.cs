@@ -3,13 +3,13 @@ internal sealed class MaterialGainPolicy : RandomMovePolicy
 {
     public MaterialGainPolicy(Position position) : base(position)
     {
-        // TODO: 課題文・ヒントと、同じ名前の解答例を参照して実装します。
+        // TODO[Step07-04]: 前段階の方策に必要な初期化をつなぐ。
         throw new System.NotImplementedException("Step07: MaterialGainPolicy を実装してください。");
     }
 
     protected override IEnumerable<Move> Candidates()
     {
-        // TODO: 課題文・ヒントと、同じ名前の解答例を参照して実装します。
+        // TODO[Step07-05]: 合法手を駒得で比べ、有望な候補を返す。
         throw new System.NotImplementedException("Step07: Candidates を実装してください。");
     }
 }

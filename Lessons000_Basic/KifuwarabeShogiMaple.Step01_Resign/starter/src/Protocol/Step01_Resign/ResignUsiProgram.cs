@@ -5,19 +5,19 @@ internal class ResignUsiProgram
 
     protected virtual string ChooseMove()
     {
-        // TODO: 課題文・ヒントと、同じ名前の解答例を参照して実装します。
+        // TODO[Step01-02]: 投了の方策に指し手を問い合わせる。
         throw new System.NotImplementedException("Step01: ChooseMove を実装してください。");
     }
 
     public void Run()
     {
-        // TODO: 課題文・ヒントと、同じ名前の解答例を参照して実装します。
+        // TODO[Step01-04]: 標準入力を１行ずつ読み、HandleCommandに渡す。
         throw new System.NotImplementedException("Step01: Run を実装してください。");
     }
 
     protected virtual bool HandleCommand(string[] words)
     {
-        // TODO: 課題文・ヒントと、同じ名前の解答例を参照して実装します。
+        // TODO[Step01-03]: usi・isready・go・quitへの返事と、続行するかどうかを決める。
         throw new System.NotImplementedException("Step01: HandleCommand を実装してください。");
     }
 }

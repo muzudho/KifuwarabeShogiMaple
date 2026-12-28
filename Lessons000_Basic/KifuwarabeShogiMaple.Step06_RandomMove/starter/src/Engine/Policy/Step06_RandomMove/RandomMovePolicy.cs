@@ -4,19 +4,19 @@ internal class RandomMovePolicy : ResignPolicy
     protected readonly Position position;
     public RandomMovePolicy(Position position)
     {
-        // TODO: 課題文・ヒントと、同じ名前の解答例を参照して実装します。
+        // TODO[Step06-01]: 乱数の準備をする。
         throw new System.NotImplementedException("Step06: RandomMovePolicy を実装してください。");
     }
 
     protected virtual IEnumerable<Move> Candidates()
     {
-        // TODO: 課題文・ヒントと、同じ名前の解答例を参照して実装します。
+        // TODO[Step06-02]: 現在の局面から合法手を集める。
         throw new System.NotImplementedException("Step06: Candidates を実装してください。");
     }
 
     public override string ChooseMove()
     {
-        // TODO: 課題文・ヒントと、同じ名前の解答例を参照して実装します。
+        // TODO[Step06-03]: 候補からランダムに選び、候補がなければ投了する。
         throw new System.NotImplementedException("Step06: ChooseMove を実装してください。");
     }
 }

@@ -3,73 +3,73 @@ internal sealed partial class Position
 {
     private IEnumerable<Move> LegalMoves(bool allowDrops = true)
     {
-        // TODO: 課題文・ヒントと、同じ名前の解答例を参照して実装します。
+        // TODO[Step05-22]: 準備した判定をまとめ、合法手を列挙する。打ち歩詰めの確認では自分自身も呼ぶ。
         throw new System.NotImplementedException("Step05: LegalMoves を実装してください。");
     }
 
     private bool PawnInFile(int file)
     {
-        // TODO: 課題文・ヒントと、同じ名前の解答例を参照して実装します。
+        // TODO[Step05-19]: 同じ筋に自分の歩があるかを調べる。
         throw new System.NotImplementedException("Step05: PawnInFile を実装してください。");
     }
 
     private Position Apply(Move move)
     {
-        // TODO: 課題文・ヒントと、同じ名前の解答例を参照して実装します。
+        // TODO[Step05-20]: １手進めた新しい局面を作る。
         throw new System.NotImplementedException("Step05: Apply を実装してください。");
     }
 
     private bool InCheck(bool side)
     {
-        // TODO: 課題文・ヒントと、同じ名前の解答例を参照して実装します。
+        // TODO[Step05-21]: 玉が相手の駒に狙われているかを調べる。
         throw new System.NotImplementedException("Step05: InCheck を実装してください。");
     }
 
     private bool CanReach(Piece piece, int from, int to)
     {
-        // TODO: 課題文・ヒントと、同じ名前の解答例を参照して実装します。
+        // TODO[Step05-18]: 駒の動きとPathClearを使い、移動先に届くかを調べる。
         throw new System.NotImplementedException("Step05: CanReach を実装してください。");
     }
 
     private bool PathClear(int from, int to, int dx, int dy)
     {
-        // TODO: 課題文・ヒントと、同じ名前の解答例を参照して実装します。
+        // TODO[Step05-17]: 飛び道具の途中に駒がないかを調べる。
         throw new System.NotImplementedException("Step05: PathClear を実装してください。");
     }
 
     private int FarRank(int square)
     {
-        // TODO: 課題文・ヒントと、同じ名前の解答例を参照して実装します。
+        // TODO[Step05-08]: 手番側から見た、相手陣側からの段数を求める。
         throw new System.NotImplementedException("Step05: FarRank を実装してください。");
     }
 
     private static int Side(bool black)
     {
-        // TODO: 課題文・ヒントと、同じ名前の解答例を参照して実装します。
+        // TODO[Step05-04]: 先手・後手を持ち駒配列の添字に変換する。
         throw new System.NotImplementedException("Step05: Side を実装してください。");
     }
 
     private static bool DeadRank(PieceKind kind, int distance)
     {
-        // TODO: 課題文・ヒントと、同じ名前の解答例を参照して実装します。
+        // TODO[Step05-09]: そこに置くと動けなくなる駒かを調べる。
         throw new System.NotImplementedException("Step05: DeadRank を実装してください。");
     }
 
     private static PieceKind ReadPiece(char symbol)
     {
-        // TODO: 課題文・ヒントと、同じ名前の解答例を参照して実装します。
+        // TODO[Step05-05]: 駒の文字を駒の種類に変換する。
         throw new System.NotImplementedException("Step05: ReadPiece を実装してください。");
     }
 
     private static PieceKind Promoted(PieceKind kind)
     {
-        // TODO: 課題文・ヒントと、同じ名前の解答例を参照して実装します。
+        // TODO[Step05-06]: 成る前の種類から成駒の種類を求める。
         throw new System.NotImplementedException("Step05: Promoted を実装してください。");
     }
 
     private static PieceKind Unpromoted(PieceKind kind)
     {
-        // TODO: 課題文・ヒントと、同じ名前の解答例を参照して実装します。
+        // TODO[Step05-07]: 成駒を元の種類に戻す。
         throw new System.NotImplementedException("Step05: Unpromoted を実装してください。");
     }
 }

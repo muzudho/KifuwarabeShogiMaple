@@ -3,7 +3,7 @@ internal sealed partial class Position
 {
     public static Position FromCommand(string[] words, bool trackRepetitions)
     {
-        // TODO: 課題文・ヒントと、同じ名前の解答例を参照して実装します。
+        // TODO[Step08-04]: 指し手列を進めながら、局面と王手の履歴を記録する。
         throw new System.NotImplementedException("Step08: FromCommand を実装してください。");
     }
 
@@ -11,7 +11,7 @@ internal sealed partial class Position
     {
         get
         {
-            // TODO: 課題文・ヒントと、同じ名前の解答例を参照して実装します。
+            // TODO[Step08-01]: 盤・持ち駒・手番を比較用の文字列にする。
             throw new System.NotImplementedException("Step08: ResearchKey を実装してください。");
         }
     }
@@ -23,7 +23,7 @@ internal sealed partial class Position
     {
         get
         {
-            // TODO: 課題文・ヒントと、同じ名前の解答例を参照して実装します。
+            // TODO[Step08-02]: 保持した履歴を読み取り用に返す。
             throw new System.NotImplementedException("Step08: RepetitionHistory を実装してください。");
         }
     }
@@ -31,7 +31,7 @@ internal sealed partial class Position
     // 次の局面を追加した時点で同一局面が４回にならないことを確かめる。
     internal static bool IsBeforeFourfold(IReadOnlyDictionary<string, int> history, string key, string? attackKey = null, string? replyKey = null)
     {
-        // TODO: 課題文・ヒントと、同じ名前の解答例を参照して実装します。
+        // TODO[Step08-03]: 同じ局面が４回目にならないかを確認する。
         throw new System.NotImplementedException("Step08: IsBeforeFourfold を実装してください。");
     }
 }

@@ -6,7 +6,7 @@ internal sealed partial class Position
     {
         get
         {
-            // TODO: 課題文・ヒントと、同じ名前の解答例を参照して実装します。
+            // TODO[Step07-02]: 手番側の駒得評価を外へ公開する。
             throw new System.NotImplementedException("Step07: ResearchEvaluation を実装してください。");
         }
     }
@@ -14,13 +14,13 @@ internal sealed partial class Position
     // 子局面を評価せず、手の捕獲・成り情報だけで順序を決める。
     internal int ResearchOrderScore(Move move)
     {
-        // TODO: 課題文・ヒントと、同じ名前の解答例を参照して実装します。
+        // TODO[Step07-03]: １手進めた後の点数を求める。
         throw new System.NotImplementedException("Step07: ResearchOrderScore を実装してください。");
     }
 
     private int Material(bool own)
     {
-        // TODO: 課題文・ヒントと、同じ名前の解答例を参照して実装します。
+        // TODO[Step07-01]: 指定した側から見た駒の損得を点数にする。
         throw new System.NotImplementedException("Step07: Material を実装してください。");
     }
 }

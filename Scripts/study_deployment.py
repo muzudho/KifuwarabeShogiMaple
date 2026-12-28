@@ -100,7 +100,7 @@ def validate_project_name(name):
         raise ExportError('プロジェクト名は英字か_で始め、英数字・_・-・.だけを使用してください。予約名や末尾の.は使用できません。')
 
 
-def make_solution_plan(step, solution_directory, project_name, previous=(), lessons=None):
+def make_solution_plan(step, solution_directory, project_name, previous=(), lessons=None, refresh=False):
     """Stage project files and a lossless registration in the solution folder."""
     validate_project_name(project_name)
     root = destination_path(solution_directory)
@@ -127,7 +127,7 @@ def make_solution_plan(step, solution_directory, project_name, previous=(), less
         if solution.tag != 'Solution':
             raise ExportError('登録先はSolutionをルートとする.slnxである必要があります。')
     project = make_plan(step, root / project_name, previous, lessons,
-                        project_name=project_name, emit_solution=False)
+                        project_name=project_name, emit_solution=False, refresh=refresh)
     prefix = Path(project_name)
     files = {prefix / p: data for p, data in project.files.items()}
     expected = {prefix / p: data for p, data in project.expected.items()}
@@ -156,6 +156,9 @@ def make_solution_plan(step, solution_directory, project_name, previous=(), less
     state = json.loads(project.files.get(STATE, project.expected[STATE]))
     for number in state['steps']:
         register(folder, 'File', f'{project_name}/studies/Step{number:02d}/README.md')
+        order_path = f'{project_name}/studies/Step{number:02d}/implementation-order.md'
+        if Path(order_path) in expected:
+            register(folder, 'File', order_path)
         register(folder, 'Project', f'{project_name}/studies/Step{number:02d}/Step{number:02d}.csproj')
     relative = solution_path.relative_to(root)
     expected[relative] = before
@@ -182,7 +185,7 @@ def study_entry(program):
             '    public static void Run(string[] args)\n    {\n' + body + '\n    }\n}\n').encode('utf-8')
 
 
-def make_plan(step, destination, previous=(), lessons=None, project_name='KifuwarabePractice', emit_solution=True):
+def make_plan(step, destination, previous=(), lessons=None, project_name='KifuwarabePractice', emit_solution=True, refresh=False):
     validate_project_name(project_name)
     lessons = Path(lessons or LESSONS).resolve()
     target = destination_path(destination)
@@ -260,8 +263,9 @@ def make_plan(step, destination, previous=(), lessons=None, project_name='Kifuwa
         if old is not None and mode == 'preserve':
             if imported and current != data:
                 raise ExportError(f'既存の実装と --previous の内容が異なります。上書きしません: {relative}')
-            kept.append(relative)
-            return
+            if not refresh or digest(current) != old['sha256']:
+                kept.append(relative)
+                return
         if old is None and current is not None and current != data:
             raise ExportError(f'同じ場所に別の内容のファイルがあります。上書きせず中止します: {relative}')
         if current != data:
@@ -326,6 +330,12 @@ def make_plan(step, destination, previous=(), lessons=None, project_name='Kifuwa
                 add(relative, read_source(source), str(source))
                 ET.SubElement(items, 'None', Include='../../' + relative.as_posix(), Link=relative.as_posix(), TargetPath=relative.as_posix(), CopyToOutputDirectory='PreserveNewest')
     add(study / f'Step{step:02d}.csproj', xml_bytes(study_project), '必要な共通srcだけをリンクする復習用プロジェクト')
+    order = starter / 'implementation-order.md'
+    if order.is_file():
+        text = read_source(order).decode('utf-8-sig')
+        text = text.replace('](src/', '](../../src/')
+        text = text.replace('](../hints/', '](hints/').replace('](../exercises/', '](exercises/')
+        add(study / 'implementation-order.md', text.encode('utf-8'), '番号順に実装する手順')
     for section in ['exercises', 'hints']:
         for source in sorted((starter.parent / section).glob('*.md')):
             text = read_source(source).decode('utf-8-sig')
@@ -361,6 +371,8 @@ python studies/tools/Check-Exercise.py --step {step} --target studies/Step{step:
 ## この段階で使う共通ソース
 
 '''
+    if order.is_file():
+        body = body.replace('[問題文](exercises/README.md)', '[実装する順番](implementation-order.md) ・ [問題文](exercises/README.md)', 1)
     body += '\n'.join(f'- [{p.as_posix()}](../../src/{p.as_posix()})' for p in required) + '\n'
     add(study / 'README.md', body.encode('utf-8'), '復習用の案内')
     steps = sorted(set(steps + [step]))
@@ -385,6 +397,8 @@ python studies/tools/Check-Exercise.py --step {step} --target studies/Step{step:
     for number in steps:
         folder = ET.SubElement(solution, 'Folder', Name=f'/studies/Step{number:02d}/')
         ET.SubElement(folder, 'File', Path=f'studies/Step{number:02d}/README.md')
+        if f'studies/Step{number:02d}/implementation-order.md' in records:
+            ET.SubElement(folder, 'File', Path=f'studies/Step{number:02d}/implementation-order.md')
         ET.SubElement(folder, 'Project', Path=f'studies/Step{number:02d}/Step{number:02d}.csproj')
     if emit_solution:
         add(project_name + '.slnx', xml_bytes(solution), '本体と復習用の入口をまとめるソリューション', 'managed')

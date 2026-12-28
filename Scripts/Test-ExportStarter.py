@@ -48,6 +48,44 @@ class ExportTests(unittest.TestCase):
     def snapshot(self):
         return {p.relative_to(self.destination): p.read_bytes() for p in self.destination.rglob('*') if p.is_file()}
 
+    def test_refresh_updates_only_unedited_template_files(self):
+        self.deploy(1)
+        own = self.first/'src/Shared.cs'
+        own.write_bytes(b'class Shared { /* revised skeleton */ }')
+        (self.first/'implementation-order.md').write_text('# Order\n[Shared](src/Shared.cs)\n', encoding='utf-8')
+        plan=exporter.make_plan(1,self.destination,lessons=self.lessons,refresh=True)
+        self.assertEqual((self.destination/'src/Shared.cs').read_bytes(),b'class Shared { }')
+        exporter.apply_plan(plan)
+        self.assertEqual((self.destination/'src/Shared.cs').read_bytes(),own.read_bytes())
+        self.assertIn('../../src/Shared.cs',(self.destination/'studies/Step01/implementation-order.md').read_text(encoding='utf-8'))
+        self.assertFalse(exporter.make_plan(1,self.destination,lessons=self.lessons,refresh=True).files)
+
+    def test_refresh_keeps_learner_source_and_notes(self):
+        self.deploy(1)
+        source=self.destination/'src/Shared.cs';source.write_bytes(b'class Shared { /* learner work */ }')
+        notes=self.destination/'studies/Step01/README.md';notes.write_bytes(b'my notes')
+        (self.first/'src/Shared.cs').write_bytes(b'class Shared { /* new skeleton */ }')
+        exporter.apply_plan(exporter.make_plan(1,self.destination,lessons=self.lessons,refresh=True))
+        self.assertEqual(source.read_bytes(),b'class Shared { /* learner work */ }')
+        self.assertEqual(notes.read_bytes(),b'my notes')
+
+    def test_refresh_one_step_leaves_other_study_unchanged(self):
+        self.deploy(1);self.deploy(2)
+        other=self.destination/'studies/Step02'
+        before={p:p.read_bytes() for p in other.rglob('*') if p.is_file()}
+        (self.first/'src/Shared.cs').write_bytes(b'class Shared { /* new skeleton */ }')
+        exporter.apply_plan(exporter.make_plan(1,self.destination,lessons=self.lessons,refresh=True))
+        self.assertEqual(before,{p:p.read_bytes() for p in other.rglob('*') if p.is_file()})
+        state=json.loads((self.destination/exporter.STATE).read_bytes())
+        self.assertEqual(state['steps'],[1,2])
+        self.assertIn('Step02/Entry.cs',(self.destination/'studies/Active.props').read_text())
+
+    def test_normal_deploy_does_not_refresh_old_skeleton(self):
+        self.deploy(1)
+        (self.first/'src/Shared.cs').write_bytes(b'class Shared { /* new skeleton */ }')
+        self.deploy(1)
+        self.assertEqual((self.destination/'src/Shared.cs').read_bytes(),b'class Shared { }')
+
     def test_preview_creates_nothing(self):
         self.plan()
         self.assertFalse(self.destination.parent.exists())

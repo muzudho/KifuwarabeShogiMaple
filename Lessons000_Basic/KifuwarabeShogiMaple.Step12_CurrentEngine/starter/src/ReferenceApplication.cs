@@ -5,7 +5,7 @@ internal static class ReferenceApplication
 {
     public static void Run(string[] args)
     {
-        // TODO: 課題文・ヒントと、同じ名前の解答例を参照して実装します。
+        // TODO[Step12-02]: 通常の起動でUSIへ進む入口をつなぐ。
         throw new System.NotImplementedException("Step12: Run を実装してください。");
     }
 }

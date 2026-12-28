@@ -3,7 +3,7 @@ internal class ResignPolicy
 {
     public virtual string ChooseMove()
     {
-        // TODO: 課題文・ヒントと、同じ名前の解答例を参照して実装します。
+        // TODO[Step01-01]: 投了を表す文字列を返す。最初はこの１メソッドから。
         throw new System.NotImplementedException("Step01: ChooseMove を実装してください。");
     }
 }

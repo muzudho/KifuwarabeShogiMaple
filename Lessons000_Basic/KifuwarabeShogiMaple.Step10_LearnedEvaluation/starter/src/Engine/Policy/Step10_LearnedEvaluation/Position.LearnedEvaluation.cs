@@ -5,7 +5,7 @@ internal sealed partial class Position
 
     public string[] PolicyFeatures(Move move)
     {
-        // TODO: 課題文・ヒントと、同じ名前の解答例を参照して実装します。
+        // TODO[Step10-01]: 局面と指し手から、モデルで使う特徴の名前を取り出す。
         throw new System.NotImplementedException("Step10: PolicyFeatures を実装してください。");
     }
 }

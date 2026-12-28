@@ -1,0 +1,31 @@
+# Step07：実装する順番
+
+最初は下の **Step07-01** のファイルを開き、同じ番号の `TODO` を探してください。終わったら次の番号へ進みます。番号はこの段階の中での実装順で、ファイルやメソッドを改名する必要はありません。
+
+前段階の必要な部品は完成済みという前提です。`Program.cs` や段階別の `Entry.cs`、型・定数・フィールドの宣言は準備済みです。
+
+## 上から順に進める
+
+- [ ] **Step07-01** [Position.Material.cs](src/Engine/Policy/Step07_MaterialGain/Position.Material.cs) — `Material`
+  指定した側から見た駒の損得を点数にする。
+
+- [ ] **Step07-02** [Position.Material.cs](src/Engine/Policy/Step07_MaterialGain/Position.Material.cs) — `ResearchEvaluation`
+  手番側の駒得評価を外へ公開する。
+
+- [ ] **Step07-03** [Position.Material.cs](src/Engine/Policy/Step07_MaterialGain/Position.Material.cs) — `ResearchOrderScore`
+  １手進めた後の点数を求める。
+
+- [ ] **Step07-04** [MaterialGainPolicy.cs](src/Engine/Policy/Step07_MaterialGain/MaterialGainPolicy.cs) — `MaterialGainPolicy`
+  前段階の方策に必要な初期化をつなぐ。
+
+- [ ] **Step07-05** [MaterialGainPolicy.cs](src/Engine/Policy/Step07_MaterialGain/MaterialGainPolicy.cs) — `Candidates`
+  合法手を駒得で比べ、有望な候補を返す。
+
+- [ ] **Step07-06** [MaterialGainUsiProgram.cs](src/Protocol/Step07_MaterialGain/MaterialGainUsiProgram.cs) — `ChooseMove`
+  ランダム方策の代わりに駒得方策へ問い合わせる。
+
+## 確認するタイミング
+
+１つ書いたらビルドして、書き間違いや型のエラーを確認します。途中は、まだ書いていないメソッドを呼ぶと `NotImplementedException` で止まります。１つ書くたびにプログラム全体が動くという意味ではありません。
+
+この一覧が終わったら、この段階のREADMEにある実行と動作確認へ進みます。道具の名前を忘れたら [ヒント一覧](../hints/README.md)、作る動作を確認したいときは [問題文](../exercises/README.md) を開いてください。

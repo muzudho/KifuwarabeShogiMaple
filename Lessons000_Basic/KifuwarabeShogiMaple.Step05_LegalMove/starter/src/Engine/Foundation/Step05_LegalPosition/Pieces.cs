@@ -30,7 +30,7 @@ internal readonly record struct Piece(PieceKind Kind, bool Black)
     {
         get
         {
-            // TODO: 課題文・ヒントと、同じ名前の解答例を参照して実装します。
+            // TODO[Step05-01]: 空マスと駒を区別する。
             throw new System.NotImplementedException("Step05: Exists を実装してください。");
         }
     }
@@ -47,13 +47,13 @@ internal readonly record struct Move(int From, int To, PieceKind Drop = PieceKin
 {
     private static string Square(int index)
     {
-        // TODO: 課題文・ヒントと、同じ名前の解答例を参照して実装します。
+        // TODO[Step05-02]: 配列の位置をUSIのマス表記に変換する。
         throw new System.NotImplementedException("Step05: Square を実装してください。");
     }
 
     public string ToUsi()
     {
-        // TODO: 課題文・ヒントと、同じ名前の解答例を参照して実装します。
+        // TODO[Step05-03]: 指し手をUSIの文字列にする。
         throw new System.NotImplementedException("Step05: ToUsi を実装してください。");
     }
 }

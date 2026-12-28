@@ -4,7 +4,7 @@ internal sealed class Board
     private readonly string[] squares = new string[81];
     public Board()
     {
-        // TODO: 課題文・ヒントと、同じ名前の解答例を参照して実装します。
+        // TODO[Step02-01]: 81マスを空の状態で用意する。
         throw new System.NotImplementedException("Step02: Board を実装してください。");
     }
 
@@ -12,20 +12,20 @@ internal sealed class Board
     {
         get
         {
-            // TODO: 課題文・ヒントと、同じ名前の解答例を参照して実装します。
+            // TODO[Step02-03]: Indexを使ってマスの内容を読む。
             throw new System.NotImplementedException("Step02: this[...].get を実装してください。");
         }
 
         set
         {
-            // TODO: 課題文・ヒントと、同じ名前の解答例を参照して実装します。
+            // TODO[Step02-04]: Indexを使ってマスの内容を書き換える。
             throw new System.NotImplementedException("Step02: this[...].set を実装してください。");
         }
     }
 
     private static int Index(int file, int rank)
     {
-        // TODO: 課題文・ヒントと、同じ名前の解答例を参照して実装します。
+        // TODO[Step02-02]: 筋と段を配列の位置に変換する。
         throw new System.NotImplementedException("Step02: Index を実装してください。");
     }
 }

@@ -1,0 +1,88 @@
+"""Generate numbered starter guidance from the reviewed implementation sequence."""
+import argparse
+import json
+from pathlib import Path
+import re
+
+ROOT = Path(__file__).resolve().parents[1]
+LESSONS = ROOT / 'Lessons000_Basic'
+TODO = re.compile(r'(?m)^(\s*)// TODO(?:\[[^\]]+\])?:[^\n]*\n(\s*throw new System.NotImplementedException\("Step(\d+): (.+?) を実装してください。"\);)')
+
+
+def main():
+    parser = argparse.ArgumentParser(description='教材の実装順番号と案内を更新します。学習者の作業先は編集しません。')
+    parser.add_argument('--check', action='store_true', help='変更せず、生成結果との一致を確認する')
+    options = parser.parse_args()
+    sequence = json.loads((LESSONS/'implementation-order.json').read_text(encoding='utf-8'))
+    changed = []
+
+    def write(path, text):
+        old = path.read_text(encoding='utf-8-sig') if path.is_file() else None
+        if old != text:
+            changed.append(path.relative_to(ROOT).as_posix())
+            if not options.check:
+                path.write_text(text, encoding='utf-8')
+
+    for number in range(1, 13):
+        lesson, = LESSONS.glob(f'KifuwarabeShogiMaple.Step{number:02d}_*')
+        starter = lesson/'starter'
+        entries = sequence[str(number)]
+        mapping = {(e['file'], e['member']): (f'Step{number:02d}-{i:02d}', e['goal'])
+                   for i, e in enumerate(entries, 1)}
+        assert len(mapping) == len(entries), ('Duplicate member', number)
+        found = set()
+        for source in sorted((starter/'src').rglob('*.cs')):
+            relative = source.relative_to(starter/'src').as_posix()
+            text = source.read_text(encoding='utf-8-sig')
+
+            def annotate(match):
+                assert int(match[3]) == number
+                key = (relative, match[4])
+                assert key in mapping, ('Missing order', number, key)
+                assert key not in found, ('Duplicate stub', number, key)
+                found.add(key)
+                label, goal = mapping[key]
+                return match[1] + f'// TODO[{label}]: {goal}' + '\n' + match[2]
+
+            updated = TODO.sub(annotate, text)
+            if updated != text:
+                write(source, updated)
+        assert found == set(mapping), ('Stale order', number, set(mapping)-found)
+        guide = f'''# Step{number:02d}：実装する順番
+
+最初は下の **Step{number:02d}-01** のファイルを開き、同じ番号の `TODO` を探してください。終わったら次の番号へ進みます。番号はこの段階の中での実装順で、ファイルやメソッドを改名する必要はありません。
+
+前段階の必要な部品は完成済みという前提です。`Program.cs` や段階別の `Entry.cs`、型・定数・フィールドの宣言は準備済みです。
+
+## 上から順に進める
+
+'''
+        for i, entry in enumerate(entries, 1):
+            label = f'Step{number:02d}-{i:02d}'
+            guide += f"- [ ] **{label}** [{Path(entry['file']).name}](src/{entry['file']}) — `{entry['member']}`\n  {entry['goal']}\n\n"
+        guide += '''## 確認するタイミング
+
+１つ書いたらビルドして、書き間違いや型のエラーを確認します。途中は、まだ書いていないメソッドを呼ぶと `NotImplementedException` で止まります。１つ書くたびにプログラム全体が動くという意味ではありません。
+
+この一覧が終わったら、この段階のREADMEにある実行と動作確認へ進みます。道具の名前を忘れたら [ヒント一覧](../hints/README.md)、作る動作を確認したいときは [問題文](../exercises/README.md) を開いてください。
+'''
+        write(starter/'implementation-order.md', guide)
+        for path, link in [(starter/'README.md', 'implementation-order.md'),
+                           (lesson/'README.md', 'starter/implementation-order.md'),
+                           (lesson/'exercises/README.md', '../starter/implementation-order.md')]:
+            text = path.read_text(encoding='utf-8-sig')
+            marker = '[実装する順番]('
+            if marker not in text:
+                at = text.index('\n') + 1
+                text = text[:at] + f'\n[実装する順番]({link})：**Step{number:02d}-01** から番号順に進めます。\n' + text[at:]
+                write(path, text)
+    if options.check and changed:
+        print('FAIL: generated guidance differs:\n' + '\n'.join(changed))
+        return 1
+    print(f'PASS: 12 stages, {sum(len(v) for v in sequence.values())} numbered implementation tasks; {len(changed)} files updated.' if not options.check
+          else 'PASS: all implementation numbers and guides match the reviewed sequence.')
+    return 0
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

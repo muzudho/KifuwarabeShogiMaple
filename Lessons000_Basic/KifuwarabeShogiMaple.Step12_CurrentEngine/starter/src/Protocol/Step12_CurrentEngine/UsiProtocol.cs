@@ -4,7 +4,7 @@ internal static class UsiProtocol
 {
     public static void Run()
     {
-        // TODO: 課題文・ヒントと、同じ名前の解答例を参照して実装します。
+        // TODO[Step12-01]: これまでの機能を、USIの入力・オプション・探索開始につなぐ。
         throw new System.NotImplementedException("Step12: Run を実装してください。");
     }
 }

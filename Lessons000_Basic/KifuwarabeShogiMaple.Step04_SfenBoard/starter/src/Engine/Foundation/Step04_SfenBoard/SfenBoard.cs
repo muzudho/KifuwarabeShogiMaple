@@ -4,7 +4,7 @@ internal static class SfenBoard
 {
     public static Board Read(string placement)
     {
-        // TODO: 課題文・ヒントと、同じ名前の解答例を参照して実装します。
+        // TODO[Step04-01]: SFENの盤面文字列を読み、盤のマスに駒を配置する。
         throw new System.NotImplementedException("Step04: Read を実装してください。");
     }
 }

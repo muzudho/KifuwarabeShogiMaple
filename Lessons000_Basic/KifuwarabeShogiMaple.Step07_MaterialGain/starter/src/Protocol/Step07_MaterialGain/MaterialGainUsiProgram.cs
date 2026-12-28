@@ -5,7 +5,7 @@ internal sealed class MaterialGainUsiProgram : RandomMoveUsiProgram
 
     protected override string ChooseMove()
     {
-        // TODO: 課題文・ヒントと、同じ名前の解答例を参照して実装します。
+        // TODO[Step07-06]: ランダム方策の代わりに駒得方策へ問い合わせる。
         throw new System.NotImplementedException("Step07: ChooseMove を実装してください。");
     }
 }

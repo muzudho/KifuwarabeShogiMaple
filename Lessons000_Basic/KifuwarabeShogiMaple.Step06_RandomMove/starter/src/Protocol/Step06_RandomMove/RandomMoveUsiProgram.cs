@@ -6,13 +6,13 @@ internal class RandomMoveUsiProgram : ResignUsiProgram
 
     protected override string ChooseMove()
     {
-        // TODO: 課題文・ヒントと、同じ名前の解答例を参照して実装します。
+        // TODO[Step06-04]: 現在の局面をランダム方策へ渡す。
         throw new System.NotImplementedException("Step06: ChooseMove を実装してください。");
     }
 
     protected override bool HandleCommand(string[] words)
     {
-        // TODO: 課題文・ヒントと、同じ名前の解答例を参照して実装します。
+        // TODO[Step06-05]: positionを受け取り、それ以外はStep01の処理へ渡す。
         throw new System.NotImplementedException("Step06: HandleCommand を実装してください。");
     }
 }

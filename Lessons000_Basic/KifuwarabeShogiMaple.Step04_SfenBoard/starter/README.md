@@ -1,5 +1,7 @@
 # Step04：自分で書くためのstarter
 
+[実装する順番](implementation-order.md)：**Step04-01** から番号順に進めます。
+
 [課題文](../exercises/README.md) ・ [ヒント](../hints/README.md) ・ [解答例](../solutions/README.md)
 
 フォルダー、クラス、継承関係、メソッドの引数・戻り値をお手本とそろえた、実際に編集するためのプロジェクトです。`src/Program.cs` は起動と結果表示の準備として記入済みです。型・定数・フィールドの宣言も記入済みで、`TODO` と `NotImplementedException` の箇所を実装します。

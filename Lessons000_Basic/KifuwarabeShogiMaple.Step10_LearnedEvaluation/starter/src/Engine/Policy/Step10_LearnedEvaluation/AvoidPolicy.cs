@@ -10,19 +10,19 @@ internal sealed class AvoidPolicy
 
     public static AvoidPolicy Load(string path)
     {
-        // TODO: 課題文・ヒントと、同じ名前の解答例を参照して実装します。
+        // TODO[Step10-02]: モデルファイルを読み、形式と数値を確認する。
         throw new System.NotImplementedException("Step10: Load を実装してください。");
     }
 
     public Dictionary<Move, double> Probabilities(Position position, IReadOnlyList<Move> moves)
     {
-        // TODO: 課題文・ヒントと、同じ名前の解答例を参照して実装します。
+        // TODO[Step10-03]: 特徴の重みから候補ごとの確率を求める。
         throw new System.NotImplementedException("Step10: Probabilities を実装してください。");
     }
 
     public Dictionary<Move, int> Penalties(Position position, IReadOnlyList<Move> moves)
     {
-        // TODO: 課題文・ヒントと、同じ名前の解答例を参照して実装します。
+        // TODO[Step10-04]: 確率を候補の減点へ変換する。
         throw new System.NotImplementedException("Step10: Penalties を実装してください。");
     }
 }

@@ -3,7 +3,7 @@ internal static class BoardText
 {
     public static void Print(Board board)
     {
-        // TODO: 課題文・ヒントと、同じ名前の解答例を参照して実装します。
+        // TODO[Step02-05]: できあがった盤の81マスを文字で表示する。
         throw new System.NotImplementedException("Step02: Print を実装してください。");
     }
 }

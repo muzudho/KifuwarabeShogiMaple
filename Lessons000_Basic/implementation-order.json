@@ -1,0 +1,421 @@
+{
+  "1": [
+    {
+      "file": "Engine/Policy/Step01_Resign/ResignPolicy.cs",
+      "member": "ChooseMove",
+      "goal": "投了を表す文字列を返す。最初はこの１メソッドから。"
+    },
+    {
+      "file": "Protocol/Step01_Resign/ResignUsiProgram.cs",
+      "member": "ChooseMove",
+      "goal": "投了の方策に指し手を問い合わせる。"
+    },
+    {
+      "file": "Protocol/Step01_Resign/ResignUsiProgram.cs",
+      "member": "HandleCommand",
+      "goal": "usi・isready・go・quitへの返事と、続行するかどうかを決める。"
+    },
+    {
+      "file": "Protocol/Step01_Resign/ResignUsiProgram.cs",
+      "member": "Run",
+      "goal": "標準入力を１行ずつ読み、HandleCommandに渡す。"
+    }
+  ],
+  "2": [
+    {
+      "file": "Engine/Foundation/Step02_EmptyBoard/Board.cs",
+      "member": "Board",
+      "goal": "81マスを空の状態で用意する。"
+    },
+    {
+      "file": "Engine/Foundation/Step02_EmptyBoard/Board.cs",
+      "member": "Index",
+      "goal": "筋と段を配列の位置に変換する。"
+    },
+    {
+      "file": "Engine/Foundation/Step02_EmptyBoard/Board.cs",
+      "member": "this[...].get",
+      "goal": "Indexを使ってマスの内容を読む。"
+    },
+    {
+      "file": "Engine/Foundation/Step02_EmptyBoard/Board.cs",
+      "member": "this[...].set",
+      "goal": "Indexを使ってマスの内容を書き換える。"
+    },
+    {
+      "file": "Development/Examples/BoardText.cs",
+      "member": "Print",
+      "goal": "できあがった盤の81マスを文字で表示する。"
+    }
+  ],
+  "3": [
+    {
+      "file": "Engine/Foundation/Step03_InitialPosition/InitialBoard.cs",
+      "member": "Create",
+      "goal": "空の盤に、平手初期局面の駒を配置する。"
+    }
+  ],
+  "4": [
+    {
+      "file": "Engine/Foundation/Step04_SfenBoard/SfenBoard.cs",
+      "member": "Read",
+      "goal": "SFENの盤面文字列を読み、盤のマスに駒を配置する。"
+    }
+  ],
+  "5": [
+    {
+      "file": "Engine/Foundation/Step05_LegalPosition/Pieces.cs",
+      "member": "Exists",
+      "goal": "空マスと駒を区別する。"
+    },
+    {
+      "file": "Engine/Foundation/Step05_LegalPosition/Pieces.cs",
+      "member": "Square",
+      "goal": "配列の位置をUSIのマス表記に変換する。"
+    },
+    {
+      "file": "Engine/Foundation/Step05_LegalPosition/Pieces.cs",
+      "member": "ToUsi",
+      "goal": "指し手をUSIの文字列にする。"
+    },
+    {
+      "file": "Engine/Foundation/Step05_LegalPosition/Position.LegalMoves.cs",
+      "member": "Side",
+      "goal": "先手・後手を持ち駒配列の添字に変換する。"
+    },
+    {
+      "file": "Engine/Foundation/Step05_LegalPosition/Position.LegalMoves.cs",
+      "member": "ReadPiece",
+      "goal": "駒の文字を駒の種類に変換する。"
+    },
+    {
+      "file": "Engine/Foundation/Step05_LegalPosition/Position.LegalMoves.cs",
+      "member": "Promoted",
+      "goal": "成る前の種類から成駒の種類を求める。"
+    },
+    {
+      "file": "Engine/Foundation/Step05_LegalPosition/Position.LegalMoves.cs",
+      "member": "Unpromoted",
+      "goal": "成駒を元の種類に戻す。"
+    },
+    {
+      "file": "Engine/Foundation/Step05_LegalPosition/Position.LegalMoves.cs",
+      "member": "FarRank",
+      "goal": "手番側から見た、相手陣側からの段数を求める。"
+    },
+    {
+      "file": "Engine/Foundation/Step05_LegalPosition/Position.LegalMoves.cs",
+      "member": "DeadRank",
+      "goal": "そこに置くと動けなくなる駒かを調べる。"
+    },
+    {
+      "file": "Engine/Foundation/Step05_LegalPosition/Position.cs",
+      "member": "Position",
+      "goal": "盤・持ち駒・手番を保持する。"
+    },
+    {
+      "file": "Engine/Foundation/Step05_LegalPosition/Position.cs",
+      "member": "BlackToMove",
+      "goal": "先手番かどうかを返す。"
+    },
+    {
+      "file": "Engine/Foundation/Step05_LegalPosition/Position.cs",
+      "member": "ReadBoard",
+      "goal": "文字で表した盤をPieceの配列へ変換する。"
+    },
+    {
+      "file": "Engine/Foundation/Step05_LegalPosition/Position.cs",
+      "member": "Start",
+      "goal": "平手初期局面を作る。"
+    },
+    {
+      "file": "Engine/Foundation/Step05_LegalPosition/Position.cs",
+      "member": "ReadSfen",
+      "goal": "盤・手番・持ち駒を読んで局面を作る。"
+    },
+    {
+      "file": "Engine/Foundation/Step05_LegalPosition/Position.cs",
+      "member": "ReadCommandStart",
+      "goal": "startposとsfenを読み分け、続きの入力位置も返す。"
+    },
+    {
+      "file": "Engine/Foundation/Step05_LegalPosition/Position.TimeLimit.cs",
+      "member": "CheckSearchTime",
+      "goal": "期限が設定されている場合の時間切れを確認する。"
+    },
+    {
+      "file": "Engine/Foundation/Step05_LegalPosition/Position.LegalMoves.cs",
+      "member": "PathClear",
+      "goal": "飛び道具の途中に駒がないかを調べる。"
+    },
+    {
+      "file": "Engine/Foundation/Step05_LegalPosition/Position.LegalMoves.cs",
+      "member": "CanReach",
+      "goal": "駒の動きとPathClearを使い、移動先に届くかを調べる。"
+    },
+    {
+      "file": "Engine/Foundation/Step05_LegalPosition/Position.LegalMoves.cs",
+      "member": "PawnInFile",
+      "goal": "同じ筋に自分の歩があるかを調べる。"
+    },
+    {
+      "file": "Engine/Foundation/Step05_LegalPosition/Position.LegalMoves.cs",
+      "member": "Apply",
+      "goal": "１手進めた新しい局面を作る。"
+    },
+    {
+      "file": "Engine/Foundation/Step05_LegalPosition/Position.LegalMoves.cs",
+      "member": "InCheck",
+      "goal": "玉が相手の駒に狙われているかを調べる。"
+    },
+    {
+      "file": "Engine/Foundation/Step05_LegalPosition/Position.LegalMoves.cs",
+      "member": "LegalMoves",
+      "goal": "準備した判定をまとめ、合法手を列挙する。打ち歩詰めの確認では自分自身も呼ぶ。"
+    },
+    {
+      "file": "Engine/Foundation/Step05_LegalPosition/Position.cs",
+      "member": "AllLegalMoves",
+      "goal": "合法手の一覧を外へ公開する。"
+    },
+    {
+      "file": "Engine/Foundation/Step05_LegalPosition/Position.cs",
+      "member": "After",
+      "goal": "１手進める処理を外へ公開する。"
+    },
+    {
+      "file": "Engine/Foundation/Step05_LegalPosition/Position.cs",
+      "member": "ResearchInCheck",
+      "goal": "手番側の玉が王手されているかを外へ公開する。"
+    },
+    {
+      "file": "Engine/Foundation/Step05_LegalPosition/Position.cs",
+      "member": "FindLegalMove",
+      "goal": "USI文字列に合う合法手を探す。"
+    },
+    {
+      "file": "Engine/Foundation/Step05_LegalPosition/Position.cs",
+      "member": "FromCommand",
+      "goal": "入力された初期局面と指し手列から、現在の局面を作る。"
+    }
+  ],
+  "6": [
+    {
+      "file": "Engine/Policy/Step06_RandomMove/RandomMovePolicy.cs",
+      "member": "RandomMovePolicy",
+      "goal": "乱数の準備をする。"
+    },
+    {
+      "file": "Engine/Policy/Step06_RandomMove/RandomMovePolicy.cs",
+      "member": "Candidates",
+      "goal": "現在の局面から合法手を集める。"
+    },
+    {
+      "file": "Engine/Policy/Step06_RandomMove/RandomMovePolicy.cs",
+      "member": "ChooseMove",
+      "goal": "候補からランダムに選び、候補がなければ投了する。"
+    },
+    {
+      "file": "Protocol/Step06_RandomMove/RandomMoveUsiProgram.cs",
+      "member": "ChooseMove",
+      "goal": "現在の局面をランダム方策へ渡す。"
+    },
+    {
+      "file": "Protocol/Step06_RandomMove/RandomMoveUsiProgram.cs",
+      "member": "HandleCommand",
+      "goal": "positionを受け取り、それ以外はStep01の処理へ渡す。"
+    }
+  ],
+  "7": [
+    {
+      "file": "Engine/Policy/Step07_MaterialGain/Position.Material.cs",
+      "member": "Material",
+      "goal": "指定した側から見た駒の損得を点数にする。"
+    },
+    {
+      "file": "Engine/Policy/Step07_MaterialGain/Position.Material.cs",
+      "member": "ResearchEvaluation",
+      "goal": "手番側の駒得評価を外へ公開する。"
+    },
+    {
+      "file": "Engine/Policy/Step07_MaterialGain/Position.Material.cs",
+      "member": "ResearchOrderScore",
+      "goal": "１手進めた後の点数を求める。"
+    },
+    {
+      "file": "Engine/Policy/Step07_MaterialGain/MaterialGainPolicy.cs",
+      "member": "MaterialGainPolicy",
+      "goal": "前段階の方策に必要な初期化をつなぐ。"
+    },
+    {
+      "file": "Engine/Policy/Step07_MaterialGain/MaterialGainPolicy.cs",
+      "member": "Candidates",
+      "goal": "合法手を駒得で比べ、有望な候補を返す。"
+    },
+    {
+      "file": "Protocol/Step07_MaterialGain/MaterialGainUsiProgram.cs",
+      "member": "ChooseMove",
+      "goal": "ランダム方策の代わりに駒得方策へ問い合わせる。"
+    }
+  ],
+  "8": [
+    {
+      "file": "Engine/Foundation/Step08_RepetitionHistory/Position.History.cs",
+      "member": "ResearchKey",
+      "goal": "盤・持ち駒・手番を比較用の文字列にする。"
+    },
+    {
+      "file": "Engine/Foundation/Step08_RepetitionHistory/Position.History.cs",
+      "member": "RepetitionHistory",
+      "goal": "保持した履歴を読み取り用に返す。"
+    },
+    {
+      "file": "Engine/Foundation/Step08_RepetitionHistory/Position.History.cs",
+      "member": "IsBeforeFourfold",
+      "goal": "同じ局面が４回目にならないかを確認する。"
+    },
+    {
+      "file": "Engine/Foundation/Step08_RepetitionHistory/Position.History.cs",
+      "member": "FromCommand",
+      "goal": "指し手列を進めながら、局面と王手の履歴を記録する。"
+    }
+  ],
+  "9": [
+    {
+      "file": "Engine/Policy/Step09_PracticeOptions/BeginnerStrategies.cs",
+      "member": "Enabled",
+      "goal": "練習用の方策が有効かを調べる。"
+    },
+    {
+      "file": "Engine/Policy/Step09_PracticeOptions/BeginnerStrategies.cs",
+      "member": "All",
+      "goal": "まとめて使う設定を作る。"
+    },
+    {
+      "file": "Engine/Policy/Step09_PracticeOptions/BeginnerStrategies.cs",
+      "member": "ExchangePieceRank",
+      "goal": "駒の交換を比べるための順位を決める。"
+    },
+    {
+      "file": "Engine/Policy/Step09_PracticeOptions/BeginnerStrategies.cs",
+      "member": "Prefer",
+      "goal": "条件に合う候補を優先する。候補を全部なくさない。"
+    },
+    {
+      "file": "Engine/Policy/Step09_PracticeOptions/BeginnerStrategies.cs",
+      "member": "IsQuietCornerLanceMove",
+      "goal": "取る手ではない端の香車の移動を見分ける。"
+    },
+    {
+      "file": "Engine/Policy/Step09_PracticeOptions/BeginnerStrategies.cs",
+      "member": "CentralPawnsAdvanced",
+      "goal": "中央付近の歩が進んだ数を調べる。"
+    },
+    {
+      "file": "Engine/Policy/Step09_PracticeOptions/BeginnerStrategies.cs",
+      "member": "IsInitialCentralPawnPush",
+      "goal": "初期位置付近の歩を突く手を見分ける。"
+    },
+    {
+      "file": "Engine/Policy/Step09_PracticeOptions/BeginnerStrategies.cs",
+      "member": "CanCaptureImmediately",
+      "goal": "移動先の駒を次の１手で合法に取れるかを調べる。"
+    },
+    {
+      "file": "Engine/Policy/Step09_PracticeOptions/BeginnerStrategies.cs",
+      "member": "KnightHasUsefulUnpromotedAttack",
+      "goal": "桂馬を成らずに残す意味があるかを調べる。"
+    },
+    {
+      "file": "Engine/Policy/Step09_PracticeOptions/BeginnerStrategies.cs",
+      "member": "FilterPromotionChoices",
+      "goal": "同じ移動先で、成る手・成らない手を比べる。"
+    },
+    {
+      "file": "Engine/Policy/Step09_PracticeOptions/BeginnerStrategies.cs",
+      "member": "IsLosingCapture",
+      "goal": "取り返されると損になる交換かを調べる。"
+    },
+    {
+      "file": "Engine/Policy/Step09_PracticeOptions/BeginnerStrategies.cs",
+      "member": "AllowsImmediateMajorCapture",
+      "goal": "１手進めた後に大駒を取られるかを調べる。"
+    },
+    {
+      "file": "Engine/Policy/Step09_PracticeOptions/BeginnerStrategies.cs",
+      "member": "IsProtectedPawnExchange",
+      "goal": "歩を取られても安全に取り返せる交換かを調べる。"
+    },
+    {
+      "file": "Engine/Policy/Step09_PracticeOptions/BeginnerStrategies.cs",
+      "member": "IsImmediateMate",
+      "goal": "１手で詰む候補かを調べる。"
+    },
+    {
+      "file": "Engine/Policy/Step09_PracticeOptions/BeginnerStrategies.cs",
+      "member": "BeginnerCandidates",
+      "goal": "ここまでの判定と設定を組み合わせて候補を絞る。"
+    },
+    {
+      "file": "Engine/Policy/Step09_PracticeOptions/BeginnerStrategies.cs",
+      "member": "PracticeCandidates",
+      "goal": "即詰みの確認を先に行うかを含めて方策をまとめる。"
+    }
+  ],
+  "10": [
+    {
+      "file": "Engine/Policy/Step10_LearnedEvaluation/Position.LearnedEvaluation.cs",
+      "member": "PolicyFeatures",
+      "goal": "局面と指し手から、モデルで使う特徴の名前を取り出す。"
+    },
+    {
+      "file": "Engine/Policy/Step10_LearnedEvaluation/AvoidPolicy.cs",
+      "member": "Load",
+      "goal": "モデルファイルを読み、形式と数値を確認する。"
+    },
+    {
+      "file": "Engine/Policy/Step10_LearnedEvaluation/AvoidPolicy.cs",
+      "member": "Probabilities",
+      "goal": "特徴の重みから候補ごとの確率を求める。"
+    },
+    {
+      "file": "Engine/Policy/Step10_LearnedEvaluation/AvoidPolicy.cs",
+      "member": "Penalties",
+      "goal": "確率を候補の減点へ変換する。"
+    }
+  ],
+  "11": [
+    {
+      "file": "Engine/Policy/Step11_Search/Position.Search.cs",
+      "member": "PerpetualCheckLossMoves",
+      "goal": "履歴を使い、連続王手の反則につながる候補を調べる。"
+    },
+    {
+      "file": "Engine/Policy/Step11_Search/Position.Search.cs",
+      "member": "RootMoves",
+      "goal": "反則を避ける設定に応じ、探索する最初の候補を決める。"
+    },
+    {
+      "file": "Engine/Policy/Step11_Search/Position.Search.cs",
+      "member": "ReviewBishopExchange",
+      "goal": "角交換と取り返しまで比べ直す処理を用意する。"
+    },
+    {
+      "file": "Engine/Policy/Step11_Search/Position.Search.cs",
+      "member": "BestMove",
+      "goal": "時間管理・評価・履歴・候補の比較をまとめ、指し手を選ぶ。長いのでお手本のまとまりごとに進める。"
+    }
+  ],
+  "12": [
+    {
+      "file": "Protocol/Step12_CurrentEngine/UsiProtocol.cs",
+      "member": "Run",
+      "goal": "これまでの機能を、USIの入力・オプション・探索開始につなぐ。"
+    },
+    {
+      "file": "ReferenceApplication.cs",
+      "member": "Run",
+      "goal": "通常の起動でUSIへ進む入口をつなぐ。"
+    }
+  ]
+}
