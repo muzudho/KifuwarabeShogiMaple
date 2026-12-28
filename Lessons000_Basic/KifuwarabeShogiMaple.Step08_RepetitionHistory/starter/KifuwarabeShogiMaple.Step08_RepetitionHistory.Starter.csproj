@@ -24,4 +24,9 @@
       <LessonHint>true</LessonHint>
     </Compile>
   </ItemGroup>
+  <ItemGroup>
+    <Compile Include="../docs/*.cs" Link="docs/%(Filename)%(Extension)">
+      <LessonSpec>true</LessonSpec>
+    </Compile>
+  </ItemGroup>
 </Project>

@@ -4,6 +4,6 @@
 
 ## Step03-01：Create
 
-- [TODO[Step03-01]-[01]：盤の作り始め方で迷ったら](Step03-01-Hint01.cs)
-- [TODO[Step03-01]-[02]：先手・後手の配置で迷ったら](Step03-01-Hint02.cs)
+- [TODO[Step03-01]-[02]：盤の作り始め方で迷ったら](Step03-01-Hint01.cs)
+- [TODO[Step03-01]-[03]：先手・後手の配置で迷ったら](Step03-01-Hint02.cs)
 

@@ -16,7 +16,7 @@ def todo_id(stage, task):
 
 
 def task_token(stage, task, subtask=0):
-    """Keep item IDs stable; 00 is the task, 01 onward are its hints."""
+    """Keep item IDs stable; 00 is implementation, 01 is spec, 02 onward are hints."""
     if type(subtask) is not int or subtask < 0:
         raise ValueError('Subtask numbers must be nonnegative integers.')
     suffix = '00' if subtask == 0 else format_number(subtask)
@@ -25,3 +25,12 @@ def task_token(stage, task, subtask=0):
 
 def hint_filename(stage, task, hint):
     return f'{todo_id(stage, task)}-Hint{format_number(hint)}.cs'
+
+
+def spec_filename(stage, task):
+    return f'{todo_id(stage, task)}-Spec.cs'
+
+
+def hint_task_token(stage, task, hint):
+    format_number(hint)  # Hint numbers start at 1; sub-number 01 is reserved for specs.
+    return task_token(stage, task, hint + 1)

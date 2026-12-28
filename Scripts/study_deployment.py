@@ -89,6 +89,13 @@ def validate_hint_source(data):
         raise ExportError('ヒント専用C#のregionが閉じていません。')
 
 
+def validate_spec_source(data):
+    for line in data.decode('utf-8-sig').splitlines():
+        value = line.strip()
+        if value and not value.startswith('//'):
+            raise ExportError('必読の仕様専用C#には、折りたたまないコメントだけを置けます。')
+
+
 def safe_relative(value):
     path = Path(value)
     if path.is_absolute() or not path.parts or '..' in path.parts or ':' in str(path):
@@ -293,6 +300,7 @@ def make_plan(step, destination, previous=(), lessons=None, project_name='Kifuwa
 
     required = []
     hint_sources = []
+    spec_sources = []
     reused = 0
     program = None
     for item in tree.findall('.//Compile'):
@@ -305,7 +313,17 @@ def make_plan(step, destination, previous=(), lessons=None, project_name='Kifuwa
         for source in matches:
             check_plain_path(source)
             source = source.resolve()
-            if item.findtext('LessonHint') == 'true':
+            is_hint = item.findtext('LessonHint') == 'true'
+            is_spec = item.findtext('LessonSpec') == 'true'
+            if is_hint and is_spec:
+                raise ExportError('同じCompile項目を仕様とヒントの両方にはできません。')
+            if is_spec:
+                if source.parent != (starter.parent / 'docs').resolve() or source.suffix != '.cs':
+                    raise ExportError(f'仕様専用C#の場所が不正です: {source}')
+                validate_spec_source(read_source(source))
+                spec_sources.append(source)
+                continue
+            if is_hint:
                 if source.parent != (starter.parent / 'hints/tasks').resolve() or source.suffix != '.cs':
                     raise ExportError(f'ヒント専用C#の場所が不正です: {source}')
                 validate_hint_source(read_source(source))
@@ -349,6 +367,17 @@ def make_plan(step, destination, previous=(), lessons=None, project_name='Kifuwa
         ET.SubElement(items, 'Compile', Include='hints/tasks/*.cs')
         for source in hint_sources:
             add(study / 'hints/tasks' / source.name, read_source(source), 'コメントだけのヒント専用C#')
+    if spec_sources:
+        spec_folder = Path(f'studies/docs/Step{step:02d}')
+        ET.SubElement(items, 'Compile', Include=f'../docs/Step{step:02d}/*.cs', Link='docs/%(Filename)%(Extension)')
+        for source in spec_sources:
+            add(spec_folder / source.name, read_source(source), '必読の仕様専用C#')
+        for source in sorted((starter.parent / 'docs').glob('*.md')):
+            add(spec_folder / source.name, read_source(source), '仕様書の案内・プロトコル定義')
+        spec_steps = sorted({name.split('/')[2] for name in records if name.startswith('studies/docs/Step')})
+        spec_index = '# 仕様書（実装前に必ず読む）\n\nタスク一覧のサブ番号[01]が各項目の仕様です。該当する段階の一覧からも開けます。\n\n'
+        spec_index += '\n'.join(f'- [{name}]({name}/README.md)' for name in spec_steps) + '\n'
+        add('studies/docs/README.md', spec_index.encode('utf-8'), '必読仕様の段階別一覧', 'managed')
     data_folder = starter / 'ExampleData'
     if data_folder.exists():
         for source in sorted(data_folder.rglob('*')):
@@ -363,6 +392,7 @@ def make_plan(step, destination, previous=(), lessons=None, project_name='Kifuwa
         text = read_source(order).decode('utf-8-sig')
         text = text.replace('](src/', '](../../src/')
         text = text.replace('](../hints/', '](hints/').replace('](../exercises/', '](exercises/')
+        text = text.replace('](../docs/', f'](../docs/Step{step:02d}/')
         add(study / 'implementation-order.md', text.encode('utf-8'), '番号順に実装する手順')
     for section in ['exercises', 'hints']:
         for source in sorted((starter.parent / section).rglob('*.md')):
@@ -373,6 +403,10 @@ def make_plan(step, destination, previous=(), lessons=None, project_name='Kifuwa
                     return match.group(0)
                 path, marker, fragment = link.partition('#')
                 resolved = (source.parent / path).resolve()
+                if resolved.is_relative_to(starter.parent / 'docs'):
+                    document_target = study / section / source.relative_to(starter.parent / section)
+                    deployed_spec = Path(f'studies/docs/Step{step:02d}') / resolved.relative_to(starter.parent / 'docs')
+                    return '](' + Path(os.path.relpath(deployed_spec, document_target.parent)).as_posix() + (marker + fragment if marker else '') + ')'
                 if any(resolved.is_relative_to(starter.parent / section) for section in ['exercises', 'hints']):
                     return match.group(0)
                 return '](' + resolved.as_posix() + (marker + fragment if marker else '') + ')'
@@ -389,9 +423,11 @@ def make_plan(step, destination, previous=(), lessons=None, project_name='Kifuwa
 1. Visual Studioの **［表示］→［タスク一覧］** を開きます。標準のショートカットは **Ctrl+\\ を押してから T** です。
 2. 表示対象を選ぶ欄があれば **［コメント］** を選び、**［説明］列を昇順**に並べます。
 3. タスク一覧の検索欄に **`Step{step:02d}-`** と入力し、この段階のTODOに絞ります。
-4. 項目番号は `Step{step:02d}-01` のまま、本体は `TODO[Step{step:02d}-01]-[00]`、ヒントは同じ項目番号の `[01]`、`[02]` です。上から順にダブルクリックすると、そのコメントのコード位置へ移動します。
+4. 項目番号は `Step{step:02d}-01` のまま、`[00]` が実装、`[01]` が必読の仕様、`[02]` 以降が任意のヒントです。項目を選んだら、コードを書く前に必ず `[01]` の仕様を開いてください。
 
-本体は **■ 実装：**、ヒントは **・ ヒント：** が目印です。
+本体は **■ 実装：**、必読の仕様は **■ 仕様：**、任意のヒントは **・ ヒント：** が目印です。
+
+仕様は入力・戻り値・出力文字列・守る条件を定める文書で、折りたたみ用のregionには隠していません。タスク一覧の仕様行をダブルクリックすると仕様専用ファイルが開きます。[この段階の仕様一覧](../docs/Step{step:02d}/README.md)・[仕様書全体](../docs/README.md)からも開けます。
 
 ヒント行は困り事の見出しだけです。ダブルクリックすると、対応するヒント専用のC#ファイルが開きます。実装ファイルにはヒント本文を置きません。本文は `#region ヒント本文` の中にあり、折りたたまれている場合は必要なときに展開します。開いたときの折りたたみ状態はVisual Studioの設定や保存状態に依存します。[項目別ヒント一覧](hints/tasks/README.md) からも開けます。
 
@@ -440,6 +476,7 @@ python studies/tools/Check-Exercise.py --step {step} --target studies/Step{step:
     ET.SubElement(items, 'Compile', Include='src/**/*.cs')
     ET.SubElement(items, 'Compile', Include='$(StudyEntryPath)')
     ET.SubElement(items, 'Compile', Include='studies/Step*/hints/tasks/*.cs')
+    ET.SubElement(items, 'Compile', Include='studies/docs/Step*/*.cs')
     ET.SubElement(items, 'None', Update='ExampleData/**/*', CopyToOutputDirectory='PreserveNewest')
     project_file = project_name + '.csproj'
     add(project_file, xml_bytes(root_project), '１つのsrcをビルドする本体プロジェクト', 'managed')

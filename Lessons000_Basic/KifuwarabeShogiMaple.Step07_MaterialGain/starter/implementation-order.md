@@ -2,9 +2,11 @@
 
 最初は下の **Step07-01** のファイルを開き、同じ番号の `TODO` を探してください。終わったら次の番号へ進みます。番号はこの段階の中での実装順で、ファイルやメソッドを改名する必要はありません。
 
-タスク一覧では `TODO[Step07-01]-[00]` が本体、同じ項目番号の `[01]` 以降がヒントです。「説明」列を昇順にすると本体→ヒント→次の本体と並びます。実装ファイルには本体のTODOだけを置き、本文はヒント専用のコメントだけのC#ファイルに分けています。
+タスク一覧では `TODO[Step07-01]-[00]` が実装、同じ項目番号の `[01]` が必読の仕様、`[02]` 以降が任意のヒントです。「説明」列を昇順にすると実装→仕様→ヒント→次の実装と並びます。項目を選んだら、コードを書く前に必ず仕様を開いてください。
 
-本体は **■ 実装：**、ヒントは **・ ヒント：** が目印です。
+本体は **■ 実装：**、必読の仕様は **■ 仕様：**、任意のヒントは **・ ヒント：** が目印です。
+
+仕様には入力・戻り値・出力文字列・守る条件を記載し、折りたたみ用のregionには隠していません。[仕様一覧](../docs/README.md)からも開けます。
 
 タスク一覧のヒント行には困り事の見出しだけが出ます。ダブルクリックすると、対応するヒント専用ファイルが開きます。本文は `#region ヒント本文` にまとめてあり、折りたたまれている場合は必要なときだけ展開します。開いたときの折りたたみ状態はVisual Studioの設定や保存状態に依存します。[項目別ヒント一覧](../hints/tasks/README.md) からも開けます。
 
@@ -15,20 +17,32 @@
 - [ ] **Step07-01** [Position.Material.cs](src/Engine/Policy/Step07_MaterialGain/Position.Material.cs) — `Material`
   指定した側から見た駒の損得を点数にする。
 
+  **実装前に必ず読む：** [仕様](../docs/Step07-01-Spec.cs)
+
 - [ ] **Step07-02** [Position.Material.cs](src/Engine/Policy/Step07_MaterialGain/Position.Material.cs) — `ResearchEvaluation`
   手番側の駒得評価を外へ公開する。
+
+  **実装前に必ず読む：** [仕様](../docs/Step07-02-Spec.cs)
 
 - [ ] **Step07-03** [Position.Material.cs](src/Engine/Policy/Step07_MaterialGain/Position.Material.cs) — `ResearchOrderScore`
   捕獲する駒と成りの情報から、候補の並べ替え用の点数を求める。
 
+  **実装前に必ず読む：** [仕様](../docs/Step07-03-Spec.cs)
+
 - [ ] **Step07-04** [MaterialGainPolicy.cs](src/Engine/Policy/Step07_MaterialGain/MaterialGainPolicy.cs) — `MaterialGainPolicy`
   前段階の方策に必要な初期化をつなぐ。
+
+  **実装前に必ず読む：** [仕様](../docs/Step07-04-Spec.cs)
 
 - [ ] **Step07-05** [MaterialGainPolicy.cs](src/Engine/Policy/Step07_MaterialGain/MaterialGainPolicy.cs) — `Candidates`
   合法手を駒得で比べ、有望な候補を返す。
 
+  **実装前に必ず読む：** [仕様](../docs/Step07-05-Spec.cs)
+
 - [ ] **Step07-06** [MaterialGainUsiProgram.cs](src/Protocol/Step07_MaterialGain/MaterialGainUsiProgram.cs) — `ChooseMove`
   ランダム方策の代わりに駒得方策へ問い合わせる。
+
+  **実装前に必ず読む：** [仕様](../docs/Step07-06-Spec.cs)
 
 ## 確認するタイミング
 

@@ -2,9 +2,11 @@
 
 最初は下の **Step10-01** のファイルを開き、同じ番号の `TODO` を探してください。終わったら次の番号へ進みます。番号はこの段階の中での実装順で、ファイルやメソッドを改名する必要はありません。
 
-タスク一覧では `TODO[Step10-01]-[00]` が本体、同じ項目番号の `[01]` 以降がヒントです。「説明」列を昇順にすると本体→ヒント→次の本体と並びます。実装ファイルには本体のTODOだけを置き、本文はヒント専用のコメントだけのC#ファイルに分けています。
+タスク一覧では `TODO[Step10-01]-[00]` が実装、同じ項目番号の `[01]` が必読の仕様、`[02]` 以降が任意のヒントです。「説明」列を昇順にすると実装→仕様→ヒント→次の実装と並びます。項目を選んだら、コードを書く前に必ず仕様を開いてください。
 
-本体は **■ 実装：**、ヒントは **・ ヒント：** が目印です。
+本体は **■ 実装：**、必読の仕様は **■ 仕様：**、任意のヒントは **・ ヒント：** が目印です。
+
+仕様には入力・戻り値・出力文字列・守る条件を記載し、折りたたみ用のregionには隠していません。[仕様一覧](../docs/README.md)からも開けます。
 
 タスク一覧のヒント行には困り事の見出しだけが出ます。ダブルクリックすると、対応するヒント専用ファイルが開きます。本文は `#region ヒント本文` にまとめてあり、折りたたまれている場合は必要なときだけ展開します。開いたときの折りたたみ状態はVisual Studioの設定や保存状態に依存します。[項目別ヒント一覧](../hints/tasks/README.md) からも開けます。
 
@@ -15,14 +17,22 @@
 - [ ] **Step10-01** [Position.LearnedEvaluation.cs](src/Engine/Policy/Step10_LearnedEvaluation/Position.LearnedEvaluation.cs) — `PolicyFeatures`
   局面と指し手から、モデルで使う特徴の名前を取り出す。
 
+  **実装前に必ず読む：** [仕様](../docs/Step10-01-Spec.cs)
+
 - [ ] **Step10-02** [AvoidPolicy.cs](src/Engine/Policy/Step10_LearnedEvaluation/AvoidPolicy.cs) — `Load`
   モデルファイルを読み、形式と数値を確認する。
+
+  **実装前に必ず読む：** [仕様](../docs/Step10-02-Spec.cs)
 
 - [ ] **Step10-03** [AvoidPolicy.cs](src/Engine/Policy/Step10_LearnedEvaluation/AvoidPolicy.cs) — `Probabilities`
   特徴の重みから候補ごとの確率を求める。
 
+  **実装前に必ず読む：** [仕様](../docs/Step10-03-Spec.cs)
+
 - [ ] **Step10-04** [AvoidPolicy.cs](src/Engine/Policy/Step10_LearnedEvaluation/AvoidPolicy.cs) — `Penalties`
   確率を候補の減点へ変換する。
+
+  **実装前に必ず読む：** [仕様](../docs/Step10-04-Spec.cs)
 
 ## 確認するタイミング
 

@@ -128,6 +128,51 @@ class ExportTests(unittest.TestCase):
         with self.assertRaises(exporter.ExportError):self.plan()
         self.assertFalse(self.destination.exists())
 
+    def add_spec_fixture(self, content='// TODO[Step01-01]-[01]: Contract (required)\n// Return exactly resign.\n'):
+        folder=self.first.parent/'docs'
+        folder.mkdir(parents=True,exist_ok=True)
+        (folder/'Spec.cs').write_text(content,encoding='utf-8')
+        (folder/'README.md').write_text('[Contract](Spec.cs)\n',encoding='utf-8')
+        path=self.first/'Step01.Starter.csproj'
+        tree=ET.parse(path)
+        item=ET.SubElement(tree.getroot().find('ItemGroup'),'Compile',Include='../docs/*.cs')
+        ET.SubElement(item,'LessonSpec').text='true'
+        tree.write(path,encoding='utf-8')
+
+    def test_required_specs_are_separate_compiled_documents(self):
+        self.add_spec_fixture()
+        exercises=self.first.parent/'exercises';exercises.mkdir()
+        (exercises/'README.md').write_text('[Required](../docs/README.md)\n',encoding='utf-8')
+        self.deploy()
+        folder=self.destination/'studies/docs/Step01'
+        self.assertIn('Return exactly resign.',(folder/'Spec.cs').read_text(encoding='utf-8'))
+        self.assertFalse((self.destination/'src/Spec.cs').exists())
+        self.assertIn('[Step01](Step01/README.md)',(folder.parent/'README.md').read_text(encoding='utf-8'))
+        self.assertIn('../../docs/Step01/README.md',(self.destination/'studies/Step01/exercises/README.md').read_text(encoding='utf-8'))
+        study=ET.parse(self.destination/'studies/Step01/Step01.csproj')
+        self.assertTrue(any(item.get('Include')=='../docs/Step01/*.cs' for item in study.findall('.//Compile')))
+        root=ET.parse(self.destination/'KifuwarabePractice.csproj')
+        self.assertTrue(any(item.get('Include')=='studies/docs/Step*/*.cs' for item in root.findall('.//Compile')))
+
+    def test_spec_code_and_hidden_regions_are_rejected_before_writes(self):
+        for content in ['class Hidden {}\n','#region Contract\n// Required\n#endregion\n']:
+            with self.subTest(content=content):
+                self.add_spec_fixture(content)
+                with self.assertRaises(exporter.ExportError):self.plan()
+                self.assertFalse(self.destination.exists())
+
+    def test_refresh_keeps_edited_spec_but_updates_unedited_specs(self):
+        self.add_spec_fixture()
+        self.deploy()
+        spec=self.destination/'studies/docs/Step01/Spec.cs'
+        (self.first.parent/'docs/Spec.cs').write_bytes(b'// Revised contract\n')
+        exporter.apply_plan(exporter.make_plan(1,self.destination,lessons=self.lessons,refresh=True))
+        self.assertEqual(spec.read_bytes(),b'// Revised contract\n')
+        spec.write_bytes(b'// My notes\n')
+        (self.first.parent/'docs/Spec.cs').write_bytes(b'// New contract\n')
+        exporter.apply_plan(exporter.make_plan(1,self.destination,lessons=self.lessons,refresh=True))
+        self.assertEqual(spec.read_bytes(),b'// My notes\n')
+
     def test_preview_creates_nothing(self):
         self.plan()
         self.assertFalse(self.destination.parent.exists())

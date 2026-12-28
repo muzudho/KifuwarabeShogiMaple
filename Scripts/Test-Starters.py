@@ -2,7 +2,7 @@
 from pathlib import Path
 import re
 import xml.etree.ElementTree as ET
-from study_deployment import validate_hint_source
+from study_deployment import validate_hint_source, validate_spec_source
 
 ROOT = Path(__file__).resolve().parents[1]
 LESSONS = ROOT / 'Lessons000_Basic'
@@ -42,12 +42,16 @@ for project in projects:
     wanted = {owners[relative] / 'starter/src' / relative for relative in expected[number]}
     wanted.add(starter / 'src/Program.cs')
     hint_files = set((project.parent / 'hints/tasks').glob('*.cs'))
+    spec_files = set((project.parent / 'docs').glob('*.cs'))
     wanted.update(hint_files)
+    wanted.update(spec_files)
     assert actual == {source.resolve() for source in wanted}, learner_project
     assert all(not source.is_relative_to(REFERENCE) for source in actual), learner_project
-    assert all(source.is_relative_to(LESSONS) and ('starter' in source.parts or source in hint_files) for source in actual)
+    assert all(source.is_relative_to(LESSONS) and ('starter' in source.parts or source in hint_files or source in spec_files) for source in actual)
     for source in hint_files:
         validate_hint_source(source.read_bytes())
+    for source in spec_files:
+        validate_spec_source(source.read_bytes())
     for document in [starter / 'README.md', project.parent / 'exercises/README.md']:
         text = document.read_text(encoding='utf-8')
         for target in re.findall(r'\]\(([^)]+)\)', text):

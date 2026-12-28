@@ -4,21 +4,21 @@
 
 ## Step10-01：PolicyFeatures
 
-- [TODO[Step10-01]-[01]：局面や指し手から特徴を作る方法で迷ったら](Step10-01-Hint01.cs)
-- [TODO[Step10-01]-[02]：手番の向きや特徴名の合わせ方で迷ったら](Step10-01-Hint02.cs)
+- [TODO[Step10-01]-[02]：局面や指し手から特徴を作る方法で迷ったら](Step10-01-Hint01.cs)
+- [TODO[Step10-01]-[03]：手番の向きや特徴名の合わせ方で迷ったら](Step10-01-Hint02.cs)
 
 ## Step10-02：Load
 
-- [TODO[Step10-02]-[01]：モデルのファイルを読む名前を忘れたら](Step10-02-Hint01.cs)
-- [TODO[Step10-02]-[02]：読んだモデルの入力検査で迷ったら](Step10-02-Hint02.cs)
+- [TODO[Step10-02]-[02]：モデルのファイルを読む名前を忘れたら](Step10-02-Hint01.cs)
+- [TODO[Step10-02]-[03]：読んだモデルの入力検査で迷ったら](Step10-02-Hint02.cs)
 
 ## Step10-03：Probabilities
 
-- [TODO[Step10-03]-[01]：候補の重みの集計で迷ったら](Step10-03-Hint01.cs)
-- [TODO[Step10-03]-[02]：大きな数や候補０個を扱う計算で迷ったら](Step10-03-Hint02.cs)
+- [TODO[Step10-03]-[02]：候補の重みの集計で迷ったら](Step10-03-Hint01.cs)
+- [TODO[Step10-03]-[03]：大きな数や候補０個を扱う計算で迷ったら](Step10-03-Hint02.cs)
 
 ## Step10-04：Penalties
 
-- [TODO[Step10-04]-[01]：候補の確率を比べる方法で迷ったら](Step10-04-Hint01.cs)
-- [TODO[Step10-04]-[02]：確率から減点への変換で迷ったら](Step10-04-Hint02.cs)
+- [TODO[Step10-04]-[02]：候補の確率を比べる方法で迷ったら](Step10-04-Hint01.cs)
+- [TODO[Step10-04]-[03]：確率から減点への変換で迷ったら](Step10-04-Hint02.cs)
 

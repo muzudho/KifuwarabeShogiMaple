@@ -2,9 +2,11 @@
 
 最初は下の **Step06-01** のファイルを開き、同じ番号の `TODO` を探してください。終わったら次の番号へ進みます。番号はこの段階の中での実装順で、ファイルやメソッドを改名する必要はありません。
 
-タスク一覧では `TODO[Step06-01]-[00]` が本体、同じ項目番号の `[01]` 以降がヒントです。「説明」列を昇順にすると本体→ヒント→次の本体と並びます。実装ファイルには本体のTODOだけを置き、本文はヒント専用のコメントだけのC#ファイルに分けています。
+タスク一覧では `TODO[Step06-01]-[00]` が実装、同じ項目番号の `[01]` が必読の仕様、`[02]` 以降が任意のヒントです。「説明」列を昇順にすると実装→仕様→ヒント→次の実装と並びます。項目を選んだら、コードを書く前に必ず仕様を開いてください。
 
-本体は **■ 実装：**、ヒントは **・ ヒント：** が目印です。
+本体は **■ 実装：**、必読の仕様は **■ 仕様：**、任意のヒントは **・ ヒント：** が目印です。
+
+仕様には入力・戻り値・出力文字列・守る条件を記載し、折りたたみ用のregionには隠していません。[仕様一覧](../docs/README.md)からも開けます。
 
 タスク一覧のヒント行には困り事の見出しだけが出ます。ダブルクリックすると、対応するヒント専用ファイルが開きます。本文は `#region ヒント本文` にまとめてあり、折りたたまれている場合は必要なときだけ展開します。開いたときの折りたたみ状態はVisual Studioの設定や保存状態に依存します。[項目別ヒント一覧](../hints/tasks/README.md) からも開けます。
 
@@ -15,17 +17,27 @@
 - [ ] **Step06-01** [RandomMovePolicy.cs](src/Engine/Policy/Step06_RandomMove/RandomMovePolicy.cs) — `RandomMovePolicy`
   受け取った局面を、方策が使うフィールドに保持する。
 
+  **実装前に必ず読む：** [仕様](../docs/Step06-01-Spec.cs)
+
 - [ ] **Step06-02** [RandomMovePolicy.cs](src/Engine/Policy/Step06_RandomMove/RandomMovePolicy.cs) — `Candidates`
   現在の局面から合法手を集める。
+
+  **実装前に必ず読む：** [仕様](../docs/Step06-02-Spec.cs)
 
 - [ ] **Step06-03** [RandomMovePolicy.cs](src/Engine/Policy/Step06_RandomMove/RandomMovePolicy.cs) — `ChooseMove`
   候補からランダムに選び、候補がなければ投了する。
 
+  **実装前に必ず読む：** [仕様](../docs/Step06-03-Spec.cs)
+
 - [ ] **Step06-04** [RandomMoveUsiProgram.cs](src/Protocol/Step06_RandomMove/RandomMoveUsiProgram.cs) — `ChooseMove`
   現在の局面をランダム方策へ渡す。
 
+  **実装前に必ず読む：** [仕様](../docs/Step06-04-Spec.cs)
+
 - [ ] **Step06-05** [RandomMoveUsiProgram.cs](src/Protocol/Step06_RandomMove/RandomMoveUsiProgram.cs) — `HandleCommand`
   positionを受け取り、それ以外はStep01の処理へ渡す。
+
+  **実装前に必ず読む：** [仕様](../docs/Step06-05-Spec.cs)
 
 ## 確認するタイミング
 

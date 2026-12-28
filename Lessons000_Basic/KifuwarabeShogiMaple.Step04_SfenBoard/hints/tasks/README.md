@@ -4,6 +4,6 @@
 
 ## Step04-01：Read
 
-- [TODO[Step04-01]-[01]：SFENを段ごとに読む方法で迷ったら](Step04-01-Hint01.cs)
-- [TODO[Step04-01]-[02]：成駒と不正な入力の扱いで迷ったら](Step04-01-Hint02.cs)
+- [TODO[Step04-01]-[02]：SFENを段ごとに読む方法で迷ったら](Step04-01-Hint01.cs)
+- [TODO[Step04-01]-[03]：成駒と不正な入力の扱いで迷ったら](Step04-01-Hint02.cs)
 

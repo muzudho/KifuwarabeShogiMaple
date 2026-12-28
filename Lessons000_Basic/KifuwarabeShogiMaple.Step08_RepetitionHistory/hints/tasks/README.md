@@ -4,21 +4,21 @@
 
 ## Step08-01：ResearchKey
 
-- [TODO[Step08-01]-[01]：同一局面を比べる材料で迷ったら](Step08-01-Hint01.cs)
-- [TODO[Step08-01]-[02]：手番や持ち駒を区別する必要性で迷ったら](Step08-01-Hint02.cs)
+- [TODO[Step08-01]-[02]：同一局面を比べる材料で迷ったら](Step08-01-Hint01.cs)
+- [TODO[Step08-01]-[03]：手番や持ち駒を区別する必要性で迷ったら](Step08-01-Hint02.cs)
 
 ## Step08-02：RepetitionHistory
 
-- [TODO[Step08-02]-[01]：履歴がまだない場合の扱いで迷ったら](Step08-02-Hint01.cs)
-- [TODO[Step08-02]-[02]：履歴を読み取り用に返す方法で迷ったら](Step08-02-Hint02.cs)
+- [TODO[Step08-02]-[02]：履歴がまだない場合の扱いで迷ったら](Step08-02-Hint01.cs)
+- [TODO[Step08-02]-[03]：履歴を読み取り用に返す方法で迷ったら](Step08-02-Hint02.cs)
 
 ## Step08-03：IsBeforeFourfold
 
-- [TODO[Step08-03]-[01]：過去の出現回数を調べる方法で迷ったら](Step08-03-Hint01.cs)
-- [TODO[Step08-03]-[02]：探索途中の出現回数の数え方で迷ったら](Step08-03-Hint02.cs)
+- [TODO[Step08-03]-[02]：過去の出現回数を調べる方法で迷ったら](Step08-03-Hint01.cs)
+- [TODO[Step08-03]-[03]：探索途中の出現回数の数え方で迷ったら](Step08-03-Hint02.cs)
 
 ## Step08-04：FromCommand
 
-- [TODO[Step08-04]-[01]：履歴を記録しない場合の処理で迷ったら](Step08-04-Hint01.cs)
-- [TODO[Step08-04]-[02]：どのタイミングで何を記録するか迷ったら](Step08-04-Hint02.cs)
+- [TODO[Step08-04]-[02]：履歴を記録しない場合の処理で迷ったら](Step08-04-Hint01.cs)
+- [TODO[Step08-04]-[03]：どのタイミングで何を記録するか迷ったら](Step08-04-Hint02.cs)
 

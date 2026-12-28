@@ -4,26 +4,26 @@
 
 ## Step02-01：Board
 
-- [TODO[Step02-01]-[01]：配列を同じ値で埋める方法を忘れたら](Step02-01-Hint01.cs)
-- [TODO[Step02-01]-[02]：空マスの表し方で迷ったら](Step02-01-Hint02.cs)
+- [TODO[Step02-01]-[02]：配列を同じ値で埋める方法を忘れたら](Step02-01-Hint01.cs)
+- [TODO[Step02-01]-[03]：空マスの表し方で迷ったら](Step02-01-Hint02.cs)
 
 ## Step02-02：Index
 
-- [TODO[Step02-02]-[01]：座標の範囲外をどう扱うか迷ったら](Step02-02-Hint01.cs)
-- [TODO[Step02-02]-[02]：筋と段から配列の位置を求める方法で迷ったら](Step02-02-Hint02.cs)
+- [TODO[Step02-02]-[02]：座標の範囲外をどう扱うか迷ったら](Step02-02-Hint01.cs)
+- [TODO[Step02-02]-[03]：筋と段から配列の位置を求める方法で迷ったら](Step02-02-Hint02.cs)
 
 ## Step02-03：this[...].get
 
-- [TODO[Step02-03]-[01]：インデクサーで読む位置の求め方で迷ったら](Step02-03-Hint01.cs)
-- [TODO[Step02-03]-[02]：読み取った値の返し方で迷ったら](Step02-03-Hint02.cs)
+- [TODO[Step02-03]-[02]：インデクサーで読む位置の求め方で迷ったら](Step02-03-Hint01.cs)
+- [TODO[Step02-03]-[03]：読み取った値の返し方で迷ったら](Step02-03-Hint02.cs)
 
 ## Step02-04：this[...].set
 
-- [TODO[Step02-04]-[01]：インデクサーへ渡された値の名前を忘れたら](Step02-04-Hint01.cs)
-- [TODO[Step02-04]-[02]：どのマスへ書き込むか迷ったら](Step02-04-Hint02.cs)
+- [TODO[Step02-04]-[02]：インデクサーへ渡された値の名前を忘れたら](Step02-04-Hint01.cs)
+- [TODO[Step02-04]-[03]：どのマスへ書き込むか迷ったら](Step02-04-Hint02.cs)
 
 ## Step02-05：Print
 
-- [TODO[Step02-05]-[01]：盤のマスを読む書き方を忘れたら](Step02-05-Hint01.cs)
-- [TODO[Step02-05]-[02]：行と列の表示順で迷ったら](Step02-05-Hint02.cs)
+- [TODO[Step02-05]-[02]：盤のマスを読む書き方を忘れたら](Step02-05-Hint01.cs)
+- [TODO[Step02-05]-[03]：行と列の表示順で迷ったら](Step02-05-Hint02.cs)
 
