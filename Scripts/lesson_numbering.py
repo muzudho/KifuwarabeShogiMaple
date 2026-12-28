@@ -13,3 +13,11 @@ def format_number(number):
 
 def todo_id(stage, task):
     return f'Step{format_number(stage)}-{format_number(task)}'
+
+
+def task_token(stage, task, subtask=0):
+    """Keep item IDs stable; 00 is the task, 01 onward are its hints."""
+    if type(subtask) is not int or subtask < 0:
+        raise ValueError('Subtask numbers must be nonnegative integers.')
+    suffix = '00' if subtask == 0 else format_number(subtask)
+    return f'TODO[{todo_id(stage, task)}]-[{suffix}]'

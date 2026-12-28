@@ -16,6 +16,9 @@ param(
     [Parameter(Mandatory, ParameterSetName = 'Todo')]
     [ValidatePattern('^Step(?:[0-9]{2}|H{2,}[0-9]{3,})-(?:[0-9]{2}|H{2,}[0-9]{3,})$')]
     [string] $Todo,
+    [Parameter(ParameterSetName = 'Todo')]
+    [ValidateRange(0, 2147483647)]
+    [int] $Subtask = 0,
     [Parameter(Mandatory, ParameterSetName = 'Line')]
     [ValidateRange(1, 2147483647)]
     [int] $Line,
@@ -108,7 +111,11 @@ try {
     $textDocument = Invoke-VsOperation { $document.Object('TextDocument') }
     # Read the live buffer, including unsaved edits. No Save/Edit/Insert calls are made.
     $content = Invoke-VsOperation { $textDocument.StartPoint.CreateEditPoint().GetText($textDocument.EndPoint) }
-    if ($PSCmdlet.ParameterSetName -eq 'Todo') { $Text = 'TODO[' + $Todo + ']:' }
+    if ($PSCmdlet.ParameterSetName -eq 'Todo') {
+        $suffix = $Subtask.ToString('00', [Globalization.CultureInfo]::InvariantCulture)
+        if ($Subtask -ge 100) { $suffix = ('H' * ($suffix.Length - 1)) + $suffix }
+        $Text = 'TODO[' + $Todo + ']-[' + $suffix + ']:'
+    }
     $targetLine = if ($PSCmdlet.ParameterSetName -eq 'Line') { $Line } else {
         [Kifuwarabe.Lessons.VisualStudioAutomation]::FindUniqueLine($content, $Text)
     }

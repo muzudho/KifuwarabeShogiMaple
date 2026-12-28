@@ -3,11 +3,13 @@ import argparse
 import json
 from pathlib import Path
 import re
-from lesson_numbering import todo_id
+from lesson_numbering import todo_id, task_token
 
 ROOT = Path(__file__).resolve().parents[1]
 LESSONS = ROOT / 'Lessons000_Basic'
-TODO = re.compile(r'(?m)^(\s*)// TODO(?:\[[^\]]+\])?:[^\n]*\n(\s*throw new System.NotImplementedException\("Step(\d+): (.+?) を実装してください。"\);)')
+TODO = re.compile(r'(?m)^([ \t]*)// TODO(?:\[[^\]]+\])?(?:-\[[^\]]+\])?:[^\n]*'
+                  r'(?:\n[ \t]*// TODO(?:\[[^\]]+\])?(?:-\[[^\]]+\])?:[^\n]*)*'
+                  r'\n([ \t]*throw new System.NotImplementedException\("Step(\d+): (.+?) を実装してください。"\);)')
 
 
 def main():
@@ -28,9 +30,13 @@ def main():
         lesson, = LESSONS.glob(f'KifuwarabeShogiMaple.Step{number:02d}_*')
         starter = lesson/'starter'
         entries = sequence[str(number)]
-        mapping = {(e['file'], e['member']): (todo_id(number, i), e['goal'])
+        mapping = {(e['file'], e['member']): (i, e)
                    for i, e in enumerate(entries, 1)}
         assert len(mapping) == len(entries), ('Duplicate member', number)
+        for entry in entries:
+            assert isinstance(entry.get('hints'), list) and entry['hints'], ('Missing hints', number, entry['member'])
+            assert all(isinstance(h, str) and h.strip() and '\n' not in h and '\r' not in h
+                       for h in entry['hints']), ('Invalid hint', number, entry['member'])
         found = set()
         for source in sorted((starter/'src').rglob('*.cs')):
             relative = source.relative_to(starter/'src').as_posix()
@@ -42,8 +48,11 @@ def main():
                 assert key in mapping, ('Missing order', number, key)
                 assert key not in found, ('Duplicate stub', number, key)
                 found.add(key)
-                label, goal = mapping[key]
-                return match[1] + f'// TODO[{label}]: {goal}' + '\n' + match[2]
+                index, entry = mapping[key]
+                comments = [f'// {task_token(number, index)}: {entry["goal"]}']
+                comments += [f'// {task_token(number, index, hint_number)}: ヒント：{hint}'
+                             for hint_number, hint in enumerate(entry['hints'], 1)]
+                return '\n'.join(match[1] + line for line in comments) + '\n' + match[2]
 
             updated = TODO.sub(annotate, text)
             if updated != text:
@@ -52,6 +61,8 @@ def main():
         guide = f'''# Step{number:02d}：実装する順番
 
 最初は下の **Step{number:02d}-01** のファイルを開き、同じ番号の `TODO` を探してください。終わったら次の番号へ進みます。番号はこの段階の中での実装順で、ファイルやメソッドを改名する必要はありません。
+
+タスク一覧では `TODO[Step{number:02d}-01]-[00]` が本体、同じ項目番号の `[01]` 以降がヒントです。「説明」列を昇順にすると本体→ヒント→次の本体と並びます。ヒントは各メソッド内のコメントにあり、実装の中身は自分で書きます。
 
 前段階の必要な部品は完成済みという前提です。`Program.cs` や段階別の `Entry.cs`、型・定数・フィールドの宣言は準備済みです。
 

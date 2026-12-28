@@ -11,17 +11,17 @@ function Assert-Rejected([string] $Content, [string] $Text) {
     catch { $rejected = $true }
     if (-not $rejected) { throw 'Expected missing, empty, or ambiguous search text to be rejected.' }
 }
-$token = 'TODO[Step01-01]:'
+$token = 'TODO[Step01-01]-[00]:'
 Assert-Line "// $token" $token 1
 Assert-Line "first`n// $token`nlast" $token 2
 Assert-Line "first`r`nsecond`r`n// $token" $token 3
 Assert-Line "first`rsecond`r// $token" $token 3
 Assert-Line "added`nadded`nfirst`n// $token" $token 4
-Assert-Rejected '// TODO[Step01-02]:' $token
+Assert-Rejected '// TODO[Step01-02]-[00]:' $token
 Assert-Rejected "// $token`n// $token" $token
 Assert-Rejected 'anything' ''
 Assert-Rejected 'aaa' 'aa'
-Assert-Rejected 'todo[step01-01]:' $token
+Assert-Rejected 'todo[step01-01]-[00]:' $token
 $tokens = $null
 $errors = $null
 [Management.Automation.Language.Parser]::ParseFile(

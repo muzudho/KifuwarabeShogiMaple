@@ -3,7 +3,9 @@ internal sealed partial class Position
 {
     public static Position FromCommand(string[] words, bool trackRepetitions)
     {
-        // TODO[Step08-04]: 指し手列を進めながら、局面と王手の履歴を記録する。
+        // TODO[Step08-04]-[00]: 指し手列を進めながら、局面と王手の履歴を記録する。
+        // TODO[Step08-04]-[01]: ヒント：trackRepetitionsがfalseなら、前段階のFromCommand(words)を使える。
+        // TODO[Step08-04]-[02]: ヒント：初期局面を履歴に入れ、各手の後にキー・指した側・王手かどうかをRepetitionEntryへ記録する。
         throw new System.NotImplementedException("Step08: FromCommand を実装してください。");
     }
 
@@ -11,7 +13,9 @@ internal sealed partial class Position
     {
         get
         {
-            // TODO[Step08-01]: 盤・持ち駒・手番を比較用の文字列にする。
+            // TODO[Step08-01]-[00]: 盤・持ち駒・手番を比較用の文字列にする。
+            // TODO[Step08-01]-[01]: ヒント：boardの駒の種類・色、hands、blackを文字列にまとめられる。
+            // TODO[Step08-01]-[02]: ヒント：同じ駒配置でも手番や持ち駒が違えば、別のキーになるようにする。
             throw new System.NotImplementedException("Step08: ResearchKey を実装してください。");
         }
     }
@@ -23,7 +27,9 @@ internal sealed partial class Position
     {
         get
         {
-            // TODO[Step08-02]: 保持した履歴を読み取り用に返す。
+            // TODO[Step08-02]-[00]: 保持した履歴を読み取り用に返す。
+            // TODO[Step08-02]-[01]: ヒント：repetitionHistoryは、まだ記録されていないとnullの場合がある。
+            // TODO[Step08-02]-[02]: ヒント：未記録なら空の一覧、記録済みならAsReadOnly()で読み取り用に返せる。
             throw new System.NotImplementedException("Step08: RepetitionHistory を実装してください。");
         }
     }
@@ -31,7 +37,9 @@ internal sealed partial class Position
     // 次の局面を追加した時点で同一局面が４回にならないことを確かめる。
     internal static bool IsBeforeFourfold(IReadOnlyDictionary<string, int> history, string key, string? attackKey = null, string? replyKey = null)
     {
-        // TODO[Step08-03]: 同じ局面が４回目にならないかを確認する。
+        // TODO[Step08-03]-[00]: 同じ局面が４回目にならないかを確認する。
+        // TODO[Step08-03]-[01]: ヒント：辞書のGetValueOrDefaultで、それまでの出現回数を読める。
+        // TODO[Step08-03]-[02]: ヒント：途中のattackKey・replyKeyも加味して、次の追加が４回目にならないかを比べる。
         throw new System.NotImplementedException("Step08: IsBeforeFourfold を実装してください。");
     }
 }

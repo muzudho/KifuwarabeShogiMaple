@@ -89,6 +89,8 @@ python studies/tools/Check-Exercise.py --step 1 --target studies/Step01/bin/Rele
 
 各段階のREADMEから `implementation-order.md` を開き、`Step01-01` のような番号順に進めます。実装するメソッドの `TODO` に同じ番号が付いています。例えばStep01は、`ResignPolicy.ChooseMove` → `ResignUsiProgram.ChooseMove` → `HandleCommand` → `Run` の順です。１つ書くたびにビルドし、段階全体を書き終えたら動作確認します。途中の未実装メソッドで止まることはあります。
 
+コメントは `TODO[Step01-01]-[00]` が本体、`TODO[Step01-01]-[01]` 以降がその項目のヒントです。Visual Studioのタスク一覧を「説明」の昇順で並べると、本体→ヒント→次の本体の順に進めます。ヒントもソース内のコメントなので、同じ一覧からコード位置へ移動できます。既存のレッスン全体の `hints/` も引き続き利用できます。
+
 ## 同じ段階の教材を新版へ更新する
 
 配布元リポジトリーで、更新したい段階だけ指定します。

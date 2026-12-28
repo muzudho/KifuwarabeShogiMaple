@@ -2,6 +2,8 @@
 
 最初は下の **Step07-01** のファイルを開き、同じ番号の `TODO` を探してください。終わったら次の番号へ進みます。番号はこの段階の中での実装順で、ファイルやメソッドを改名する必要はありません。
 
+タスク一覧では `TODO[Step07-01]-[00]` が本体、同じ項目番号の `[01]` 以降がヒントです。「説明」列を昇順にすると本体→ヒント→次の本体と並びます。ヒントは各メソッド内のコメントにあり、実装の中身は自分で書きます。
+
 前段階の必要な部品は完成済みという前提です。`Program.cs` や段階別の `Entry.cs`、型・定数・フィールドの宣言は準備済みです。
 
 ## 上から順に進める
@@ -13,7 +15,7 @@
   手番側の駒得評価を外へ公開する。
 
 - [ ] **Step07-03** [Position.Material.cs](src/Engine/Policy/Step07_MaterialGain/Position.Material.cs) — `ResearchOrderScore`
-  １手進めた後の点数を求める。
+  捕獲する駒と成りの情報から、候補の並べ替え用の点数を求める。
 
 - [ ] **Step07-04** [MaterialGainPolicy.cs](src/Engine/Policy/Step07_MaterialGain/MaterialGainPolicy.cs) — `MaterialGainPolicy`
   前段階の方策に必要な初期化をつなぐ。

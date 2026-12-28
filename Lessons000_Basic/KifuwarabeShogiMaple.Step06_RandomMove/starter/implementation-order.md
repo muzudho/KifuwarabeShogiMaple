@@ -2,12 +2,14 @@
 
 最初は下の **Step06-01** のファイルを開き、同じ番号の `TODO` を探してください。終わったら次の番号へ進みます。番号はこの段階の中での実装順で、ファイルやメソッドを改名する必要はありません。
 
+タスク一覧では `TODO[Step06-01]-[00]` が本体、同じ項目番号の `[01]` 以降がヒントです。「説明」列を昇順にすると本体→ヒント→次の本体と並びます。ヒントは各メソッド内のコメントにあり、実装の中身は自分で書きます。
+
 前段階の必要な部品は完成済みという前提です。`Program.cs` や段階別の `Entry.cs`、型・定数・フィールドの宣言は準備済みです。
 
 ## 上から順に進める
 
 - [ ] **Step06-01** [RandomMovePolicy.cs](src/Engine/Policy/Step06_RandomMove/RandomMovePolicy.cs) — `RandomMovePolicy`
-  乱数の準備をする。
+  受け取った局面を、方策が使うフィールドに保持する。
 
 - [ ] **Step06-02** [RandomMovePolicy.cs](src/Engine/Policy/Step06_RandomMove/RandomMovePolicy.cs) — `Candidates`
   現在の局面から合法手を集める。

@@ -5,7 +5,9 @@ internal sealed class MaterialGainUsiProgram : RandomMoveUsiProgram
 
     protected override string ChooseMove()
     {
-        // TODO[Step07-06]: ランダム方策の代わりに駒得方策へ問い合わせる。
+        // TODO[Step07-06]-[00]: ランダム方策の代わりに駒得方策へ問い合わせる。
+        // TODO[Step07-06]-[01]: ヒント：MaterialGainPolicyもChooseMove()を持つ方策として使える。
+        // TODO[Step07-06]-[02]: ヒント：現在の局面で方策を作り、そのChooseMove()を呼び出す。
         throw new System.NotImplementedException("Step07: ChooseMove を実装してください。");
     }
 }

@@ -8,10 +8,29 @@ from pathlib import Path
 import tempfile
 from unittest.mock import patch
 
-from lesson_numbering import format_number, todo_id
+from lesson_numbering import format_number, todo_id, task_token
 
 
 class NumberingTests(unittest.TestCase):
+    def test_all_real_tasks_and_hints_have_unique_tokens(self):
+        root=Path(__file__).resolve().parents[1]
+        lessons=root/'Lessons000_Basic'
+        manifest=json.loads((lessons/'implementation-order.json').read_text(encoding='utf-8'))
+        tokens=[]
+        for stage, entries in manifest.items():
+            lesson,=lessons.glob(f'KifuwarabeShogiMaple.Step{int(stage):02d}_*')
+            stage_tokens=[]
+            for index, entry in enumerate(entries, 1):
+                self.assertTrue(entry['hints'])
+                source=(lesson/'starter/src'/entry['file']).read_text(encoding='utf-8-sig')
+                for subtask in range(len(entry['hints'])+1):
+                    token=task_token(int(stage),index,subtask)
+                    self.assertEqual(source.count(f'// {token}:'),1)
+                    stage_tokens.append(token)
+            self.assertEqual(sorted(stage_tokens),stage_tokens)
+            tokens.extend(stage_tokens)
+        self.assertEqual(len(set(tokens)),len(tokens))
+
     def test_generator_handles_a_thousand_tasks(self):
         root = Path(__file__).resolve().parents[1]
         artifacts = root/'artifacts'
@@ -28,7 +47,8 @@ class NumberingTests(unittest.TestCase):
                 (lesson/'starter/src').mkdir(parents=True)
                 (lesson/'exercises').mkdir()
                 count = 1001 if stage == 1 else 1
-                sequence[str(stage)] = [{'file': 'Tasks.cs', 'member': f'Method{i}', 'goal': 'Test task.'}
+                sequence[str(stage)] = [{'file': 'Tasks.cs', 'member': f'Method{i}', 'goal': 'Test task.',
+                                         'hints': ['First hint.', 'Second hint.']}
                                         for i in range(1, count+1)]
                 text = ''.join(f'// TODO: stub\nthrow new System.NotImplementedException("Step{stage:02d}: Method{i} を実装してください。");\n'
                                for i in range(1, count+1))
@@ -42,7 +62,8 @@ class NumberingTests(unittest.TestCase):
             source = (first/'src/Tasks.cs').read_text(encoding='utf-8')
             guide = (first/'implementation-order.md').read_text(encoding='utf-8')
             for label in ['Step01-99', 'Step01-HH100', 'Step01-HH999', 'Step01-HHH1000']:
-                self.assertIn(f'TODO[{label}]:', source)
+                for subtask in ['00', '01', '02']:
+                    self.assertEqual(source.count(f'TODO[{label}]-[{subtask}]:'), 1)
                 self.assertIn(f'**{label}**', guide)
             with patch('sys.argv', ['Update-ImplementationOrder.py', '--check']), redirect_stdout(io.StringIO()):
                 self.assertEqual(generator.main(), 0)
@@ -80,6 +101,20 @@ class NumberingTests(unittest.TestCase):
         for value in [0, -1, True, False, 1.5, '100', None]:
             with self.subTest(value=value), self.assertRaises(ValueError):
                 format_number(value)
+
+    def test_subtasks_sort_with_their_parent(self):
+        pairs = [(item, subtask) for item in [1, 2, 99, 100, 999, 1000]
+                 for subtask in [0, 1, 2, 99, 100, 999, 1000]]
+        tokens = [task_token(1, item, subtask) for item, subtask in pairs]
+        self.assertEqual(sorted(tokens), tokens)
+        self.assertEqual(task_token(1, 1), 'TODO[Step01-01]-[00]')
+        self.assertEqual(task_token(1, 1, 1), 'TODO[Step01-01]-[01]')
+        self.assertEqual(task_token(1, 1, 100), 'TODO[Step01-01]-[HH100]')
+
+    def test_invalid_subtasks_are_rejected(self):
+        for value in [-1, True, False, 1.5, '0', None]:
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                task_token(1, 1, value)
 
 
 if __name__ == '__main__':

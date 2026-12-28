@@ -4,7 +4,9 @@ internal static class UsiProtocol
 {
     public static void Run()
     {
-        // TODO[Step12-01]: これまでの機能を、USIの入力・オプション・探索開始につなぐ。
+        // TODO[Step12-01]-[00]: これまでの機能を、USIの入力・オプション・探索開始につなぐ。
+        // TODO[Step12-01]-[01]: ヒント：Console.ReadLine()でUSI入力を受け、usi・setoption・position・goなどに振り分ける。
+        // TODO[Step12-01]-[02]: ヒント：各オプションを前段階の方策へつなぐ。isready・stop・quitも含め、問題文の通信例で確認する。
         throw new System.NotImplementedException("Step12: Run を実装してください。");
     }
 }
