@@ -45,8 +45,12 @@ def main():
         print(f'Step{plan.step:02d} デプロイ先: {plan.destination}')
         print(f'追加・管理更新: {len(plan.files)}ファイル。変更せず保持: {len(plan.kept)}ファイル。通常起動: Step{plan.active_step:02d}')
         print(f'別の作業場所から引き継ぐ部品: {plan.reused}ファイル。')
+        for old, new in plan.renames.items():
+            print(f'  名前変更 {old.as_posix()} -> {new.as_posix()}')
+        for relative in plan.removals:
+            print(f'  Guideへ統合後に削除 {relative.as_posix()}')
         for relative, origin in plan.origins.items():
-            action = '追加' if plan.expected[relative] is None else '更新'
+            action = '追加' if plan.expected[relative] is None and relative not in plan.renames.values() else '更新'
             print(f'  {action} {relative.as_posix()} <- {origin}')
         for relative in plan.kept:
             print(f'  保持 {relative.as_posix()}')
@@ -60,7 +64,7 @@ def main():
         return 0
     except (ExportError, OSError, ET.ParseError, UnicodeError) as error:
         print(f'デプロイ中止: {error}', file=sys.stderr)
-        print('コピー途中のエラーでは追加途中のファイルが残ることがあります。既存の自作コードや残った内容を自動削除しません。', file=sys.stderr)
+        print('コピーや名前変更の途中でエラーになると、処理途中のファイルが残ることがあります。既存の自作コードや残った内容を自動削除しません。', file=sys.stderr)
         return 1
 
 

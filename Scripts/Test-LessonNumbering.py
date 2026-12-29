@@ -9,6 +9,7 @@ import tempfile
 from unittest.mock import patch
 
 from lesson_numbering import format_number, todo_id, task_token, hint_filename, spec_filename, hint_task_token
+from lesson_documents import named_document_path
 
 
 class NumberingTests(unittest.TestCase):
@@ -40,7 +41,7 @@ class NumberingTests(unittest.TestCase):
                     hint=(lesson/'hints/tasks'/hint_filename(int(stage),index,subtask)).read_text(encoding='utf-8')
                     self.assertIn(title,hint)
                     self.assertIn(body,hint)
-                    self.assertNotIn(body,(lesson/'hints/tasks/README.md').read_text(encoding='utf-8'))
+                    self.assertNotIn(body,named_document_path(lesson/'hints/tasks/README.md').read_text(encoding='utf-8'))
                 specification=(lesson/'docs'/spec_filename(int(stage),index)).read_text(encoding='utf-8')
                 for reference in entry['references']:
                     self.assertIn(reference['title'], specification)
@@ -93,13 +94,14 @@ class NumberingTests(unittest.TestCase):
                                for i in range(1, count+1))
                 (lesson/'starter/src/Tasks.cs').write_text(text, encoding='utf-8')
                 for p in [lesson/'README.md', lesson/'starter/README.md', lesson/'exercises/README.md']:
+                    p = named_document_path(p)
                     p.write_text('# Fixture\n', encoding='utf-8')
             (generator.LESSONS/'implementation-order.json').write_text(json.dumps(sequence), encoding='utf-8')
             with patch('sys.argv', ['Update-ImplementationOrder.py']), redirect_stdout(io.StringIO()):
                 self.assertEqual(generator.main(), 0)
             first = generator.LESSONS/'KifuwarabeShogiMaple.Step01_Fixture/starter'
             source = (first/'src/Tasks.cs').read_text(encoding='utf-8')
-            guide = (first/'implementation-order.md').read_text(encoding='utf-8')
+            guide = named_document_path(first/'implementation-order.md').read_text(encoding='utf-8')
             self.assertNotIn('First secret answer.',source)
             self.assertNotIn('Second secret answer.',source)
             self.assertNotIn('First secret answer.',guide)

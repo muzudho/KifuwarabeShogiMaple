@@ -3,6 +3,7 @@ from pathlib import Path
 import re
 import xml.etree.ElementTree as ET
 from study_deployment import validate_hint_source, validate_spec_source
+from lesson_documents import named_document_path
 
 ROOT = Path(__file__).resolve().parents[1]
 LESSONS = ROOT / 'Lessons000_Basic'
@@ -53,11 +54,12 @@ for project in projects:
     for source in spec_files:
         validate_spec_source(source.read_bytes())
     for document in [starter / 'README.md', project.parent / 'exercises/README.md']:
+        document = named_document_path(document)
         text = document.read_text(encoding='utf-8')
         for target in re.findall(r'\]\(([^)]+)\)', text):
             if '://' in target or target.startswith('#'):
                 continue
-            assert (document.parent / target).exists(), (document, target)
+            assert (document.parent / target.partition('#')[0]).exists(), (document, target)
     if (project.parent / 'ExampleData').exists():
         assert (starter / 'ExampleData/sample-policy.json').is_file()
 

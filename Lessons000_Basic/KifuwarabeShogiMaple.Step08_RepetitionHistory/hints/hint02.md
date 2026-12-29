@@ -8,4 +8,4 @@
 
 ---
 
-[ヒント一覧へ戻る](README.md) ・ [課題文](../exercises/README.md) ・ [前のヒント](hint01.md) ・ [次のヒント](hint03.md)
+[ヒント一覧へ戻る](Step08-Hints.md) ・ [課題文](../Step08-Guide.md#実装すること) ・ [前のヒント](hint01.md) ・ [次のヒント](hint03.md)

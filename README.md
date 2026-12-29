@@ -2,7 +2,7 @@
 
 ## 成長段階設計（Growth-Stage Design）
 
-人間が小さな段階から真似できるよう、基盤と方策を「できるようになる順」に分けています。最初は [投了段階の案内](Lessons000_Basic/KifuwarabeShogiMaple.Step01_Resign/README.md) を開いてください。全段階の入口は [基礎レッスン一覧](Lessons000_Basic/README.md) です。盤面・探索・研究用フラグはこの段階のビルドに入りません。
+人間が小さな段階から真似できるよう、基盤と方策を「できるようになる順」に分けています。最初は [投了段階の案内](Lessons000_Basic/KifuwarabeShogiMaple.Step01_Resign/Step01-Guide.md) を開いてください。全段階の入口は [基礎レッスン一覧](Lessons000_Basic/README.md) です。盤面・探索・研究用フラグはこの段階のビルドに入りません。
 
 ```powershell
 dotnet run --project Lessons000_Basic/KifuwarabeShogiMaple.Step01_Resign -c Release
@@ -53,7 +53,7 @@ AIが開発する「きふわらべ将棋メープル」を、人間が読み、
 
 ### ソースコードの入口
 
-C# の共有ソースは、リポジトリーのルートから見て `KifuwarabeShogiMaple.Reference/src/` にまとめています。各Stepには自分の `src/Program.cs` があり、必要な共有ファイルを `solutions/src/` 配下のリンクとして表示します。課題文は各Stepの `exercises/README.md`、解答例への案内は `solutions/README.md` です。表示先は `.csproj` の `Link` メタデータで指定し、ソースをコピーしません。最初のUSI通信をお手本にするときは、`KifuwarabeShogiMaple.Reference/src/Protocol/Step01_Resign/ResignUsiProgram.cs` から読み進めてください。
+C# の共有ソースは、リポジトリーのルートから見て `KifuwarabeShogiMaple.Reference/src/` にまとめています。各Stepには自分の `src/Program.cs` があり、必要な共有ファイルを `solutions/src/` 配下のリンクとして表示します。学習は各Stepの `StepNN-Guide.md` から始めます。準備・タスク一覧・課題・実装順・判定をこの１冊にまとめています。解答例への案内は `solutions/StepNN-Solution.md` です。表示先は `.csproj` の `Link` メタデータで指定し、ソースをコピーしません。最初のUSI通信をお手本にするときは、`KifuwarabeShogiMaple.Reference/src/Protocol/Step01_Resign/ResignUsiProgram.cs` から読み進めてください。
 
 `Engine/` は一手を選ぶ本体、`Protocol/` はUSI通信、`Development/` は研究・検証の道具です。`Protocol` と `Development` が `Engine` を利用し、`Engine` からそれらを呼び出さない方針です。
 
@@ -175,7 +175,7 @@ python Scripts/Check-Exercise.py --step 1 --target "D:/work/MyEngine/bin/Release
 
 ## 必要なヒントだけ読む
 
-各Stepの `hints/README.md` にヒント一覧があります。`hint01.md`、`hint02.md`、…を別ファイルにして、必要なところだけ読めるようにしています。前半では使えるクラス・メソッドや戻り値、後半では処理の分け方や注意点を説明します。完成したソースは `solutions` の解答例で確認します。
+各Stepの `hints/StepNN-Hints.md` にヒント一覧があります。`hint01.md`、`hint02.md`、…を別ファイルにして、必要なところだけ読めるようにしています。前半では使えるクラス・メソッドや戻り値、後半では処理の分け方や注意点を説明します。完成したソースは `solutions` の解答例で確認します。
 
 「課題 → 必要なヒント → 自分で実装 → 動作確認 → 解答例との比較」の順で進められます。入口は各課題の「困ったとき・作り終えたとき」または基礎レッスン一覧のヒント欄です。
 

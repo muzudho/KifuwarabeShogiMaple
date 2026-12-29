@@ -49,22 +49,128 @@ class ExportTests(unittest.TestCase):
     def snapshot(self):
         return {p.relative_to(self.destination): p.read_bytes() for p in self.destination.rglob('*') if p.is_file()}
 
+    def legacy_guide(self, edited=False):
+        self.deploy()
+        old=self.destination/'studies/Step01/README.md'
+        new=old.with_name('Step01-Guide.md')
+        new.rename(old)
+        state_path=self.destination/exporter.STATE
+        state=json.loads(state_path.read_bytes())
+        state['files']['studies/Step01/README.md']=state['files'].pop('studies/Step01/Step01-Guide.md')
+        solution=self.destination/'KifuwarabePractice.slnx'
+        solution.write_bytes(solution.read_bytes().replace(b'Step01/Step01-Guide.md',b'Step01/README.md'))
+        state['files']['KifuwarabePractice.slnx']['sha256']=exporter.digest(solution.read_bytes())
+        state_path.write_text(json.dumps(state),encoding='utf-8')
+        if edited:
+            old.write_text(old.read_text(encoding='utf-8')+'\nMy notes\n[All lessons](../README.md)\n',encoding='utf-8')
+        return old,new
+
+    def test_legacy_document_rename_preserves_notes_and_rewrites_links(self):
+        old,new=self.legacy_guide(edited=True)
+        before=self.snapshot()
+        plan=self.plan()
+        self.assertEqual(before,self.snapshot())
+        self.assertEqual(plan.renames[old.relative_to(self.destination)],new.relative_to(self.destination))
+        exporter.apply_plan(plan)
+        self.assertFalse(old.exists())
+        text=new.read_text(encoding='utf-8')
+        self.assertIn('My notes',text)
+        self.assertIn('[All lessons](../Study-Guide.md)',text)
+        self.assertIn('Step01/Step01-Guide.md',(self.destination/'KifuwarabePractice.slnx').read_text(encoding='utf-8'))
+        self.assertFalse(self.plan().files)
+        self.assertFalse(self.plan().renames)
+
+    def test_document_rename_collision_never_overwrites_files(self):
+        old,new=self.legacy_guide()
+        new.write_bytes(b'existing notes')
+        before=self.snapshot()
+        with self.assertRaises(exporter.ExportError):self.plan()
+        self.assertEqual(before,self.snapshot())
+
+    def old_exercise(self, edited=False):
+        self.deploy()
+        path=self.destination/'studies/Step01/exercises/Step01-Exercise.md'
+        path.parent.mkdir()
+        path.write_bytes(b'# Original exercise\n')
+        state_path=self.destination/exporter.STATE
+        state=json.loads(state_path.read_bytes())
+        state['files'][path.relative_to(self.destination).as_posix()]={'mode':'preserve','sha256':exporter.digest(path.read_bytes())}
+        state_path.write_text(json.dumps(state),encoding='utf-8')
+        if edited:path.write_bytes(b'# Original exercise\nMy exercise notes\n')
+        return path
+
+    def test_consolidation_removes_old_exercise_and_empty_directory(self):
+        old=self.old_exercise()
+        source=self.destination/'src/Shared.cs'
+        source.write_bytes(b'class Shared { /* learner */ }')
+        plan=exporter.make_plan(1,self.destination,lessons=self.lessons,refresh=True)
+        self.assertTrue(old.exists())
+        exporter.apply_plan(plan)
+        self.assertFalse(old.parent.exists())
+        self.assertEqual(source.read_bytes(),b'class Shared { /* learner */ }')
+        self.assertFalse(exporter.make_plan(1,self.destination,lessons=self.lessons,refresh=True).files)
+
+    def test_consolidation_keeps_edited_notes_and_unknown_files(self):
+        old=self.old_exercise(edited=True)
+        unknown=old.parent/'my-notes.txt';unknown.write_bytes(b'personal')
+        guide=self.destination/'studies/Step01/Step01-Guide.md'
+        guide.write_bytes(guide.read_bytes()+b'\nMy guide notes\n')
+        exporter.apply_plan(exporter.make_plan(1,self.destination,lessons=self.lessons,refresh=True))
+        self.assertFalse(old.exists())
+        self.assertEqual(unknown.read_bytes(),b'personal')
+        self.assertIn('My exercise notes',guide.read_text(encoding='utf-8'))
+        self.assertIn('My guide notes',guide.read_text(encoding='utf-8'))
+        exporter.apply_plan(exporter.make_plan(1,self.destination,lessons=self.lessons,refresh=True))
+        self.assertIn('My exercise notes',guide.read_text(encoding='utf-8'))
+
+    def test_consolidation_stops_when_old_document_changes_after_preview(self):
+        old=self.old_exercise()
+        plan=exporter.make_plan(1,self.destination,lessons=self.lessons,refresh=True)
+        old.write_bytes(b'new personal notes')
+        before=self.snapshot()
+        with self.assertRaises(exporter.ExportError):exporter.apply_plan(plan)
+        self.assertEqual(before,self.snapshot())
+
+    def test_edited_project_readme_keeps_notes_but_follows_document_renames(self):
+        self.legacy_guide()
+        readme=self.destination/'README.md'
+        readme.write_text('My project notes\n[Lesson](studies/Step01/README.md)\n',encoding='utf-8')
+        exporter.apply_plan(self.plan())
+        self.assertEqual(readme.read_text(encoding='utf-8'),'My project notes\n[Lesson](studies/Step01/Step01-Guide.md)\n')
+
+    def test_document_edit_after_rename_preview_stops_safely(self):
+        old,new=self.legacy_guide()
+        plan=self.plan()
+        old.write_bytes(b'edited after preview')
+        before=self.snapshot()
+        with self.assertRaises(exporter.ExportError):exporter.apply_plan(plan)
+        self.assertEqual(before,self.snapshot())
+        self.assertFalse(new.exists())
+
+    def test_document_created_after_rename_preview_is_preserved(self):
+        old,new=self.legacy_guide()
+        plan=self.plan()
+        new.write_bytes(b'created after preview')
+        before=self.snapshot()
+        with self.assertRaises(exporter.ExportError):exporter.apply_plan(plan)
+        self.assertEqual(before,self.snapshot())
+
     def test_refresh_updates_only_unedited_template_files(self):
         self.deploy(1)
         own = self.first/'src/Shared.cs'
         own.write_bytes(b'class Shared { /* revised skeleton */ }')
-        (self.first/'implementation-order.md').write_text('# Order\n[Shared](src/Shared.cs)\n', encoding='utf-8')
+        (self.first.parent/'Step01-Guide.md').write_text('# Guide\n[Shared](starter/src/Shared.cs)\n', encoding='utf-8')
         plan=exporter.make_plan(1,self.destination,lessons=self.lessons,refresh=True)
         self.assertEqual((self.destination/'src/Shared.cs').read_bytes(),b'class Shared { }')
         exporter.apply_plan(plan)
         self.assertEqual((self.destination/'src/Shared.cs').read_bytes(),own.read_bytes())
-        self.assertIn('../../src/Shared.cs',(self.destination/'studies/Step01/implementation-order.md').read_text(encoding='utf-8'))
+        self.assertIn('../../src/Shared.cs',(self.destination/'studies/Step01/Step01-Guide.md').read_text(encoding='utf-8'))
         self.assertFalse(exporter.make_plan(1,self.destination,lessons=self.lessons,refresh=True).files)
 
     def test_refresh_keeps_learner_source_and_notes(self):
         self.deploy(1)
         source=self.destination/'src/Shared.cs';source.write_bytes(b'class Shared { /* learner work */ }')
-        notes=self.destination/'studies/Step01/README.md';notes.write_bytes(b'my notes')
+        notes=self.destination/'studies/Step01/Step01-Guide.md';notes.write_bytes(b'my notes')
         (self.first/'src/Shared.cs').write_bytes(b'class Shared { /* new skeleton */ }')
         exporter.apply_plan(exporter.make_plan(1,self.destination,lessons=self.lessons,refresh=True))
         self.assertEqual(source.read_bytes(),b'class Shared { /* learner work */ }')
@@ -94,7 +200,7 @@ class ExportTests(unittest.TestCase):
         (folder/'Hint01.md').write_text('# Secret hint\n\n[Back](README.md)\n',encoding='utf-8')
         self.deploy(1)
         target=self.destination/'studies/Step01/hints/tasks'
-        self.assertEqual((target/'README.md').read_text(encoding='utf-8'),'[Read hint](Hint01.md)\n')
+        self.assertEqual((target/'Step01-HintIndex.md').read_text(encoding='utf-8'),'[Read hint](Hint01.md)\n')
         self.assertIn('# Secret hint',(target/'Hint01.md').read_text(encoding='utf-8'))
 
     def add_hint_fixture(self, content):
@@ -142,14 +248,13 @@ class ExportTests(unittest.TestCase):
 
     def test_required_specs_are_separate_compiled_documents(self):
         self.add_spec_fixture()
-        exercises=self.first.parent/'exercises';exercises.mkdir()
-        (exercises/'README.md').write_text('[Required](../docs/README.md)\n',encoding='utf-8')
+        (self.first.parent/'Step01-Guide.md').write_text('[Required](docs/Step01-Specifications.md)\n',encoding='utf-8')
         self.deploy()
         folder=self.destination/'studies/docs/Step01'
         self.assertIn('Return exactly resign.',(folder/'Spec.cs').read_text(encoding='utf-8'))
         self.assertFalse((self.destination/'src/Spec.cs').exists())
-        self.assertIn('[Step01](Step01/README.md)',(folder.parent/'README.md').read_text(encoding='utf-8'))
-        self.assertIn('../../docs/Step01/README.md',(self.destination/'studies/Step01/exercises/README.md').read_text(encoding='utf-8'))
+        self.assertIn('[Step01](Step01/Step01-Specifications.md)',(folder.parent/'Specification-Index.md').read_text(encoding='utf-8'))
+        self.assertIn('../docs/Step01/Step01-Specifications.md',(self.destination/'studies/Step01/Step01-Guide.md').read_text(encoding='utf-8'))
         study=ET.parse(self.destination/'studies/Step01/Step01.csproj')
         self.assertTrue(any(item.get('Include')=='../docs/Step01/*.cs' for item in study.findall('.//Compile')))
         root=ET.parse(self.destination/'KifuwarabePractice.csproj')

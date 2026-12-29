@@ -1,5 +1,5 @@
 """Incremental deployment: one learner src, multiple study views."""
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 import hashlib
 import json
 import os
@@ -11,6 +11,8 @@ import uuid
 import xml.etree.ElementTree as ET
 from lesson_text import platform_text
 from lesson_configuration import ExportError, validate_project_name
+from lesson_documents import named_document_path, rewrite_document_links, guide_component
+from lesson_guide import render_guide
 
 ROOT = Path(__file__).resolve().parents[1]
 LESSONS = ROOT / 'Lessons000_Basic'
@@ -31,6 +33,9 @@ class Plan:
     reused: int
     initial_exists: bool
     allow_existing_root: bool = False
+    renames: dict = field(default_factory=dict)
+    removals: dict = field(default_factory=dict)
+    empty_directories: list = field(default_factory=list)
 
 
 def digest(data):
@@ -182,6 +187,9 @@ def make_solution_plan(step, solution_directory, project_name, previous=(), less
     expected = {prefix / p: data for p, data in project.expected.items()}
     origins = {prefix / p: text for p, text in project.origins.items()}
     kept = [prefix / p for p in project.kept]
+    renames = {prefix / old: prefix / new for old, new in project.renames.items()}
+    removals = {prefix / path: reason for path, reason in project.removals.items()}
+    empty_directories = [prefix / path for path in project.empty_directories]
     changed = before is None
 
     def normalized(value):
@@ -189,11 +197,24 @@ def make_solution_plan(step, solution_directory, project_name, previous=(), less
 
     def register(parent, tag, path):
         nonlocal changed
+        path = named_document_path(path).as_posix()
         if any(normalized(e.get('Path', '')) == normalized(path) for e in solution.iter(tag)):
             return
         ET.SubElement(parent, tag, Path=path)
         changed = True
 
+    for parent in solution.iter():
+        for entry in list(parent):
+            if entry.tag != 'File':continue
+            old = entry.get('Path', '').replace('\\', '/')
+            if old.startswith(project_name + '/studies/'):
+                new = named_document_path(old).as_posix()
+                if new != old:
+                    if any(e is not entry and normalized(e.get('Path','')) == normalized(new) for e in solution.iter('File')):
+                        parent.remove(entry)
+                    else:
+                        entry.set('Path', new)
+                    changed = True
     register(solution, 'Project', f'{project_name}/{project.project_name}')
     # Keep existing projects, configurations, solution items, and comments.
     folder_name = f'/{project_name} studies/'
@@ -206,7 +227,7 @@ def make_solution_plan(step, solution_directory, project_name, previous=(), less
     for number in state['steps']:
         register(folder, 'File', f'{project_name}/studies/Step{number:02d}/README.md')
         order_path = f'{project_name}/studies/Step{number:02d}/implementation-order.md'
-        if Path(order_path) in expected:
+        if named_document_path(order_path) in expected:
             register(folder, 'File', order_path)
         register(folder, 'Project', f'{project_name}/studies/Step{number:02d}/Step{number:02d}.csproj')
     relative = solution_path.relative_to(root)
@@ -219,7 +240,8 @@ def make_solution_plan(step, solution_directory, project_name, previous=(), less
         kept.append(relative)
     return Plan(root, files, origins, expected, kept,
                 f'{project_name}/{project.project_name}', step, project.active_step,
-                project.reused, root.exists(), allow_existing_root=True)
+                project.reused, root.exists(), allow_existing_root=True, renames=renames,
+                removals=removals, empty_directories=empty_directories)
 
 
 def study_entry(program):
@@ -291,9 +313,60 @@ def make_plan(step, destination, previous=(), lessons=None, project_name='Kifuwa
             raise ExportError(f'前の作業フォルダーに src がありません: {folder}')
         previous_roots.append(folder)
     writes, origins, kept, additions = {}, {}, [], set()
+    renames, virtual_files = {}, {}
+    removals, empty_directories, consolidated_guides, guide_notes = {}, [], set(), {}
+    # Migrate only recorded documents. Untracked collisions are never overwritten.
+    for old_name in list(records):
+        old = Path(old_name)
+        if guide_component(old):continue
+        new = named_document_path(old)
+        current = expected[old]
+        rewritten = rewrite_document_links(current, old) if old.suffix.lower() == '.md' else current
+        migrated = platform_text(rewritten, new) if rewritten != current else current
+        if new == old and migrated == current:
+            continue
+        if new != old and (any(name.casefold() == new.as_posix().casefold() for name in records) or exists(target / new)):
+            raise ExportError(f'文書の変更先が既に存在します。上書きしません: {new}')
+        record = records.pop(old_name)
+        if digest(current) == record['sha256']:
+            record = {**record, 'sha256': digest(migrated)}
+        records[new.as_posix()] = record
+        if new != old:
+            expected[new] = None
+            renames[old] = new
+        virtual_files[new] = migrated
+        if migrated != current:
+            writes[new], origins[new] = migrated, '名前変更に合わせて文書リンクを更新'
+
+    for old_name in list(records):
+        old = Path(old_name)
+        if not guide_component(old):continue
+        guide = named_document_path(old)
+        if guide != Path(f'studies/Step{step:02d}/Step{step:02d}-Guide.md'):continue
+        if guide.as_posix() not in records:
+            raise ExportError(f'統合先Guideが管理情報にありません: {guide}')
+        if guide not in consolidated_guides:
+            original = virtual_files.get(guide, expected.get(guide))
+            if original is not None and digest(original) != records[guide.as_posix()]['sha256']:
+                guide_notes.setdefault(guide, []).append(('旧Guideの追記を含む内容', original))
+        current = expected[old]
+        if digest(current) != records[old_name]['sha256']:
+            guide_notes.setdefault(guide, []).append((old.name, rewrite_document_links(current, old)))
+        removals[old] = '内容をGuideへ統合済み'
+        records.pop(old_name)
+        consolidated_guides.add(guide)
+        if old.parent.name == 'exercises':empty_directories.append(old.parent)
 
     def add(relative, data, origin, mode='preserve', imported=False):
         relative = safe_relative(relative)
+        data = rewrite_document_links(data, relative)
+        if relative.suffix == '.slnx':
+            solution_xml = ET.fromstring(data)
+            for item in solution_xml.iter('File'):
+                if item.get('Path'):
+                    item.set('Path', named_document_path(item.get('Path')).as_posix())
+            data = xml_bytes(solution_xml)
+        relative = named_document_path(relative)
         if not imported:
             data = platform_text(data, relative)
         key = relative.as_posix()
@@ -306,15 +379,20 @@ def make_plan(step, destination, previous=(), lessons=None, project_name='Kifuwa
             raise ExportError(f'ファイル名の大文字小文字が既存ファイルと異なります: {relative}')
         path = target / relative
         check_plain_path(path)
-        current = read_source(path) if exists(path) else None
+        current = virtual_files[relative] if relative in virtual_files else (read_source(path) if exists(path) else None)
         expected.setdefault(relative, current)
         old = records.get(key)
+        template_data = data
+        if relative in guide_notes:
+            data += b'\r\n\r\n' if os.linesep == '\r\n' else b'\n\n'
+            for title, note in guide_notes[relative]:
+                data += platform_text(('\n\n## 引き継いだ記録：'+title+'\n\n').encode('utf-8')+note, relative)
         if old is not None and old['mode'] != mode:
             raise ExportError(f'ファイルの管理区分が異なります: {relative}')
         if old is not None and mode == 'preserve':
             if imported and current != data:
                 raise ExportError(f'既存の実装と --previous の内容が異なります。上書きしません: {relative}')
-            if not refresh or digest(current) != old['sha256']:
+            if relative not in consolidated_guides and (not refresh or digest(current) != old['sha256']):
                 kept.append(relative)
                 return
         if old is None and current is not None and current != data:
@@ -323,7 +401,7 @@ def make_plan(step, destination, previous=(), lessons=None, project_name='Kifuwa
             writes[relative], origins[relative] = data, origin
         else:
             kept.append(relative)
-        records[key] = {'mode': mode, 'sha256': digest(data)}
+        records[key] = {'mode': mode, 'sha256': digest(template_data if relative in guide_notes else data)}
 
     required = []
     hint_sources = []
@@ -421,14 +499,7 @@ def make_plan(step, destination, previous=(), lessons=None, project_name='Kifuwa
                 add(relative, read_source(source), str(source))
                 ET.SubElement(items, 'None', Include='../../' + relative.as_posix(), Link=relative.as_posix(), TargetPath=relative.as_posix(), CopyToOutputDirectory='PreserveNewest')
     add(study / f'Step{step:02d}.csproj', xml_bytes(study_project), '必要な共通srcだけをリンクする復習用プロジェクト')
-    order = starter / 'implementation-order.md'
-    if order.is_file():
-        text = read_source(order).decode('utf-8-sig')
-        text = text.replace('](src/', '](../../src/')
-        text = text.replace('](../hints/', '](hints/').replace('](../exercises/', '](exercises/')
-        text = text.replace('](../docs/', f'](../docs/Step{step:02d}/')
-        add(study / 'implementation-order.md', text.encode('utf-8'), '番号順に実装する手順')
-    for section in ['exercises', 'hints']:
+    for section in ['hints']:
         for source in sorted((starter.parent / section).rglob('*.md')):
             text = read_source(source).decode('utf-8-sig')
             def absolute_link(match):
@@ -491,18 +562,18 @@ TODOを残しておけば、実装して行が増えてもタスク一覧から�
 ## この段階で使う共通ソース
 
 '''
-    if order.is_file():
-        body = body.replace('[問題文](exercises/README.md)', '[実装する順番](implementation-order.md) ・ [問題文](exercises/README.md)', 1)
-    introduction = starter.parent / 'introduction.md'
-    if introduction.is_file():
-        opening = read_source(introduction).decode('utf-8-sig').strip()
-        body = body.replace('\n\n', '\n\n' + opening + '\n\n', 1)
-        overview = starter.parent / 'README.md'
-        if overview.is_file():
-            title = read_source(overview).decode('utf-8-sig').splitlines()[0]
-            if title.startswith(f'# Step{step:02d}：'):
-                body = title + '\n' + body.split('\n', 1)[1]
-    body = body.replace('## タスク一覧から実装箇所へ移動する', verification_instructions(step, directory=target) + '## タスク一覧から実装箇所へ移動する', 1)
+    sequence_path = lessons/'implementation-order.json'
+    content_path = lessons/'lesson-content.json'
+    if sequence_path.is_file() and content_path.is_file():
+        entries = json.loads(read_source(sequence_path))[str(step)]
+        body = render_guide(step, starter.parent, entries, verification_instructions(step),
+                            deployed=True, source_root=ROOT)
+    else:
+        guide_source = named_document_path(starter.parent/'README.md')
+        if guide_source.is_file():
+            body = read_source(guide_source).decode('utf-8-sig')
+            body = body.replace('](starter/src/', '](../../src/').replace('](src/', '](../../src/')
+            body = body.replace('](docs/', f'](../docs/Step{step:02d}/')
     body += '\n'.join(f'- [{p.as_posix()}](../../src/{p.as_posix()})' for p in required) + '\n'
     add(study / 'README.md', body.encode('utf-8'), '復習用の案内')
     steps = sorted(set(steps + [step]))
@@ -530,7 +601,7 @@ TODOを残しておけば、実装して行が増えてもタスク一覧から�
     for number in steps:
         folder = ET.SubElement(solution, 'Folder', Name=f'/studies/Step{number:02d}/')
         ET.SubElement(folder, 'File', Path=f'studies/Step{number:02d}/README.md')
-        if f'studies/Step{number:02d}/implementation-order.md' in records:
+        if named_document_path(f'studies/Step{number:02d}/implementation-order.md').as_posix() in records:
             ET.SubElement(folder, 'File', Path=f'studies/Step{number:02d}/implementation-order.md')
         ET.SubElement(folder, 'Project', Path=f'studies/Step{number:02d}/Step{number:02d}.csproj')
     if emit_solution:
@@ -560,7 +631,12 @@ TODOを残しておけば、実装して行が増えてもタスク一覧から�
     expected.setdefault(STATE, None)
     if expected[STATE] != state_bytes:
         writes[STATE], origins[STATE] = state_bytes, 'デプロイ状態を記録'
-    return Plan(target, writes, origins, expected, kept, project_file, step, active, reused, initial_exists)
+    # Every retired document must have been merged into a newly written Guide.
+    for guide in consolidated_guides:
+        if guide.as_posix().casefold() not in additions:
+            raise ExportError(f'統合先Guideを更新できません: {guide}。該当Stepを先に更新してください。')
+    return Plan(target, writes, origins, expected, kept, project_file, step, active, reused, initial_exists,
+                renames=renames, removals=removals, empty_directories=empty_directories)
 
 
 def verify_plan(plan):
@@ -579,7 +655,7 @@ def verify_plan(plan):
 
 def apply_plan(plan):
     verify_plan(plan)
-    if not plan.files:
+    if not plan.files and not plan.renames and not plan.removals:
         return
     plan.destination.parent.mkdir(parents=True, exist_ok=True)
     check_plain_path(plan.destination.parent)
@@ -595,11 +671,28 @@ def apply_plan(plan):
             current = read_source(path) if exists(path) else None
             if current != expected:
                 raise ExportError(f'デプロイ直前に変更されました: {relative}')
-        for relative, data in plan.files.items():
+        moved_expected = {}
+        for old, new in plan.renames.items():
+            source, destination = plan.destination / old, plan.destination / new
+            check_plain_path(source)
+            check_plain_path(destination)
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            if read_source(source) != plan.expected[old]:
+                raise ExportError(f'名前変更の直前に文書が変更されました: {old}')
+            # Windows rename is atomic and refuses to replace an existing file.
+            if os.name == 'nt':
+                source.rename(destination)
+            else:
+                # POSIX rename would replace a concurrent new file, so use an
+                # exclusive hard link before removing the original name.
+                os.link(source, destination)
+                source.unlink()
+            moved_expected[new] = plan.expected[old]
+        def write_file(relative, data):
             path = plan.destination / relative
             path.parent.mkdir(parents=True, exist_ok=True)
             check_plain_path(path)
-            expected = plan.expected[relative]
+            expected = moved_expected.get(relative, plan.expected[relative])
             if expected is None:
                 with path.open('xb') as stream:
                     stream.write(data)
@@ -615,6 +708,29 @@ def apply_plan(plan):
                 finally:
                     if temporary is not None and temporary.exists():
                         temporary.unlink()
+        for relative, data in plan.files.items():
+            if relative.name != STATE.name:
+                write_file(relative, data)
+        for relative in plan.removals:
+            safe_relative(relative)
+            path = plan.destination / relative
+            check_plain_path(path)
+            if not path.resolve().is_relative_to(plan.destination.resolve()):
+                raise ExportError(f'削除対象が作業先の外です: {relative}')
+            if read_source(path) != plan.expected[relative]:
+                raise ExportError(f'削除直前に文書が変更されました: {relative}')
+            path.unlink()
+        for relative in plan.empty_directories:
+            safe_relative(relative)
+            path = plan.destination / relative
+            check_plain_path(path)
+            if not path.resolve().is_relative_to(plan.destination.resolve()):
+                raise ExportError(f'整理対象が作業先の外です: {relative}')
+            if path.is_dir() and not any(path.iterdir()):
+                path.rmdir()
+        for relative, data in plan.files.items():
+            if relative.name == STATE.name:
+                write_file(relative, data)
     finally:
         if lock.is_file() and lock.read_bytes() == token:
             lock.unlink()

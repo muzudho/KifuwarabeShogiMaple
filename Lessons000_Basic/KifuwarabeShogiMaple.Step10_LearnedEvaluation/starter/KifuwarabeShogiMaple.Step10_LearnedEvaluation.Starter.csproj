@@ -32,4 +32,7 @@
   <ItemGroup>
     <None Include="../../docs/References/*.md" Link="docs/References/%(Filename)%(Extension)" />
   </ItemGroup>
+  <ItemGroup>
+    <None Include="../Step10-Guide.md" Link="Step10-Guide.md" />
+  </ItemGroup>
 </Project>

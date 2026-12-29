@@ -8,4 +8,4 @@ USIの標準出力に、研究用の文章やコンソールの案内を混ぜ�
 
 ---
 
-[ヒント一覧へ戻る](README.md) ・ [課題文](../exercises/README.md) ・ [次のヒント](hint02.md)
+[ヒント一覧へ戻る](Step12-Hints.md) ・ [課題文](../Step12-Guide.md#実装すること) ・ [次のヒント](hint02.md)

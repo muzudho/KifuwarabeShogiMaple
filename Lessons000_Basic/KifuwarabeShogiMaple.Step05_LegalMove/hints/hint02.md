@@ -8,4 +8,4 @@ C#側で使える道具は `IEnumerable<T>`、`List<T>`、`foreach`、`ToArray()
 
 ---
 
-[ヒント一覧へ戻る](README.md) ・ [課題文](../exercises/README.md) ・ [前のヒント](hint01.md) ・ [次のヒント](hint03.md)
+[ヒント一覧へ戻る](Step05-Hints.md) ・ [課題文](../Step05-Guide.md#実装すること) ・ [前のヒント](hint01.md) ・ [次のヒント](hint03.md)

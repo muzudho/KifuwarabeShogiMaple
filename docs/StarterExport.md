@@ -45,16 +45,16 @@ MyShogiSolution/
     MyEngine.csproj
     src/                       ← 実装の実体はここだけ
     studies/
-      README.md
+      Study-Guide.md
       Step01/
         Step01.csproj          ← 必要な共通srcへのリンク
         Entry.cs               ← この段階の入力・結果表示
-        exercises/README.md
+        Step01-Guide.md
         hints/
       tools/                   ← 動作確認ツール
 ```
 
-ソリューションを開くと、本体と復習用プロジェクト、各段階のREADMEを表示できます。リンクから編集したソースは共通srcにも反映されます。
+ソリューションを開くと、本体と復習用プロジェクト、各段階の案内を表示できます。リンクから編集したソースは共通srcにも反映されます。
 
 ## 次の段階も同じ指定で
 
@@ -87,7 +87,7 @@ python studies/tools/Check-Exercise.py --step 1 --target studies/Step01/bin/Rele
 
 実装順の番号は `01`～`99`、`HH100`～`HH999`、`HHH1000`～と続けます。Hと数字の間に区切り文字は入れません。[番号の規則](LessonNumbering.md)を参照してください。
 
-各段階のREADMEから `implementation-order.md` を開き、`Step01-01` のような番号順に進めます。実装するメソッドの `TODO` に同じ番号が付いています。例えばStep01は、`ResignPolicy.ChooseMove` → `ResignUsiProgram.ChooseMove` → `HandleCommand` → `Run` の順です。１つ書くたびにビルドし、段階全体を書き終えたら動作確認します。途中の未実装メソッドで止まることはあります。
+各段階の `StepNN-Guide.md` を上から読み、準備→タスク一覧→課題と実装順→判定の順に進めます。実装するメソッドの `TODO` に同じ番号が付いています。例えばStep01は、`ResignPolicy.ChooseMove` → `HandleCommand` の順です。取り次ぎと入力ループは準備済みです。１つ書くたびにビルドし、段階全体を書き終えたら動作確認します。途中の未実装メソッドで止まることはあります。
 
 コメントは `TODO[Step01-01]-[00]` が本体、`TODO[Step01-01]-[01]` が必読の仕様、`[02]` 以降がその項目の任意のヒントです。Visual Studioのタスク一覧を「説明」の昇順で並べると、実装→仕様→ヒント→次の実装の順に進めます。本体のTODOだけを実装ファイルに置き、ヒントは `hints/tasks/` のコメントだけのC#ファイルへ分けます。ヒントのTODO行は困り事の見出しだけです。ダブルクリックするとヒント専用ファイルが開き、本文は `#region ヒント本文` の中で読めます。開いた時点で折りたたまれていることまでは保証しません。既存のレッスン全体のMarkdownヒントも引き続き利用できます。
 
@@ -114,7 +114,7 @@ Step02以降の教材を追加・削除する操作ではありません。必�
 
 自作ソース、各段階のEntry.cs・プロジェクト・問題文・ヒントなどは、一度追加した後は保持します。同じ段階の再実行で初期スケルトンへ戻りません。
 
-ツールが更新するのは、本体csproj、共通の `src/Program.cs`、`studies/Active.props`、`studies/README.md`、`studies/.starter-deployment.json` です。これらが手で変更されていた場合は上書きせず止まります。ソリューションは現在の内容を読み、既存のプロジェクト・設定・ソリューション項目・コメントを保持して登録を追加します。確認後に変更されていれば中止します。管理JSONは削除・編集しないでください。
+ツールが更新するのは、本体csproj、共通の `src/Program.cs`、`studies/Active.props`、`studies/Study-Guide.md`、`studies/.starter-deployment.json` です。これらが手で変更されていた場合は上書きせず止まります。ソリューションは現在の内容を読み、既存のプロジェクト・設定・ソリューション項目・コメントを保持して登録を追加します。確認後に変更されていれば中止します。管理JSONは削除・編集しないでください。
 
 未登録の同名ファイルに異なる内容がある場合や、登録済みファイルが消えている場合も中止します。リンク・ジャンクションを含むコピー先は使用できません。`bin`、`obj`、`.git`、完成済みReferenceのソースはコピーしません。
 
@@ -158,3 +158,18 @@ python Scripts/Check-Exercise.py --config lesson-workspace.local.json --step 1
 設定のsolution_directoryとproject_nameから復習用のStepプロジェクトを探し、Releaseでビルドしてから動作確認します。出力先はMSBuildのTargetPathを取得するため、DLLのパスや対象フレームワーク名を手入力しません。ビルドに失敗した場合は中止し、古いDLLを判定しません。Debugなら `--configuration Debug` を追加します。
 
 相対パスは設定ファイルの場所を基準にします。設定項目や設定ファイルを増やす必要はありません。従来の `--target` 指定は、ビルド済みのexe・dllを直接判定する場合に引き続き使えます。`--config` と `--target` は同時に指定できません。
+
+## 内容と段階が分かる文書名
+
+全体の入口はREADME.mdを残し、各Stepは固有の名前にしています。
+
+| 文書 | Step02の例 |
+| --- | --- |
+| 紹介・準備・タスク一覧・課題・実装順・判定 | Step02-Guide.md |
+| ヒント一覧 | hints/Step02-Hints.md |
+| 項目別ヒント一覧 | hints/tasks/Step02-HintIndex.md |
+| 仕様参照先一覧 | docs/Step02/Step02-Specifications.md |
+
+既存のデプロイ先では、管理情報に記録された旧名を新名へ移し、文書内のリンクとソリューション項目も更新します。編集したメモは保持し、変更先に別のファイルがあれば上書きせず中止します。プレビュー後に文書が変わった場合も中止します。通常のデプロイ・更新コマンドで移行でき、手で名前を付け直す必要はありません。
+
+旧版の問題文と実装順はGuideへ統合し、管理対象の旧ファイルを削除します。旧文書に追記がある場合は、Guide末尾の「引き継いだ記録」に内容を残します。exercisesフォルダーは空になった場合だけ削除し、未登録の自作ファイルがあれば残します。指定していないStepと自作srcは削除しません。

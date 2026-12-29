@@ -33,7 +33,7 @@
 
 ## 課題文から始める
 
-[基礎レッスン一覧](../Lessons000_Basic/README.md) から各Stepの `exercises/README.md` を開きます。課題文には目標・使える土台・実装する動作・完成の確かめ方を記し、答えのコードを逐行指定しません。自分の作業用プロジェクトで実装し、必要になったら `solutions/README.md` から解答例を開いて比較します。
+[基礎レッスン一覧](../Lessons000_Basic/README.md) から各Stepの `StepNN-Guide.md` を開きます。Guideには準備・タスク一覧・目標・使える土台・実装する動作・実装順・完成の確かめ方を記し、答えのコードを逐行指定しません。自分の作業用プロジェクトで実装し、必要になったら `solutions/StepNN-Solution.md` から解答例を開いて比較します。
 
 `Reference` はお手本という役割を表す固定名です。共有ソースは `Reference/src` に保ち、解答例はその実体へのリンクです。リンク先を編集すればお手本自体が変わるので、自分の解答を書く場所と区別します。各Stepの `src/Program.cs` は動作確認用の実行入口です。
 
@@ -123,8 +123,8 @@ KifuwarabeShogiMaple.Reference/
 Lessons000_Basic/
   KifuwarabeShogiMaple.Step01_Resign/
     src/Program.cs                              このStepの入口
-    exercises/README.md                         課題文
-    solutions/README.md                         解答例への案内
+    Step01-Guide.md                             学習の入口・課題・実装順・判定
+    solutions/Step01-Solution.md                 解答例への案内
     solutions/src/Engine/Policy/Step01_Resign/ResignPolicy.cs リンク表示
 ```
 
@@ -166,7 +166,7 @@ python Scripts/Check-Exercise.py --step 1 --target "D:/work/MyEngine/bin/Release
 
 ## 必要なヒントだけ読む
 
-各Stepの `hints/README.md` にヒント一覧があります。`hint01.md`、`hint02.md`、…を別ファイルにして、必要なところだけ読めるようにしています。前半では使えるクラス・メソッドや戻り値、後半では処理の分け方や注意点を説明します。完成したソースは `solutions` の解答例で確認します。
+各Stepの `hints/StepNN-Hints.md` にヒント一覧があります。`hint01.md`、`hint02.md`、…を別ファイルにして、必要なところだけ読めるようにしています。前半では使えるクラス・メソッドや戻り値、後半では処理の分け方や注意点を説明します。完成したソースは `solutions` の解答例で確認します。
 
 「課題 → 必要なヒント → 自分で実装 → 動作確認 → 解答例との比較」の順で進められます。入口は各課題の「困ったとき・作り終えたとき」または基礎レッスン一覧のヒント欄です。
 

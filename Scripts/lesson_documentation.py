@@ -80,6 +80,8 @@ def annotate_contracts(text, entries, stage, *, preserve_existing=False):
             lines.extend(documentation_element('returns', escape(contract['returns'], quote=False)))
         if contract.get('value'):
             lines.extend(documentation_element('value', escape(contract['value'], quote=False)))
+        if contract.get('example'):
+            lines.extend(documentation_element('example', escape(contract['example'], quote=False)))
         document = 'USI.md' if entry['file'].startswith('Protocol/') else 'MapleEngine.md'
         reference = next((r for r in entry['references'] if r['document'] == document), entry['references'][0])
         if document == 'USI.md':
