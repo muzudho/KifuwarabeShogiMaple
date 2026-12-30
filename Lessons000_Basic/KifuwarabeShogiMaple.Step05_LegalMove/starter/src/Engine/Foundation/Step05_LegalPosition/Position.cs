@@ -82,8 +82,19 @@ internal sealed partial class Position
     /// </remarks>
     private static (Position State, int Cursor) ReadCommandStart(string[] words)
     {
-        // TODO[Step05-15]-[00]: ■ 実装：startposとsfenを読み分け、続きの入力位置も返す。
-        throw new System.NotImplementedException("Step05: ReadCommandStart を実装してください。");
+        // 準備済み[Step05-15]：SFENの解析は完成済みの部品として使います。
+        if (words is ["startpos", ..])
+            return (Start(), 1);
+        if (words is ["sfen", var placement, var turn, var inventory, var moveNumber, ..]
+            && int.TryParse(moveNumber, NumberStyles.None, CultureInfo.InvariantCulture, out var number)
+            && number >= 1)
+        {
+            var state = ReadSfen(placement, turn, inventory);
+            state.GamePly = number - 1;
+            return (state, 5);
+        }
+        throw new FormatException("Expected position startpos or position sfen.");
+    
     }
 
     /// <summary>GUIから届いた指し手を局面へ反映するために、同じUSI表記の合法手を探します。</summary>
@@ -146,8 +157,40 @@ internal sealed partial class Position
     /// </remarks>
     private static Position ReadSfen(string placement, string turn, string inventory)
     {
-        // TODO[Step05-14]-[00]: ■ 実装：盤・手番・持ち駒を読んで局面を作る。
-        throw new System.NotImplementedException("Step05: ReadSfen を実装してください。");
+        // 準備済み[Step05-14]：SFENの解析は完成済みの部品として使います。
+        if (turn is not ("b" or "w"))
+            throw new FormatException("SFEN requires side b or w.");
+        var board = ReadBoard(SfenBoard.Read(placement));
+        var hands = new int[2, 8];
+        if (board.Count(p => p.Kind == PieceKind.King && p.Black) != 1 ||
+            board.Count(p => p.Kind == PieceKind.King && !p.Black) != 1)
+            throw new FormatException("SFEN requires one king per side.");
+        if (inventory != "-")
+        {
+            var count = 0;
+            foreach (var symbol in inventory)
+            {
+                if (symbol is >= '0' and <= '9')
+                {
+                    count = count * 10 + symbol - '0';
+                    if (count is < 1 or > 18)
+                        throw new FormatException("Invalid SFEN hand count.");
+                    continue;
+                }
+                var kind = ReadPiece(symbol);
+                if (kind is PieceKind.Empty or PieceKind.King)
+                    throw new FormatException("Invalid piece in hand.");
+                ref var quantity = ref hands[Side(char.IsUpper(symbol)), (int)kind];
+                if (quantity != 0)
+                    throw new FormatException("Duplicate SFEN hand piece.");
+                quantity = Math.Max(1, count);
+                count = 0;
+            }
+            if (count != 0)
+                throw new FormatException("SFEN hand count needs a piece.");
+        }
+        return new(board, hands, turn == "b");
+    
     }
 
     public bool BlackToMove

@@ -75,11 +75,55 @@
 
 ## SFEN盤面の読込
 
+### SfenBoardExample.Show（初回レッスン）
+
+- SFENの盤面部分のstringを受け取り、読み取った盤を標準出力へ表示する。戻り値なし。
+- 完成済みのSfenBoard.ReadからBoardを受け取り、その盤をBoardText.Printへ渡す。
+- 不正な入力のFormatExceptionは呼び出し元へ伝える。内部の解析処理は実装しない。
+
 ### SfenBoard.Read
 
 - SFENの盤面部分だけをstringで受け取り、Boardを返す。
 - /区切りで９段。1～9は連続する空マス数、PLNSGBRKと小文字版は駒、+は直後の駒の成りを表す。
 - 各段はちょうど９マス。成れる文字はPLNSBRと小文字版。段数、幅、駒文字、末尾の+などが不正ならFormatException。手番・持ち駒や局面の合法性はまだ検証しない。
+
+初回はこの入力と結果だけを使う。以下の内部メソッドは完成済みの部品であり、初回の課題ではない。自作する場合はAdvanced/SfenParserの発展課題に取り組む。
+
+### SfenBoard.ReadUnpromotedPiece
+
+- charを１文字受け取り、成っていない駒なら同じ文字のstringを返す。大小文字を保つ。
+- 受け付ける文字はPLNSGBRKと小文字版。それ以外はFormatException。
+- 数字と+の読み取りは、このメソッドへ渡す前に呼び出し側が担当する。
+
+### SfenBoard.ReadPromotedPiece
+
+- +の直後のcharを１文字受け取り、成れる駒なら+を先頭に付けたstringを返す。大小文字を保つ。
+- 受け付ける文字はPLNSBRと小文字版。それ以外はFormatException。
+- 末尾の+など、後続文字がない場合の検出は呼び出し側が担当する。
+
+### SfenBoard.ReadEmptyCount（教材）
+
+- charの数字1～9を受け取り、空マスの個数をintで返す。0やそれ以外の文字はFormatException。
+- 盤を変更せず、標準出力にも書かない。
+
+### SfenBoard.ReadRank（教材）
+
+- 書き込み先の空のBoard、段番号rank（0～8）、１段の文字列rowを受け取る。戻り値なし。
+- 指定された段の駒をboard[file, rank]へ書き込む。数字の空マスには書き込まず、その個数ぶん列を進める。
+- １段はちょうど９マス。マス数の過不足はFormatException。駒の種類の判定は駒を読む部品へ任せる。
+
+### SfenBoard.ReadTokens（教材の準備済み部品）
+
+- １段のstringを受け取り、数字１文字か駒１枚のstringを順に返す。文字列を読む位置は内部で管理する。
+- 例：「4+P4」は「4」「+P」「4」の３要素。末尾の+はFormatException。
+- 駒の種類・段のマス数の検証と、盤への書き込みは担当しない。
+
+### SfenBoard.ReadPieceToken（教材の準備済み部品）
+
+- ReadTokensが返した数字以外のstringを１つ受け取る。ref引数は使わない。
+- K・kはそのまま返す。それ以外はReadUnpromotedPiece、+なら後続文字をReadPromotedPieceへ渡す。
+- 戻り値は盤の１マスへ入れるstring。例：「k」は「k」、「+P」は「+P」。盤への書き込みは行わない。
+- 玉の枚数や配置の合法性を調べる部品ではない。
 
 <a id="rules"></a>
 

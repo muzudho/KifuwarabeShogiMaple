@@ -24,6 +24,38 @@ def board_rows(output):
     return rows
 
 
+def check_sfen_board(exercise, run):
+    """Cumulative checks, allowing the remaining piece readers to be unfinished."""
+    require(exercise in (1, 2, 3), 'Step04の課題番号は1～3です。')
+    expected = [row[:] for row in EMPTY]
+    expected[0][4], expected[8][4] = 'k', 'K'
+    require(board_rows(run('4k4/9/9/9/9/9/9/9/4K4')) == expected,
+            '上段の中央にk、下段の中央にKを置いてください。')
+    require(board_rows(run('9/9/9/9/9/9/9/9/9')) == EMPTY, '空のSFENを読めません。')
+    expected = [row[:] for row in EMPTY]
+    expected[1][1], expected[6][7] = 'k', 'K'
+    require(board_rows(run('9/1k7/9/9/9/9/7K1/9/9')) == expected,
+            '数字で進めた先のマスに玉を配置してください。')
+    for bad in ['9/9', '/'.join(['9'] * 10), '8/9/9/9/9/9/9/9/9',
+                '91/9/9/9/9/9/9/9/9', '9K/9/9/9/9/9/9/9/9']:
+        run(bad, ok=False)
+    if exercise >= 2:
+        require(board_rows(run(INITIAL_SFEN)) == INITIAL, '成っていない駒の配置が違います。')
+        for bad in ['4x4/9/9/9/9/9/9/9/9', '4X4/9/9/9/9/9/9/9/9',
+                    '0k8/9/9/9/9/9/9/9/9']:
+            run(bad, ok=False)
+    if exercise >= 3:
+        placement = '+P+L+N+S+B+R3/+p+l+n+s+b+r3/9/9/9/9/9/9/9'
+        expected = [row[:] for row in EMPTY]
+        expected[0] = ['+P', '+L', '+N', '+S', '+B', '+R', '.', '.', '.']
+        expected[1] = ['+p', '+l', '+n', '+s', '+b', '+r', '.', '.', '.']
+        require(board_rows(run(placement)) == expected, '成駒の種類・大文字と小文字・マス数を確認してください。')
+        for bad in ['4+K4/9/9/9/9/9/9/9/9', '4+G4/9/9/9/9/9/9/9/9',
+                    '4+g4/9/9/9/9/9/9/9/9', '8+/9/9/9/9/9/9/9/9',
+                    '4++P4/9/9/9/9/9/9/9/9']:
+            run(bad, ok=False)
+
+
 def check_stage(number, run):
     """run(*args, input=None, ok=True) executes only the program under test."""
     if number == 2:
@@ -31,13 +63,7 @@ def check_stage(number, run):
     elif number == 3:
         require(board_rows(run()) == INITIAL, '平手の40枚の配置が期待と違います。')
     elif number == 4:
-        require(board_rows(run(INITIAL_SFEN)) == INITIAL, 'SFENの初期配置が違います。')
-        require(board_rows(run('9/9/9/9/9/9/9/9/9')) == EMPTY, '空のSFENを読めません。')
-        promoted = board_rows(run('4k4/9/9/9/4+P4/9/9/9/4K4'))
-        require(promoted[4][4] == '+P', '中央の成り歩を +P と表示してください。')
-        for bad in ['9/9', '8/9/9/9/9/9/9/9/9', '91/9/9/9/9/9/9/9/9',
-                    '4+K4/9/9/9/9/9/9/9/9', '4x4/9/9/9/9/9/9/9/9']:
-            run(bad, ok=False)
+        check_sfen_board(3, run)
     elif number == 5:
         legal = run().splitlines()
         require(len(legal) == 30 and set(legal) == LEGAL,

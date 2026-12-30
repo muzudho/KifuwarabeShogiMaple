@@ -137,7 +137,7 @@ def verification_instructions(step, *, directory=None, project=None, target=None
 
 {commands}
 
-自動判定は、必要な入力を自分のプログラムへ送り、出力を確認して終了します。**判定の前にdotnet runで手動起動する必要はありません。**
+自動判定は、必要な入力を自分のプログラムへ送り、出力を確認して終了します。確認中は、ビルド・実行ファイルの場所の確認・各動作確認の進捗と経過秒を表示します。時間がかかる処理では約１秒ごとに表示し、最後に全体の経過秒を表示します。**判定の前にdotnet runで手動起動する必要はありません。**
 
 | 表示 | 判定と次にすること |
 | --- | --- |
@@ -209,6 +209,10 @@ def make_solution_plan(step, solution_directory, project_name, previous=(), less
             old = entry.get('Path', '').replace('\\', '/')
             if old.startswith(project_name + '/studies/'):
                 new = named_document_path(old).as_posix()
+                if re.fullmatch(re.escape(project_name) + r'/studies/Step(\d+)/Step\1-Guide\.md', new):
+                    parent.remove(entry)
+                    changed = True
+                    continue
                 if new != old:
                     if any(e is not entry and normalized(e.get('Path','')) == normalized(new) for e in solution.iter('File')):
                         parent.remove(entry)
@@ -225,10 +229,6 @@ def make_solution_plan(step, solution_directory, project_name, previous=(), less
     register(folder, 'File', f'{project_name}/studies/README.md')
     state = json.loads(project.files.get(STATE, project.expected[STATE]))
     for number in state['steps']:
-        register(folder, 'File', f'{project_name}/studies/Step{number:02d}/README.md')
-        order_path = f'{project_name}/studies/Step{number:02d}/implementation-order.md'
-        if named_document_path(order_path) in expected:
-            register(folder, 'File', order_path)
         register(folder, 'Project', f'{project_name}/studies/Step{number:02d}/Step{number:02d}.csproj')
     relative = solution_path.relative_to(root)
     expected[relative] = before
@@ -518,7 +518,7 @@ def make_plan(step, destination, previous=(), lessons=None, project_name='Kifuwa
             text = re.sub(r'\]\(([^)]+)\)', absolute_link, text)
             add(study / section / source.relative_to(starter.parent / section), text.encode('utf-8'), '問題文・ヒントの手元用コピー')
     for name in ['Check-Exercise.py', 'growth_stage_checks.py', 'Test-Usi.py',
-                 'lesson_workspace.py', 'lesson_configuration.py', 'lesson_check_workspace.py']:
+                 'lesson_workspace.py', 'lesson_configuration.py', 'lesson_check_workspace.py', 'lesson_progress.py']:
         add(Path('studies/tools') / name, read_source(ROOT / 'Scripts' / name), '手元で使う動作確認ツール')
     body = f'''# Step{step:02d}：共通srcで復習する
 
@@ -600,9 +600,6 @@ TODOを残しておけば、実装して行が増えてもタスク一覧から�
     ET.SubElement(ET.SubElement(solution, 'Folder', Name='/studies/'), 'File', Path='studies/README.md')
     for number in steps:
         folder = ET.SubElement(solution, 'Folder', Name=f'/studies/Step{number:02d}/')
-        ET.SubElement(folder, 'File', Path=f'studies/Step{number:02d}/README.md')
-        if named_document_path(f'studies/Step{number:02d}/implementation-order.md').as_posix() in records:
-            ET.SubElement(folder, 'File', Path=f'studies/Step{number:02d}/implementation-order.md')
         ET.SubElement(folder, 'Project', Path=f'studies/Step{number:02d}/Step{number:02d}.csproj')
     if emit_solution:
         add(project_name + '.slnx', xml_bytes(solution), '本体と復習用の入口をまとめるソリューション', 'managed')

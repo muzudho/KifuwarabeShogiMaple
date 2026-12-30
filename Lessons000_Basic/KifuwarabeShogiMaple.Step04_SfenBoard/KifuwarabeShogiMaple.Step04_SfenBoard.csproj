@@ -11,5 +11,6 @@
     <Compile Include="../../KifuwarabeShogiMaple.Reference/src/Engine/Foundation/Step02_EmptyBoard/*.cs" Link="solutions/src/Engine/Foundation/Step02_EmptyBoard/%(Filename)%(Extension)" />
     <Compile Include="../../KifuwarabeShogiMaple.Reference/src/Engine/Foundation/Step04_SfenBoard/*.cs" Link="solutions/src/Engine/Foundation/Step04_SfenBoard/%(Filename)%(Extension)" />
     <Compile Include="../../KifuwarabeShogiMaple.Reference/src/Development/Examples/BoardText.cs" Link="solutions/src/Development/Examples/BoardText.cs" />
+      <Compile Include="../../KifuwarabeShogiMaple.Reference/src/Development/Examples/SfenBoardExample.cs" Link="solutions/src/Development/Examples/SfenBoardExample.cs" />
   </ItemGroup>
 </Project>

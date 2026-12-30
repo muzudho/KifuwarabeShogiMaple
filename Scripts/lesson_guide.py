@@ -82,9 +82,20 @@ python Scripts/Deploy-Starter.py --config lesson-workspace.local.json --step {st
     for index,e in active:
         label=todo_id(step,index)
         text+=f'- [ ] **{label}** [{Path(e["file"]).name}]({code_prefix}{e["file"]}) — `{e["member"]}`\n  {e["goal"]}\n\n'
+        for section in e.get('explanation', []):
+            text+='  **'+section['title']+'**\n\n'
+            text+='\n'.join('  '+line if line else '' for line in section['text'].splitlines())+'\n\n'
         if e.get('requirements'):
             text+='  **実装要件（必須）：**\n\n'+''.join('  - '+r+'\n' for r in e['requirements'])+'\n'
         text+=f'  **実装前に必ず読む：** [仕様参照]({specs}{spec_filename(step,index)})\n\n'
+        if e.get('check_exercise'):
+            text+=f'''  **ここまでの判定：** 配布元リポジトリーのルートで実行します。後の問が未実装でも、この問までを判定できます。
+
+  ```powershell
+  python Scripts/Check-Exercise.py --config lesson-workspace.local.json --step {step} --exercise {e['check_exercise']}
+  ```
+
+'''
     text+='１つ書いたら保存してビルドします。途中では、未実装のメソッドを呼ぶとNotImplementedExceptionで止まることがあります。一覧が終わったら、次の自動判定へ進みます。\n\n'
     if prepared:
         text+='<details>\n<summary>準備済みの部品（実装不要）</summary>\n\n'
@@ -104,4 +115,7 @@ python Scripts/Deploy-Starter.py --config lesson-workspace.local.json --step {st
         text+='\n<details>\n<summary>スケルトンを直接利用するときの補足</summary>\n\n'+content['source_notes'].strip()+'\n\n</details>\n'
     if content.get('extra'):
         text+='\n<details>\n<summary>補足</summary>\n\n'+content['extra'].strip()+'\n\n</details>\n'
+    if content.get('advanced'):
+        advanced=(source_root/content['advanced']).as_posix()
+        text+=f'\n## 内部も自作したくなったら（任意）\n\n[発展課題を開く]({advanced})。初回の合格や次のStepへ進むために取り組む必要はありません。\n'
     return text

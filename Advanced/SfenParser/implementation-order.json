@@ -1,0 +1,223 @@
+[
+  {
+    "file": "Engine/Foundation/Step04_SfenBoard/SfenBoard.cs",
+    "member": "ReadEmptyCount",
+    "goal": "数字１文字を、空マスの数に変える。",
+    "references": [
+      {
+        "document": "USI.md",
+        "section": "u4",
+        "title": "U4 局面と指し手の表記"
+      },
+      {
+        "document": "MapleEngine.md",
+        "section": "sfen",
+        "title": "SFEN盤面の読込"
+      }
+    ],
+    "requirements": [
+      "数字の文字1～9を整数1～9へ変える。0や数字以外はFormatExceptionにする。"
+    ],
+    "hints": [
+      "charは文字、intは数です。例：'4'と4は型が違います。",
+      "例：int value = ch - '0'; で数字の文字を整数にできます。",
+      "例：if (ch < '1' || ch > '9') throw new FormatException(); で範囲外を拒否できます。"
+    ],
+    "hint_titles": [
+      "文字と整数の違いで迷ったら",
+      "数字の文字を数に変える方法を忘れたら",
+      "受け付ける範囲の書き方で迷ったら"
+    ],
+    "documentation": {
+      "summary": "数字１文字を、空マスの数に変える。",
+      "parameters": {
+        "digit": "空マス数の候補の１文字。"
+      },
+      "returns": "1～9の整数。それ以外の文字はFormatException。",
+      "effects": "盤を変更せず、出力もしません。",
+      "example": "'1' → 1\n'4' → 4\n'9' → 9"
+    },
+    "explanation": [
+      {
+        "title": "今回作るもの",
+        "text": "盤はまだ操作しません。`digit`に入った１文字から、空マスの個数を返します。例えば`'4'`なら整数の`4`です。\nここを完成させると、次の問で「盤の列をいくつ進めるか」が分かるようになります。"
+      }
+    ],
+    "check_exercise": 1
+  },
+  {
+    "file": "Engine/Foundation/Step04_SfenBoard/SfenBoard.cs",
+    "member": "ReadRank",
+    "goal": "１段分の文字列を読み、盤の指定した段に駒を置く。",
+    "references": [
+      {
+        "document": "USI.md",
+        "section": "u4",
+        "title": "U4 局面と指し手の表記"
+      },
+      {
+        "document": "MapleEngine.md",
+        "section": "sfen",
+        "title": "SFEN盤面の読込"
+      }
+    ],
+    "requirements": [
+      "数字の個数はReadEmptyCountで求め、空マスの分だけfileを進める。駒はReadPieceTokenで文字列にしてboard[file, rank]へ置き、fileを１つ進める。",
+      "書き込み前の盤外と、段を読み終えた時点のマス数の過不足はFormatExceptionにする。入力例は数字・K・k。玉の枚数は調べない。"
+    ],
+    "hints": [
+      "ReadTokens(row)は、数字なら「4」、駒なら「k」というstringを１つずつ返します。foreachで順に取り出せます。",
+      "fileを0から始めます。数字ならReadEmptyCount(token[0])だけ進め、駒なら盤へ置いて１つ進めます。先の問の関数をそのまま使います。",
+      "駒を書き込む前はfileが9未満、数字で進んだ後は9以下、段の最後はちょうど9であることを確認します。"
+    ],
+    "hint_titles": [
+      "１段を順に読むループで迷ったら",
+      "数字と駒で盤の列をどう進めるか迷ったら",
+      "９マスの過不足の確認で迷ったら"
+    ],
+    "documentation": {
+      "summary": "１段分の文字列を読み、盤の指定した段に駒を置く。",
+      "parameters": {
+        "board": "書き込み先の、すべて空の盤。",
+        "rank": "書き込む段番号。0～8。",
+        "row": "１段分の文字列。例：「4k4」。/は含みません。"
+      },
+      "returns": null,
+      "effects": "渡された盤の指定した段へ駒を書き込みます。出力はしません。",
+      "example": "rowが「4k4」、rankが0なら、board[4, 0]に「k」を置きます。"
+    },
+    "explanation": [
+      {
+        "title": "今回作るもの",
+        "text": "新しい盤は呼び出し側が用意します。あなたは渡された`board`の１段だけを書き換えます。`row`が`\"4k4\"`なら、空の４マス、後手玉１枚、空の４マスです。"
+      },
+      {
+        "title": "使うデータと道具",
+        "text": "盤は81マスの配列を持ち、`board[file, rank] = \"k\";`で１マスに書き込めます。ここで管理する位置は盤の列`file`だけです。\n準備済みの`ReadTokens(row)`は、`\"4k4\"`を`\"4\"`、`\"k\"`、`\"4\"`の順に渡します。文字列の位置を管理する必要はありません。\n数字のtokenは`ReadEmptyCount(token[0])`で数にします。駒のtokenは`ReadPieceToken(token)`で盤へ入れるstringにします。この道具は盤には書き込みません。\n呼び出し例は`foreach (string token in ReadTokens(row))`です。このループの中で、数字なら列を進め、駒なら盤へ置きます。"
+      }
+    ],
+    "check_exercise": 2
+  },
+  {
+    "file": "Engine/Foundation/Step04_SfenBoard/SfenBoard.cs",
+    "member": "Read",
+    "goal": "１段を読む処理を使って、９段分の盤を作って返す。",
+    "references": [
+      {
+        "document": "USI.md",
+        "section": "u4",
+        "title": "U4 局面と指し手の表記"
+      },
+      {
+        "document": "MapleEngine.md",
+        "section": "sfen",
+        "title": "SFEN盤面の読込"
+      }
+    ],
+    "requirements": [
+      "用意済みのrowsを、rankが0～8の順にReadRank(board, rank, rows[rank])へ渡す。最後にboardを返す。"
+    ],
+    "hints": [
+      "Boardの作成、/での分割、９段あるかの確認は記入済みです。１段の読み取りをもう一度書く必要はありません。",
+      "例：for (int i = 0; i < items.Length; i++) で配列の番号順に処理できます。各段の処理は完成したReadRankに任せます。"
+    ],
+    "hint_titles": [
+      "自分で書く部分の範囲で迷ったら",
+      "段の番号順に呼ぶループを忘れたら"
+    ],
+    "documentation": {
+      "summary": "１段を読む処理を使って、９段分の盤を作って返す。",
+      "parameters": {
+        "placement": "/で区切られた９段分の文字列。"
+      },
+      "returns": "配置を終えた新しい盤。段数が違えばFormatException。",
+      "effects": "新しい盤を作ります。入力文字列は変更しません。",
+      "example": "「4k4/9/9/9/9/9/9/9/4K4」なら、上段の中央にk、下段の中央にKを置きます。"
+    },
+    "explanation": [
+      {
+        "title": "今回作るもの",
+        "text": "`placement`の配置を再現した新しいBoardを返します。空のBoardを作り、文字列を`/`で分けるところは準備済みです。\nあなたは段番号`rank`を使って完成済みの`ReadRank`を９回呼び、最後に盤を返します。文字や駒の読み取りは前の問に任せます。"
+      }
+    ],
+    "check_exercise": 3
+  },
+  {
+    "file": "Engine/Foundation/Step04_SfenBoard/SfenBoard.cs",
+    "references": [
+      {
+        "document": "USI.md",
+        "section": "u4",
+        "title": "U4 局面と指し手の表記"
+      },
+      {
+        "document": "MapleEngine.md",
+        "section": "sfen",
+        "title": "SFEN盤面の読込"
+      }
+    ],
+    "member": "ReadUnpromotedPiece",
+    "goal": "成っていない駒１文字を読み、不正な文字を拒否する。",
+    "requirements": [
+      "成っていない全種類の駒を受け付け、大文字・小文字を変えずに１文字のstringを返す。",
+      "数字・+・その他の文字は、このメソッドではFormatExceptionにする。数字や+の振り分けは準備済みの道具が担当する。"
+    ],
+    "hints": [
+      "受け付ける文字は仕様書「SFEN盤面の読込」で確認します。大文字と小文字は別々に盤に残します。",
+      "例：string allowed = \"ABCabc\"; bool found = allowed.Contains(ch); で文字が含まれるか調べられます。charをstringにする例は ch.ToString() です。"
+    ],
+    "hint_titles": [
+      "受け付ける駒文字の種類で迷ったら",
+      "文字が一覧に含まれるか調べる書き方を忘れたら"
+    ],
+    "check_exercise": 4,
+    "documentation": {
+      "summary": "成っていない駒の文字を確認し、盤へ置く文字列を返します。",
+      "parameters": {
+        "piece": "駒を表す候補の１文字。例：P、p、K、k。不正な文字が渡る場合もあります。"
+      },
+      "returns": "対応する駒なら、その１文字のstring。不正な文字ならFormatException。",
+      "effects": "盤も入力も変更せず、出力もしません。",
+      "example": "P → \"P\"\np → \"p\"\nx → FormatException"
+    }
+  },
+  {
+    "file": "Engine/Foundation/Step04_SfenBoard/SfenBoard.cs",
+    "references": [
+      {
+        "document": "USI.md",
+        "section": "u4",
+        "title": "U4 局面と指し手の表記"
+      },
+      {
+        "document": "MapleEngine.md",
+        "section": "sfen",
+        "title": "SFEN盤面の読込"
+      }
+    ],
+    "member": "ReadPromotedPiece",
+    "goal": "成駒を表す文字列を作り、成れない駒を拒否する。",
+    "requirements": [
+      "+の直後の１文字を受け取り、成れる駒なら+を付けたstringを返す。大文字・小文字を保つ。",
+      "玉・金・その他の文字はFormatExceptionにする。末尾の+の検出は準備済みのReadTokensが担当する。"
+    ],
+    "hints": [
+      "成れる駒は仕様書「SFEN盤面の読込」で確認します。成っていない駒の一覧とは異なります。",
+      "例：return \"@\" + ch; は、chがAなら \"@A\" を返します。使う記号を仕様に合わせて読み替えてください。"
+    ],
+    "hint_titles": [
+      "成れる駒の種類で迷ったら",
+      "記号と駒文字をつなぐ書き方を忘れたら"
+    ],
+    "check_exercise": 5,
+    "documentation": {
+      "summary": "成れる駒か確認し、成駒の文字列を返します。",
+      "parameters": {
+        "piece": "SFENの+の直後の１文字。+自体は含みません。例：P、p、K。"
+      },
+      "returns": "成れる駒なら+付きのstring。成れない駒や不正な文字ならFormatException。",
+      "effects": "盤も入力も変更せず、出力もしません。",
+      "example": "P → \"+P\"\np → \"+p\"\nK → FormatException"
+    }
+  }
+]

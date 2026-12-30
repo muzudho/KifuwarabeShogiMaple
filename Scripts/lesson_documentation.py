@@ -86,7 +86,8 @@ def annotate_contracts(text, entries, stage, *, preserve_existing=False):
         reference = next((r for r in entry['references'] if r['document'] == document), entry['references'][0])
         if document == 'USI.md':
             reference = next((r for r in entry['references'] if r['section'] == 'u3'), reference)
-        lines.extend(documentation_element('remarks', f'副作用：{escape(contract["effects"], quote=False)}\n\n詳細は <c>docs/References/{escape(reference["document"])}</c>「{escape(reference["title"], quote=False)}」。'))
+        context = escape(contract['context'], quote=False) + '\n\n' if contract.get('context') else ''
+        lines.extend(documentation_element('remarks', context + f'副作用：{escape(contract["effects"], quote=False)}\n\n詳細は <c>docs/References/{escape(reference["document"])}</c>「{escape(reference["title"], quote=False)}」。'))
         content = ''.join(indent + '///' + (' ' + line if line else '') + '\n' for line in lines)
         edits.append((start, declaration.start(), content))
     for start, end, content in sorted(edits, reverse=True):

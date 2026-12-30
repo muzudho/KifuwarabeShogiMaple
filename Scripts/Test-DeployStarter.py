@@ -76,7 +76,7 @@ class ExportTests(unittest.TestCase):
         text=new.read_text(encoding='utf-8')
         self.assertIn('My notes',text)
         self.assertIn('[All lessons](../Study-Guide.md)',text)
-        self.assertIn('Step01/Step01-Guide.md',(self.destination/'KifuwarabePractice.slnx').read_text(encoding='utf-8'))
+        self.assertNotIn('Step01/Step01-Guide.md',(self.destination/'KifuwarabePractice.slnx').read_text(encoding='utf-8'))
         self.assertFalse(self.plan().files)
         self.assertFalse(self.plan().renames)
 
@@ -332,6 +332,21 @@ class ExportTests(unittest.TestCase):
         self.assertEqual(source.read_bytes(),b'class Shared { /* my code */ }')
         self.assertEqual((self.destination/'notes.md').read_bytes(),b'keep')
         self.assertFalse(self.solution_plan(1).files)
+
+    def test_step_guides_appear_only_in_projects(self):
+        exporter.apply_plan(self.solution_plan())
+        solution=self.destination/'MyEngine.slnx'
+        tree=ET.parse(solution)
+        folder=tree.find('Folder')
+        ET.SubElement(folder,'File',Path='MyEngine/studies/Step01/Step01-Guide.md')
+        tree.write(solution,encoding='utf-8')
+        guide=self.destination/'MyEngine/studies/Step01/Step01-Guide.md'
+        before=guide.read_bytes()
+        exporter.apply_plan(self.solution_plan())
+        paths=[item.get('Path') for item in ET.parse(solution).iter('File')]
+        self.assertEqual(paths,['MyEngine/studies/Study-Guide.md'])
+        self.assertEqual(guide.read_bytes(),before)
+        self.assertFalse(self.solution_plan().files)
 
     def test_solution_changed_after_preview_stops(self):
         self.destination.mkdir(parents=True)

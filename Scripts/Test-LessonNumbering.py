@@ -40,7 +40,8 @@ class NumberingTests(unittest.TestCase):
                     self.assertNotIn(title,source)
                     hint=(lesson/'hints/tasks'/hint_filename(int(stage),index,subtask)).read_text(encoding='utf-8')
                     self.assertIn(title,hint)
-                    self.assertIn(body,hint)
+                    comment_body='\n'.join('// '+line if line else '//' for line in body.splitlines())
+                    self.assertIn(comment_body,hint)
                     self.assertNotIn(body,named_document_path(lesson/'hints/tasks/README.md').read_text(encoding='utf-8'))
                 specification=(lesson/'docs'/spec_filename(int(stage),index)).read_text(encoding='utf-8')
                 for reference in entry['references']:

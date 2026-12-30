@@ -57,16 +57,6 @@
 - [TODO[Step05-13]-[02]：初期局面の盤を作る方法で迷ったら](Step05-13-Hint01.cs)
 - [TODO[Step05-13]-[03]：初期局面の持ち駒と手番で迷ったら](Step05-13-Hint02.cs)
 
-## Step05-14：ReadSfen
-
-- [TODO[Step05-14]-[02]：SFENの盤の部分を読む方法で迷ったら](Step05-14-Hint01.cs)
-- [TODO[Step05-14]-[03]：手番や持ち駒の入力検査で迷ったら](Step05-14-Hint02.cs)
-
-## Step05-15：ReadCommandStart
-
-- [TODO[Step05-15]-[02]：局面指定の種類の振り分けで迷ったら](Step05-15-Hint01.cs)
-- [TODO[Step05-15]-[03]：入力のどこまで読んだかを返す方法で迷ったら](Step05-15-Hint02.cs)
-
 ## Step05-17：PathClear
 
 - [TODO[Step05-17]-[02]：長い移動を１マスずつたどる方法で迷ったら](Step05-17-Hint01.cs)

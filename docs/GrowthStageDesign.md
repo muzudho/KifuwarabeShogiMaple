@@ -141,6 +141,8 @@ Lessons000_Basic/
 
 ## 確認
 
+課題はメソッド数だけで区切らず、まず初回に自作すべき部品かを判断します。Step04は完成済みのSFENパーサーに文字列を渡し、返されたBoardを表示する課題です。数字の解釈や成駒の読み取りは初回の実装対象に含めません。パーサーを自作する５段階は[任意の発展課題](../Advanced/SfenParser/Parser-Guide.md)へ分け、後のStepへ進む前提にはしません。自作を学ぶ場合は、小さな処理を完成させて次で利用する段階的実装を使います。
+
 ```powershell
 dotnet build KifuwarabeShogiMaple.slnx -c Release -m:1
 python Scripts/Test-GrowthStages.py

@@ -1,0 +1,74 @@
+[
+  {
+    "file": "Engine/Foundation/Step05_LegalPosition/Position.cs",
+    "member": "ReadSfen",
+    "goal": "盤・手番・持ち駒を読んで局面を作る。",
+    "hints": [
+      "SfenBoard.ReadとReadBoardを使えば、盤の部分を読み込める。",
+      "手番のb/w、持ち駒の枚数、双方の玉が１枚ずつあることを確認する。"
+    ],
+    "hint_titles": [
+      "SFENの盤の部分を読む方法で迷ったら",
+      "手番や持ち駒の入力検査で迷ったら"
+    ],
+    "references": [
+      {
+        "document": "USI.md",
+        "section": "u4",
+        "title": "U4 局面と指し手の表記"
+      },
+      {
+        "document": "MapleEngine.md",
+        "section": "rules",
+        "title": "駒・指し手・合法手・局面操作"
+      }
+    ],
+    "documentation": {
+      "parameters": {
+        "placement": "SFENの盤面部分。",
+        "turn": "SFENの手番部分。",
+        "inventory": "SFENの持ち駒部分。手番と持ち駒の表記は共通資料を参照。"
+      },
+      "returns": "指し手を調べ始める局面。不正な入力はFormatExceptionで呼び出し側へ知らせます。",
+      "effects": "新しい局面を作ります。",
+      "summary": "任意の配置から指し手を調べ始めるために、SFENから局面を作ります。"
+    },
+    "prepared": true,
+    "prepared_reason": "SFEN入力の解析・検証は完成済み。初回は呼び出し元で引数と戻り値を使う。"
+  },
+  {
+    "file": "Engine/Foundation/Step05_LegalPosition/Position.cs",
+    "member": "ReadCommandStart",
+    "goal": "startposとsfenを読み分け、続きの入力位置も返す。",
+    "hints": [
+      "wordsの先頭がstartposならStart、sfenならReadSfenを使う。",
+      "局面だけでなく、次に読む語の位置もタプルで返す。手数の数値の検査を忘れない。"
+    ],
+    "hint_titles": [
+      "局面指定の種類の振り分けで迷ったら",
+      "入力のどこまで読んだかを返す方法で迷ったら"
+    ],
+    "references": [
+      {
+        "document": "USI.md",
+        "section": "u4",
+        "title": "U4 局面と指し手の表記"
+      },
+      {
+        "document": "MapleEngine.md",
+        "section": "rules",
+        "title": "駒・指し手・合法手・局面操作"
+      }
+    ],
+    "documentation": {
+      "parameters": {
+        "words": "GUIの局面指定から、先頭のpositionを除いた配列。例：[\"startpos\", \"moves\", \"7g7f\"]。sfen形式では手数まで含みます。"
+      },
+      "returns": "開始局面Stateと、まだ読んでいない語の位置Cursor。呼び出し側はCursorから後続の着手列を読みます。不正な入力はFormatException。",
+      "effects": "新しい局面を作ります。入力配列は変更しません。",
+      "summary": "局面指定を読む最初の処理として、開始局面と、後続の入力を読む位置を返します。"
+    },
+    "prepared": true,
+    "prepared_reason": "SFEN入力の解析・検証は完成済み。初回は呼び出し元で引数と戻り値を使う。"
+  }
+]

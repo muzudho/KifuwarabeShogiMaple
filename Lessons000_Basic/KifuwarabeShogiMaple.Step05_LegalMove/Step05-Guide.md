@@ -59,7 +59,7 @@ python Scripts/Deploy-Starter.py --config lesson-workspace.local.json --step 5 -
 
 ## 実装すること
 
-1. 平手初期局面とSFEN全体を読み、指定された着手列を順に反映する。対局用の局面では両玉などの成立条件も検証する。
+1. 完成済みの入力解析を使って局面を受け取り、指定された着手列を順に反映する。SFENの手番・持ち駒・開始局面の解析と検証は実装しない。
 2. 駒の移動、進路をふさぐ駒、成り、取った駒の持ち駒化、駒打ちを扱う。
 3. 自玉を王手にさらす手、二歩、行き所のない駒、打ち歩詰めなどの禁じ手を除く。
 4. 指し手をUSI表記へ変換する。１行１手の確認用出力は準備済み。指し手の良し悪しや探索は扱わない。
@@ -125,16 +125,6 @@ python Scripts/Deploy-Starter.py --config lesson-workspace.local.json --step 5 -
 
   **実装前に必ず読む：** [仕様参照](docs/Step05-13-Spec.cs)
 
-- [ ] **Step05-14** [Position.cs](starter/src/Engine/Foundation/Step05_LegalPosition/Position.cs) — `ReadSfen`
-  盤・手番・持ち駒を読んで局面を作る。
-
-  **実装前に必ず読む：** [仕様参照](docs/Step05-14-Spec.cs)
-
-- [ ] **Step05-15** [Position.cs](starter/src/Engine/Foundation/Step05_LegalPosition/Position.cs) — `ReadCommandStart`
-  startposとsfenを読み分け、続きの入力位置も返す。
-
-  **実装前に必ず読む：** [仕様参照](docs/Step05-15-Spec.cs)
-
 - [ ] **Step05-17** [Position.LegalMoves.cs](starter/src/Engine/Foundation/Step05_LegalPosition/Position.LegalMoves.cs) — `PathClear`
   飛び道具の途中に駒がないかを調べる。
 
@@ -182,6 +172,8 @@ python Scripts/Deploy-Starter.py --config lesson-workspace.local.json --step 5 -
 
 - Step05-10：`Position` — 局面のデータをフィールドへ保存する初期化。
 - Step05-11：`BlackToMove` — 保持した手番を公開するアクセサー。
+- Step05-14：`ReadSfen` — SFEN入力の解析・検証は完成済み。初回は呼び出し元で引数と戻り値を使う。
+- Step05-15：`ReadCommandStart` — SFEN入力の解析・検証は完成済み。初回は呼び出し元で引数と戻り値を使う。
 - Step05-16：`CheckSearchTime` — 各処理が共有する時計の監視用具。
 - Step05-23：`AllLegalMoves` — 合法手を公開するだけの取り次ぎ。
 - Step05-24：`After` — 局面を進める処理を公開するだけの取り次ぎ。
@@ -204,7 +196,7 @@ python Scripts/Check-Exercise.py --config lesson-workspace.local.json --step 5
 
 DLLの場所は、ビルド後にMSBuildから取得します。対象フレームワーク名や出力先を変えても、ここにDLLのパスを書き直す必要はありません。ビルドに失敗した場合は判定を中止し、古いDLLを判定しません。
 
-自動判定は、必要な入力を自分のプログラムへ送り、出力を確認して終了します。**判定の前にdotnet runで手動起動する必要はありません。**
+自動判定は、必要な入力を自分のプログラムへ送り、出力を確認して終了します。確認中は、ビルド・実行ファイルの場所の確認・各動作確認の進捗と経過秒を表示します。時間がかかる処理では約１秒ごとに表示し、最後に全体の経過秒を表示します。**判定の前にdotnet runで手動起動する必要はありません。**
 
 | 表示 | 判定と次にすること |
 | --- | --- |

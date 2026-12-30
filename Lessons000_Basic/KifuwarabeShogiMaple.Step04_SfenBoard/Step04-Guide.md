@@ -1,10 +1,6 @@
 # Step04：SFENの駒配置を表示する
 
-平手だけでなく、好きな配置から将棋を調べられるようにしましょう。局面を文字で表すSFENのうち、盤面を表す部分を読み取ります。
-
-このステップでは、駒の文字、連続する空マス、段の区切り、成り駒の表記を盤へ置き換えます。書式が間違っているときに、それを呼び出し側へ知らせることも学びます。
-
-完成すると、文字列で指定した配置を表示できます。次のステップでは、手番や持ち駒も加えて、実際に指せる手を作っていきます。
+完成済みの部品にSFEN文字列を渡して、返された盤を使います。初回はパーサーの中身を実装しません。学ぶのは、メソッドへの入力と、戻り値を次の処理へ渡すことです。
 
 このステップは、このGuideの上から順に進めてください。
 
@@ -49,7 +45,7 @@ python Scripts/Deploy-Starter.py --config lesson-workspace.local.json --step 4 -
 1. Visual Studioで、このStepの作業用プロジェクトを開きます。
 2. **［表示］→［タスク一覧］** を開きます。ショートカットは **Ctrl+\ を押してから T** です。
 3. **［説明］列を昇順**にして、検索欄へ **`Step04-`** と入力します。
-4. 最初の **Step04-01** から始めます。`[01] 仕様参照`で読む資料・節を確認し、仕様を読んでから`[00] 実装`をダブルクリックします。
+4. 最初の **Step04-06** から始めます。`[01] 仕様参照`で読む資料・節を確認し、仕様を読んでから`[00] 実装`をダブルクリックします。
 
 `[02]`以降のヒントは、困ったときだけ開きます。本文は別のC#ファイルの `#region ヒント本文` にあります。実装するのは `[00]` の箇所です。
 
@@ -59,10 +55,10 @@ python Scripts/Deploy-Starter.py --config lesson-workspace.local.json --step 4 -
 
 ## 実装すること
 
-1. スラッシュで９段に区切り、数字は連続する空きマスとして読む。各段は展開後９マスになる。
-2. 大文字と小文字で先後を区別し、+P のような成り駒も１マスに置く。
-3. 知らない記号、段数やマス数の不一致、不正な成りをエラーとして扱う。
-4. 玉のない空の盤も配置として許す。引数の受付と表示は準備済みの入口を使って確認する。
+1. SfenBoard.Readへ盤面の文字列を渡し、返されたBoardを受け取る。
+2. 受け取ったBoardを表示する。
+
+数字の解釈・成駒の読み取り・不正文字の検査は完成済みです。旧Step04-01～05は初回の実装対象から外しました。最初の課題はStep04-06です。
 
 使う土台：Step02の盤を利用する。Step03の初期配置生成への依存は不要。
 
@@ -70,12 +66,38 @@ python Scripts/Deploy-Starter.py --config lesson-workspace.local.json --step 4 -
 
 ## 実装する順番
 
-- [ ] **Step04-01** [SfenBoard.cs](starter/src/Engine/Foundation/Step04_SfenBoard/SfenBoard.cs) — `Read`
-  SFENの盤面文字列を読み、盤のマスに駒を配置する。
+- [ ] **Step04-06** [SfenBoardExample.cs](starter/src/Development/Examples/SfenBoardExample.cs) — `Show`
+  SFENを完成済みの部品で読み、返された盤を表示する。
 
-  **実装前に必ず読む：** [仕様参照](docs/Step04-01-Spec.cs)
+  **今回作るもの**
+
+  placementの配置を画面に表示します。完成済みの`SfenBoard.Read`へ文字列を渡すと、駒を配置した新しい`Board`が返ります。
+  そのBoardを変数で受け取り、使い慣れた`BoardText.Print`へ渡してください。パーサーの中を読む必要はありません。
+
+  **入力と結果の例**
+
+  `"9/9/9/9/9/9/9/9/9"`を渡すと空の盤が返ります。`"4k4/9/9/9/9/9/9/9/4K4"`なら上段の中央にk、下段の中央にKがある盤です。
+  手番・持ち駒・手数は含めません。不正な盤面文字列では`FormatException`になります。今回はその例外を捕まえず、呼び出し元へそのまま伝えます。
+
+  **実装要件（必須）：**
+
+  - SfenBoard.Read(placement)を呼び、返されたBoardを変数で受け取る。
+  - 受け取ったBoardをBoardText.Printへ渡す。パース処理や盤への駒の配置は実装しない。
+
+  **実装前に必ず読む：** [仕様参照](docs/Step04-06-Spec.cs)
 
 １つ書いたら保存してビルドします。途中では、未実装のメソッドを呼ぶとNotImplementedExceptionで止まることがあります。一覧が終わったら、次の自動判定へ進みます。
+
+<details>
+<summary>準備済みの部品（実装不要）</summary>
+
+- Step04-01：`ReadEmptyCount` — 完成済みのSFENパーサー内部。自作はAdvanced/SfenParserの任意の発展課題。
+- Step04-02：`ReadRank` — 完成済みのSFENパーサー内部。自作はAdvanced/SfenParserの任意の発展課題。
+- Step04-03：`Read` — 完成済みのSFENパーサー内部。自作はAdvanced/SfenParserの任意の発展課題。
+- Step04-04：`ReadUnpromotedPiece` — 完成済みのSFENパーサー内部。自作はAdvanced/SfenParserの任意の発展課題。
+- Step04-05：`ReadPromotedPiece` — 完成済みのSFENパーサー内部。自作はAdvanced/SfenParserの任意の発展課題。
+
+</details>
 
 ## 実装後の判定
 
@@ -92,7 +114,7 @@ python Scripts/Check-Exercise.py --config lesson-workspace.local.json --step 4
 
 DLLの場所は、ビルド後にMSBuildから取得します。対象フレームワーク名や出力先を変えても、ここにDLLのパスを書き直す必要はありません。ビルドに失敗した場合は判定を中止し、古いDLLを判定しません。
 
-自動判定は、必要な入力を自分のプログラムへ送り、出力を確認して終了します。**判定の前にdotnet runで手動起動する必要はありません。**
+自動判定は、必要な入力を自分のプログラムへ送り、出力を確認して終了します。確認中は、ビルド・実行ファイルの場所の確認・各動作確認の進捗と経過秒を表示します。時間がかかる処理では約１秒ごとに表示し、最後に全体の経過秒を表示します。**判定の前にdotnet runで手動起動する必要はありません。**
 
 | 表示 | 判定と次にすること |
 | --- | --- |
@@ -109,17 +131,7 @@ USIの段階を手動で起動した場合、画面が止まって見えても�
 <details>
 <summary>手動で確かめる動作例・お手本の実行（任意）</summary>
 
-- 9/9/9/9/9/9/9/9/9 を渡すと空の盤になること。
-- 4k4/9/9/9/4+P4/9/9/9/4K4 を渡すと中央に成り歩、上下に玉が出ること。
-- 9/9 や 8/9/9/9/9/9/9/9/9 はエラーになること。
-
-お手本を動かす場合は、リポジトリーのルートで次を実行します。自分の実装と出力を比べてください。
-
-```powershell
-dotnet run --project Lessons000_Basic/KifuwarabeShogiMaple.Step04_SfenBoard -c Release
-```
-
-入力例・出力の条件は確認用です。クラス名や処理の書き方まで一致させる必要はありません。まず動作を自分の言葉で説明してから作ってみてください。
+空の盤・２つの玉・平手初期局面・成駒の配置を、入力例どおりに表示できるか自動判定します。パーサー内部の自作は要求しません。
 
 </details>
 
@@ -134,32 +146,10 @@ dotnet run --project Lessons000_Basic/KifuwarabeShogiMaple.Step04_SfenBoard -c R
 <details>
 <summary>スケルトンを直接利用するときの補足</summary>
 
-### ファイルとメソッドの配置（準備済みを含みます）
-
-### [Engine/Foundation/Step04_SfenBoard/SfenBoard.cs](starter/src/Engine/Foundation/Step04_SfenBoard/SfenBoard.cs)
-
-- `public static Board Read(string placement);`
-
-### 前の段階で書いたコードを引き継ぐ
-
-このstarterは、次の段階のstarterのファイルへ直接リンクしています。完了した実装がそのまま使われ、完成済みのお手本へ置き換わることはありません。
-
-- [Step02のstarter](../KifuwarabeShogiMaple.Step02_EmptyBoard/Step02-Guide.md#タスク一覧を開いて始める)
-
-リンク先を編集すると前の段階の自分のコードも変わります。変更したときは、前の段階の動作確認も行ってください。番号が前のすべての段階へ依存するわけではなく、この一覧の土台だけが必要です。
-
-別の場所ですでに書いている場合は、お手本と対応する同名のクラス・メソッドの中身を移して使えます。自動で既存の解答を上書きする処理はありません。Referenceやsolutionsへのリンク先は編集せず、このstarterを編集してください。
-
-### 手動で起動する場合（任意）
-
-リポジトリーのルートで実行します。
-
-```powershell
-dotnet build Lessons000_Basic/KifuwarabeShogiMaple.Step04_SfenBoard/starter/KifuwarabeShogiMaple.Step04_SfenBoard.Starter.csproj -c Release
-dotnet run --project Lessons000_Basic/KifuwarabeShogiMaple.Step04_SfenBoard/starter -c Release --no-build
-python Scripts/Check-Exercise.py --step 4 --target Lessons000_Basic/KifuwarabeShogiMaple.Step04_SfenBoard/starter/bin/Release/net8.0/KifuwarabeShogiMaple.Step04_SfenBoard.Starter.dll
-```
-
-確認対象はこのstarterのDLLです。解答例のDLLを指定すると、自分が書いた内容の確認になりません。PASSは用意した例を通った意味で、すべての条件を保証するものではありません。
+SFENパーサーを自作したい場合だけ、Advanced/SfenParser/Parser-Guide.mdへ進みます。通常のレッスンを進めるために解く必要はありません。
 
 </details>
+
+## 内部も自作したくなったら（任意）
+
+[発展課題を開く](D:/github.com/muzudho/KifuwarabeShogiMaple/Advanced/SfenParser/Parser-Guide.md)。初回の合格や次のStepへ進むために取り組む必要はありません。

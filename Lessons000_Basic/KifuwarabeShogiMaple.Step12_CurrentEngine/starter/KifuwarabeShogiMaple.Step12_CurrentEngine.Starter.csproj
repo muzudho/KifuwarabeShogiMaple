@@ -30,6 +30,7 @@
     <Compile Include="../../KifuwarabeShogiMaple.Step01_Resign/starter/src/Protocol/Step01_Resign/ResignUsiProgram.cs" Link="src/Protocol/Step01_Resign/ResignUsiProgram.cs" />
     <Compile Include="../../KifuwarabeShogiMaple.Step06_RandomMove/starter/src/Protocol/Step06_RandomMove/RandomMoveUsiProgram.cs" Link="src/Protocol/Step06_RandomMove/RandomMoveUsiProgram.cs" />
     <Compile Include="../../KifuwarabeShogiMaple.Step07_MaterialGain/starter/src/Protocol/Step07_MaterialGain/MaterialGainUsiProgram.cs" Link="src/Protocol/Step07_MaterialGain/MaterialGainUsiProgram.cs" />
+    <Compile Include="../../KifuwarabeShogiMaple.Step04_SfenBoard/starter/src/Development/Examples/SfenBoardExample.cs" Link="src/Development/Examples/SfenBoardExample.cs" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="../hints/tasks/*.cs" Link="hints/tasks/%(Filename)%(Extension)">

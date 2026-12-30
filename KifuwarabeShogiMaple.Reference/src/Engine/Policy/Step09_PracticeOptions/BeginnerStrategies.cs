@@ -108,13 +108,27 @@ internal sealed partial class Position
         }
         return true;
     }
-    // Compare the pieces as they stand before the exchange, including existing promotions.
+
+    /// <summary>高い駒で、安い駒を取った後、取り返されるかを調べます。</summary>
+    /// <param name="move">現在の手番側の任意の合法手</param>
+    /// <returns>高い駒で、安い駒を取った後、取り返される場合は true。それ以外は false。</returns>
+    /// <remarks>
+    ///     <pre>
+    ///         例：飛車で歩を取り、その飛車を相手が直後に取れる場合は true。
+    ///         さらに先の取り合いや、駒を捨てて詰ます利益までは判定しません。
+    ///         副作用：元の盤面を変更せず、標準出力にも書きません。
+    ///         内部で探索時間を確認するため、制限時間に達すると例外が伝わります。
+    ///     </pre>
+    /// </remarks>
     private bool IsLosingCapture(Move move)
     {
-        if (!board[move.To].Exists)
-            return false;
-        if (ExchangePieceRank(board[move.From].Kind) <= ExchangePieceRank(board[move.To].Kind))
-            return false;
+        // 移動先に駒がなければ、駒を取る手ではないです。
+        if (!board[move.To].Exists) return false;
+
+        // 取る駒より、自分の駒が安い場合は、駒損にならないです。
+        if (ExchangePieceRank(board[move.From].Kind) <= ExchangePieceRank(board[move.To].Kind)) return false;
+
+        // 高い駒で、安い駒を取ろうとしているか。
         return Apply(move).CanCaptureImmediately(move.To);
     }
 
