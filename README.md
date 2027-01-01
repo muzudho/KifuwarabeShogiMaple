@@ -6,31 +6,31 @@ C#と.NET 8で開発する、USI対応の将棋思考エンジンです。この
 
 ## エンジンを開発する
 
-KifuwarabeShogiMaple.slnxは、エンジン本体のKifuwarabeShogiMaple.Referenceだけを登録します。ソースはKifuwarabeShogiMaple.Reference/srcです。
+KifuwarabeShogiMaple.slnxは、エンジン本体のKifuwarabeShogiMapleだけを登録します。ソースはKifuwarabeShogiMaple/srcです。
 
 ```powershell
 dotnet build KifuwarabeShogiMaple.slnx -c Release
-dotnet run --project KifuwarabeShogiMaple.Reference -c Release
+dotnet run --project KifuwarabeShogiMaple -c Release
 ```
 
 Engineは局面・合法手・評価・探索、ProtocolはUSI通信、Developmentは研究・回帰検査を担当します。ProtocolとDevelopmentがEngineを利用し、Engineからそれらを呼び出さない方針です。
 
 | ファイル | 主な役割 |
 |---|---|
-| [KifuwarabeShogiMaple.Reference/src/Program.cs](KifuwarabeShogiMaple.Reference/src/Program.cs) | Referenceを開始する１行の入口 |
-| [KifuwarabeShogiMaple.Reference/src/ReferenceApplication.cs](KifuwarabeShogiMaple.Reference/src/ReferenceApplication.cs) | 研究用コマンドか USI 通信か、起動先を選ぶ |
-| [KifuwarabeShogiMaple.Reference/src/Protocol/Step12_CurrentEngine/UsiProtocol.cs](KifuwarabeShogiMaple.Reference/src/Protocol/Step12_CurrentEngine/UsiProtocol.cs) | USI コマンドの受付と応答 |
-| [KifuwarabeShogiMaple.Reference/src/Development/DevelopmentCommands.cs](KifuwarabeShogiMaple.Reference/src/Development/DevelopmentCommands.cs) | 研究・検証用のコマンドライン引数 |
-| [KifuwarabeShogiMaple.Reference/src/Engine/Foundation/Step05_LegalPosition/Position.cs](KifuwarabeShogiMaple.Reference/src/Engine/Foundation/Step05_LegalPosition/Position.cs) | 盤面・持ち駒・手番と、局面の読み込み |
-| [KifuwarabeShogiMaple.Reference/src/Engine/Foundation/Step05_LegalPosition/Position.LegalMoves.cs](KifuwarabeShogiMaple.Reference/src/Engine/Foundation/Step05_LegalPosition/Position.LegalMoves.cs) | 合法手生成と、指した後の局面 |
-| [KifuwarabeShogiMaple.Reference/src/Engine/Policy/Step07_MaterialGain/Position.Material.cs](KifuwarabeShogiMaple.Reference/src/Engine/Policy/Step07_MaterialGain/Position.Material.cs) | 駒の点数による評価 |
-| [KifuwarabeShogiMaple.Reference/src/Engine/Policy/Step11_Search/Position.Search.cs](KifuwarabeShogiMaple.Reference/src/Engine/Policy/Step11_Search/Position.Search.cs) | 候補を調べて一手を選ぶ |
-| [KifuwarabeShogiMaple.Reference/src/Engine/Policy/Step09_PracticeOptions/BeginnerStrategies.cs](KifuwarabeShogiMaple.Reference/src/Engine/Policy/Step09_PracticeOptions/BeginnerStrategies.cs) | 初歩的な指し手の選択方針 |
-| [KifuwarabeShogiMaple.Reference/src/Engine/Policy/Step10_LearnedEvaluation/AvoidPolicy.cs](KifuwarabeShogiMaple.Reference/src/Engine/Policy/Step10_LearnedEvaluation/AvoidPolicy.cs) | 学習済みモデルの読込と、対局中の候補評価 |
-| [KifuwarabeShogiMaple.Reference/src/Development/Research/AvoidPolicyResearch.cs](KifuwarabeShogiMaple.Reference/src/Development/Research/AvoidPolicyResearch.cs) | 棋譜からの学習・評価とレポート出力 |
-| [KifuwarabeShogiMaple.Reference/src/Development/Research/BudgetResearch.cs](KifuwarabeShogiMaple.Reference/src/Development/Research/BudgetResearch.cs) | 当然予算法の探索比較 |
-| [KifuwarabeShogiMaple.Reference/src/Development/Research/PerpetualResearch.cs](KifuwarabeShogiMaple.Reference/src/Development/Research/PerpetualResearch.cs) | 連続王手の研究・検証 |
-| `KifuwarabeShogiMaple.Reference/src/Development/Regression/*Regression.cs` | 特定の局面で、修正後も期待する動作をするかの検査 |
+| [KifuwarabeShogiMaple/src/Program.cs](KifuwarabeShogiMaple/src/Program.cs) | エンジンを開始する１行の入口 |
+| [KifuwarabeShogiMaple/src/ReferenceApplication.cs](KifuwarabeShogiMaple/src/ReferenceApplication.cs) | 研究用コマンドか USI 通信か、起動先を選ぶ |
+| [KifuwarabeShogiMaple/src/Protocol/Step12_CurrentEngine/UsiProtocol.cs](KifuwarabeShogiMaple/src/Protocol/Step12_CurrentEngine/UsiProtocol.cs) | USI コマンドの受付と応答 |
+| [KifuwarabeShogiMaple/src/Development/DevelopmentCommands.cs](KifuwarabeShogiMaple/src/Development/DevelopmentCommands.cs) | 研究・検証用のコマンドライン引数 |
+| [KifuwarabeShogiMaple/src/Engine/Foundation/Step05_LegalPosition/Position.cs](KifuwarabeShogiMaple/src/Engine/Foundation/Step05_LegalPosition/Position.cs) | 盤面・持ち駒・手番と、局面の読み込み |
+| [KifuwarabeShogiMaple/src/Engine/Foundation/Step05_LegalPosition/Position.LegalMoves.cs](KifuwarabeShogiMaple/src/Engine/Foundation/Step05_LegalPosition/Position.LegalMoves.cs) | 合法手生成と、指した後の局面 |
+| [KifuwarabeShogiMaple/src/Engine/Policy/Step07_MaterialGain/Position.Material.cs](KifuwarabeShogiMaple/src/Engine/Policy/Step07_MaterialGain/Position.Material.cs) | 駒の点数による評価 |
+| [KifuwarabeShogiMaple/src/Engine/Policy/Step11_Search/Position.Search.cs](KifuwarabeShogiMaple/src/Engine/Policy/Step11_Search/Position.Search.cs) | 候補を調べて一手を選ぶ |
+| [KifuwarabeShogiMaple/src/Engine/Policy/Step09_PracticeOptions/BeginnerStrategies.cs](KifuwarabeShogiMaple/src/Engine/Policy/Step09_PracticeOptions/BeginnerStrategies.cs) | 初歩的な指し手の選択方針 |
+| [KifuwarabeShogiMaple/src/Engine/Policy/Step10_LearnedEvaluation/AvoidPolicy.cs](KifuwarabeShogiMaple/src/Engine/Policy/Step10_LearnedEvaluation/AvoidPolicy.cs) | 学習済みモデルの読込と、対局中の候補評価 |
+| [KifuwarabeShogiMaple/src/Development/Research/AvoidPolicyResearch.cs](KifuwarabeShogiMaple/src/Development/Research/AvoidPolicyResearch.cs) | 棋譜からの学習・評価とレポート出力 |
+| [KifuwarabeShogiMaple/src/Development/Research/BudgetResearch.cs](KifuwarabeShogiMaple/src/Development/Research/BudgetResearch.cs) | 当然予算法の探索比較 |
+| [KifuwarabeShogiMaple/src/Development/Research/PerpetualResearch.cs](KifuwarabeShogiMaple/src/Development/Research/PerpetualResearch.cs) | 連続王手の研究・検証 |
+| `KifuwarabeShogiMaple/src/Development/Regression/*Regression.cs` | 特定の局面で、修正後も期待する動作をするかの検査 |
 
 ## Windows 用の配布版
 
@@ -47,8 +47,8 @@ ZIP 内の DLL などは削除せず、`KifuwarabeShogiMaple.exe` と一緒に�
 `initialSfen`（省略時は平手初期局面）と USI 文字列配列 `moves` を持つ JSON 棋譜を使います。`Analyse-Game.py` の出力も使用できます。
 
 ```powershell
-dotnet run --project KifuwarabeShogiMaple.Reference -c Release -- --avoid-policy train train-game.json artifacts/avoid-model.json artifacts/train-report.json
-dotnet run --project KifuwarabeShogiMaple.Reference -c Release -- --avoid-policy evaluate test-game.json artifacts/avoid-model.json artifacts/test-report.json
+dotnet run --project KifuwarabeShogiMaple -c Release -- --avoid-policy train train-game.json artifacts/avoid-model.json artifacts/train-report.json
+dotnet run --project KifuwarabeShogiMaple -c Release -- --avoid-policy evaluate test-game.json artifacts/avoid-model.json artifacts/test-report.json
 ```
 
 合法手を推定着手確率の低い順に並べ、実着手までの連続的中数 `correctPrefix` を記録します。同点内の期待順位 `tieAdjustedPrefix` を `(合法手数-1)` で割った `meanExclusionFraction` はランダム順位で0.5、良い順位ほど1に近くなります。合法手が一つの局面は平均から除きます。`notPlayedProbability` は軽量softmaxモデルの推定で、実測の的中率や安全性の保証ではありません。

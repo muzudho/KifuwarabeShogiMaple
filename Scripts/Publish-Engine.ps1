@@ -1,8 +1,8 @@
 param([string]$Runtime = 'win-x64')
 $ErrorActionPreference = 'Stop'
 $repo = Split-Path $PSScriptRoot -Parent
-$projectPath = Join-Path $repo 'KifuwarabeShogiMaple.Reference/KifuwarabeShogiMaple.Reference.csproj'
-[xml]$versionProperties = Get-Content -Raw -LiteralPath (Join-Path $repo 'KifuwarabeShogiMaple.Reference/Version.props')
+$projectPath = Join-Path $repo 'KifuwarabeShogiMaple/KifuwarabeShogiMaple.csproj'
+[xml]$versionProperties = Get-Content -Raw -LiteralPath (Join-Path $repo 'KifuwarabeShogiMaple/Version.props')
 $version = [string]$versionProperties.Project.PropertyGroup.Version
 $name = "KifuwarabeShogiMaple-v$version-$Runtime"
 $destination = Join-Path $repo "artifacts/$name"
