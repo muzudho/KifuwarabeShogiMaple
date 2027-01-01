@@ -1,7 +1,10 @@
-# レッスン教材の編集方針
+# 将棋エンジン開発の作業方針
 
-課題文・スケルトン・ヒントを作成するときは [docs/LessonAuthoring.md](docs/LessonAuthoring.md) を参照する。
-利用者と合意した順序は「何を作るか → データの持ち方 → 位置や変数の意味 → 道具の使い方 → 実装要件 → 判定」。
-準備済みの関数名や呼び出し方だけを先に指示しない。学習者の実装とメモを保持し、教材の説明だけを更新する場合は実行コードを変更しない。
-説明が大量になる課題は、小さな処理を完成させて次の処理で使う「段階的実装」に分ける。説明の追記だけで難しさを解決しようとしない。
-初回に部品を使う学習と、その部品を自作する学習を区別する。SFENパーサーのような難しい内部は完成済みにし、初心者には呼び方・引数・戻り値を教える。内部の自作は任意の発展課題へ分離し、初回の前提にしない。
+このリポジトリーはKifuwarabeShogiMapleのエンジン開発・研究・検証・実戦用配布に集中する。
+
+- 本体のプロジェクトはKifuwarabeShogiMaple.Reference、ソースはそのsrc/以下。Engineが局面・評価・探索、Protocolが通信、Developmentが研究と回帰検査を担当する。
+- 宿題GUI・教材・借用ライブラリー・教材用Scriptsは別リポジトリーKifuwarabeShogiMapleHomeworkで管理する。教材の変更をこのリポジトリーへ戻さない。
+- 学習者の解答はKifuwarabeWCSC37側にある。エンジンの変更で自作コードを上書きしない。
+- C#ファイルはWindowsでCRLF・UTF-8 BOMなしとし、読みやすい改行とインデントを保つ。
+- dotnet build KifuwarabeShogiMaple.slnx -c Releaseでビルドする。USIの確認にはScripts/Test-Usi.py、学習済み評価の確認にはScripts/Test-AvoidPolicy.pyを使う。
+- 研究用・対局用の既存設定と運用資料はdocs-internal、記事と棋譜解析はdocs/refに残す。実戦用配置と教材の配布を混同しない。

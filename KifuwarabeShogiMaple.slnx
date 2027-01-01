@@ -1,37 +1,3 @@
 <Solution>
-  <Folder Name="/Settings/">
-    <File Path="lesson-workspace.local.json" />
-    <File Path="Configs/lesson-workspace.example.json" />
-    <File Path="docs/StarterExport.md" />
-  </Folder>
   <Project Path="KifuwarabeShogiMaple.Reference/KifuwarabeShogiMaple.Reference.csproj" />
-  <Folder Name="/Lessons000_Basic/">
-    <File Path="Lessons000_Basic/README.md" />
-    <Project Path="Lessons000_Basic/KifuwarabeShogiMaple.Step01_Resign/KifuwarabeShogiMaple.Step01_Resign.csproj" />
-    <Project Path="Lessons000_Basic/KifuwarabeShogiMaple.Step02_EmptyBoard/KifuwarabeShogiMaple.Step02_EmptyBoard.csproj" />
-    <Project Path="Lessons000_Basic/KifuwarabeShogiMaple.Step03_InitialPosition/KifuwarabeShogiMaple.Step03_InitialPosition.csproj" />
-    <Project Path="Lessons000_Basic/KifuwarabeShogiMaple.Step04_SfenBoard/KifuwarabeShogiMaple.Step04_SfenBoard.csproj" />
-    <Project Path="Lessons000_Basic/KifuwarabeShogiMaple.Step05_LegalMove/KifuwarabeShogiMaple.Step05_LegalMove.csproj" />
-    <Project Path="Lessons000_Basic/KifuwarabeShogiMaple.Step06_RandomMove/KifuwarabeShogiMaple.Step06_RandomMove.csproj" />
-    <Project Path="Lessons000_Basic/KifuwarabeShogiMaple.Step07_MaterialGain/KifuwarabeShogiMaple.Step07_MaterialGain.csproj" />
-    <Project Path="Lessons000_Basic/KifuwarabeShogiMaple.Step08_RepetitionHistory/KifuwarabeShogiMaple.Step08_RepetitionHistory.csproj" />
-    <Project Path="Lessons000_Basic/KifuwarabeShogiMaple.Step09_PracticeOptions/KifuwarabeShogiMaple.Step09_PracticeOptions.csproj" />
-    <Project Path="Lessons000_Basic/KifuwarabeShogiMaple.Step10_LearnedEvaluation/KifuwarabeShogiMaple.Step10_LearnedEvaluation.csproj" />
-    <Project Path="Lessons000_Basic/KifuwarabeShogiMaple.Step11_Search/KifuwarabeShogiMaple.Step11_Search.csproj" />
-    <Project Path="Lessons000_Basic/KifuwarabeShogiMaple.Step12_CurrentEngine/KifuwarabeShogiMaple.Step12_CurrentEngine.csproj" />
-  </Folder>
-  <Folder Name="/Lessons000_Basic/Starters/">
-    <Project Path="Lessons000_Basic/KifuwarabeShogiMaple.Step01_Resign/starter/KifuwarabeShogiMaple.Step01_Resign.Starter.csproj" />
-    <Project Path="Lessons000_Basic/KifuwarabeShogiMaple.Step02_EmptyBoard/starter/KifuwarabeShogiMaple.Step02_EmptyBoard.Starter.csproj" />
-    <Project Path="Lessons000_Basic/KifuwarabeShogiMaple.Step03_InitialPosition/starter/KifuwarabeShogiMaple.Step03_InitialPosition.Starter.csproj" />
-    <Project Path="Lessons000_Basic/KifuwarabeShogiMaple.Step04_SfenBoard/starter/KifuwarabeShogiMaple.Step04_SfenBoard.Starter.csproj" />
-    <Project Path="Lessons000_Basic/KifuwarabeShogiMaple.Step05_LegalMove/starter/KifuwarabeShogiMaple.Step05_LegalMove.Starter.csproj" />
-    <Project Path="Lessons000_Basic/KifuwarabeShogiMaple.Step06_RandomMove/starter/KifuwarabeShogiMaple.Step06_RandomMove.Starter.csproj" />
-    <Project Path="Lessons000_Basic/KifuwarabeShogiMaple.Step07_MaterialGain/starter/KifuwarabeShogiMaple.Step07_MaterialGain.Starter.csproj" />
-    <Project Path="Lessons000_Basic/KifuwarabeShogiMaple.Step08_RepetitionHistory/starter/KifuwarabeShogiMaple.Step08_RepetitionHistory.Starter.csproj" />
-    <Project Path="Lessons000_Basic/KifuwarabeShogiMaple.Step09_PracticeOptions/starter/KifuwarabeShogiMaple.Step09_PracticeOptions.Starter.csproj" />
-    <Project Path="Lessons000_Basic/KifuwarabeShogiMaple.Step10_LearnedEvaluation/starter/KifuwarabeShogiMaple.Step10_LearnedEvaluation.Starter.csproj" />
-    <Project Path="Lessons000_Basic/KifuwarabeShogiMaple.Step11_Search/starter/KifuwarabeShogiMaple.Step11_Search.Starter.csproj" />
-    <Project Path="Lessons000_Basic/KifuwarabeShogiMaple.Step12_CurrentEngine/starter/KifuwarabeShogiMaple.Step12_CurrentEngine.Starter.csproj" />
-  </Folder>
 </Solution>

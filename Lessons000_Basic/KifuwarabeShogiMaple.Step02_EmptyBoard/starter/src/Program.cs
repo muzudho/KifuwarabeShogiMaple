@@ -1,1 +1,0 @@
-BoardText.Print(new Board());
