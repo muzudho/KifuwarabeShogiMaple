@@ -1,3 +1,4 @@
+// NODE[4]: 駒の種類・駒・指し手の型
 /// <summary>駒の種類</summary>
 internal enum PieceKind
 {

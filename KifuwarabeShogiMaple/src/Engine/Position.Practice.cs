@@ -1,3 +1,4 @@
+// NODE[14]: 既存の合法手を作戦で絞る
 internal enum CapturePreference
 {
     Off, Any, AvoidLosingExchange

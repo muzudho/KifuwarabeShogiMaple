@@ -1,5 +1,6 @@
 using System.Text.Json;
 
+// NODE[12]: 学習済みの重みを候補評価へ使う
 // 対局中に使うモデルの読込と候補評価。学習・検証は Development/Research を参照。
 internal sealed class AvoidPolicy
 {

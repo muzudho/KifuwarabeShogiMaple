@@ -1,3 +1,4 @@
+// NODE[13]: 同一局面の履歴を記録する
 internal sealed partial class Position
 {
     public static Position FromCommand(string[] words, bool trackRepetitions)

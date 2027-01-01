@@ -9,9 +9,14 @@
 
 ## 実配置と境界
 
+### 本体の部品とNODE
+
+学習段階のStepフォルダーは廃止し、盤・局面・着手方策などの役割で整理する。投了・ランダム選択・駒得選択はMovePolicy.csで土台を拡張し、通信はUsiProtocol.csを共有する。部品には固定のNODE[番号]を付け、改善しても番号を保持する。詳細は[部品索引](../docs/EngineNodes.md)とAGENTS.mdを参照。構成整理とアンカー追加だけでは棋力向上を主張せず、予算比較のアルゴリズム変更としても扱わない。
+
+
 将棋エンジンの開発はこのリポジトリーで行い、本体のプロジェクト名は `KifuwarabeShogiMaple` とする。教材・宿題GUI・配布と判定の道具は [KifuwarabeShogiMapleHomework](https://github.com/muzudho/KifuwarabeShogiMapleHomework) へ分離済み。エンジン側のソリューションは本体のみを登録する。配布物の実行ファイル名と配布先は変えない。
 
-ソリューション `KifuwarabeShogiMaple.slnx` はリポジトリーのルートに置き、エンジンのソースは `KifuwarabeShogiMaple/` にまとめる。C#ソースは同プロジェクトの `src/` 専用。今後は `KifuwarabeShogiMaple/src/Engine/Foundation/Step05_LegalPosition/Position.cs`、`KifuwarabeShogiMaple/src/Program.cs` などを参照・編集する。`.csproj`、`bin/`、`obj/` はプロジェクトフォルダー直下にあり、ソースのコンパイル対象は `src/**/*.cs`。 `src/Engine/Foundation/` は盤面・合法手・履歴などの基盤、`src/Engine/Policy/` は評価・探索・指し方の方策、`src/Protocol/` はUSI通信、`src/Development/Research/` と `src/Development/Regression/` は研究・検証。棋譜からの学習・評価は `AvoidPolicyResearch.cs` に分離してあり、`Engine` は開発用コマンドに依存しない。過去の研究記録の配置は当時のもの。隔離コピーを作る場合も現在のプロジェクトフォルダーをコピー元にする。
+ソリューション `KifuwarabeShogiMaple.slnx` はリポジトリーのルートに置き、エンジンのソースは `KifuwarabeShogiMaple/` にまとめる。C#ソースは同プロジェクトの `src/` 専用。今後は `KifuwarabeShogiMaple/src/Engine/Position.cs`、`KifuwarabeShogiMaple/src/Program.cs` などを参照・編集する。`.csproj`、`bin/`、`obj/` はプロジェクトフォルダー直下にあり、ソースのコンパイル対象は `src/**/*.cs`。 `src/Engine/` は盤・局面・合法手・履歴・評価・探索・着手方策を役割別のファイルで管理する。`src/Protocol/` はUSI通信、`src/Development/Research/` と `src/Development/Regression/` は研究・検証。棋譜からの学習・評価は `AvoidPolicyResearch.cs` に分離してあり、`Engine` は開発用コマンドに依存しない。過去の研究記録の配置は当時のもの。隔離コピーを作る場合も現在のプロジェクトフォルダーをコピー元にする。
 
 2026-12-05 利用者指定の「当然予算法」は [ObviousBudgetMethod.md](ObviousBudgetMethod.md) を参照。予算だけの増加とアルゴリズム変更の効果をA/A′/Bで分ける。隔離の `--budget-research` と `Scripts/Compare-Budgets.py` を追加したが、実戦８系とは別の基準実装で、初回試験だけでは配布しない。次回研究では同書の保留評価結果と採用条件を確認する。
 

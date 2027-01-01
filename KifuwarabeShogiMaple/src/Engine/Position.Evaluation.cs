@@ -1,3 +1,4 @@
+// NODE[10]: 駒の価値と、指定した側から見た駒得
 internal sealed partial class Position
 {
     private static readonly int[] PieceValues = [0, 100, 300, 320, 450, 550, 800, 1000, 0, 550, 550, 550, 550, 1000, 1200];
@@ -13,5 +14,20 @@ internal sealed partial class Position
         for (var kind = PieceKind.Pawn; kind <= PieceKind.Rook; kind++)
             score += (hands[Side(own), (int)kind] - hands[Side(!own), (int)kind]) * PieceValues[(int)kind];
         return score;
+    }
+
+    // NODE[11]: 指し手から学習用の特徴を取り出す
+    public static AvoidPolicy? Policy
+    {
+        get; set;
+    }
+    public string[] PolicyFeatures(Move move)
+    {
+        int Orient(int square) => black ? square : 80 - square;
+        var piece = move.Drop != PieceKind.Empty ? move.Drop : board[move.From].Kind;
+        return ["piece:"+piece, "to:"+piece+":"+Orient(move.To),
+            "from:"+piece+":"+(move.From < 0 ? -1 : Orient(move.From)),
+            "capture:"+board[move.To].Kind, "promote:"+move.Promote,
+            "drop:"+(move.Drop != PieceKind.Empty), "check:"+Apply(move).InCheck(!black)];
     }
 }

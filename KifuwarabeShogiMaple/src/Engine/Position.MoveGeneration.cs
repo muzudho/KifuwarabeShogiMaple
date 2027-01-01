@@ -1,3 +1,4 @@
+// NODE[6]: 駒の移動・局面更新・王手と合法手
 internal sealed partial class Position
 {
     private IEnumerable<Move> LegalMoves(bool allowDrops = true)

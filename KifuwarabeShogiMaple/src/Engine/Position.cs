@@ -1,5 +1,6 @@
 using System.Globalization;
 
+// NODE[5]: 盤・手番・持ち駒を持つ局面の土台
 internal sealed partial class Position
 {
     internal const string Symbols = " PLNSGBRK";
@@ -109,4 +110,13 @@ internal sealed partial class Position
     public IEnumerable<Move> AllLegalMoves() => LegalMoves();
     public Position After(Move move) => Apply(move);
     internal bool ResearchInCheck => InCheck(black);
+
+    // NODE[16]: 探索が設定した期限を調べる。未設定なら何もしない。
+    // 方策が期限を設定しない間は、時間制限を設けない。
+    [ThreadStatic] private static long? searchDeadline = null;
+    private static void CheckSearchTime()
+    {
+        if (searchDeadline is long d && System.Diagnostics.Stopwatch.GetTimestamp() >= d)
+            throw new TimeoutException("research search budget");
+    }
 }

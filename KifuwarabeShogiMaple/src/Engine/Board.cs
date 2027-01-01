@@ -1,4 +1,54 @@
-// この段階は駒の配置だけを読む。手番・持ち駒・指し手の合法性はまだ扱わない。
+// NODE[1]: 盤のマスを格納する
+internal sealed class Board
+{
+    private readonly string[] squares = new string[81];
+
+    public Board()
+    {
+        Array.Fill(squares, ".");
+    }
+
+    public string this[int file, int rank]
+    {
+        get => squares[Index(file, rank)];
+        set => squares[Index(file, rank)] = value;
+    }
+
+    private static int Index(int file, int rank)
+    {
+        if (file is < 0 or >= 9 || rank is < 0 or >= 9)
+            throw new ArgumentOutOfRangeException(nameof(file), "盤の座標は0～8です。");
+        return rank * 9 + file;
+    }
+}
+
+// NODE[2]: 平手の初期配置を作る
+internal static class InitialBoard
+{
+    public static Board Create()
+    {
+        var board = new Board();
+        string[] ranks =
+        [
+            "lnsgkgsnl",
+            ".r.....b.",
+            "ppppppppp",
+            ".........",
+            ".........",
+            ".........",
+            "PPPPPPPPP",
+            ".B.....R.",
+            "LNSGKGSNL"
+        ];
+        for (int rank = 0; rank < 9; rank++)
+            for (int file = 0; file < 9; file++)
+                board[file, rank] = ranks[rank][file].ToString();
+        return board;
+    }
+}
+
+// NODE[3]: SFENの盤面部分を読む
+// SFENの盤面部分を読む。手番・持ち駒・局面の合法性はPositionが扱う。
 internal static class SfenBoard
 {
     public static Board Read(string placement)

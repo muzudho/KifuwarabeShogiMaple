@@ -1,3 +1,4 @@
+// NODE[15]: 駒得評価を先読みで拡張する
 internal sealed partial class Position
 {
     public int LastScore

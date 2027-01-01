@@ -1,4 +1,5 @@
-// 研究・検証用のコマンドライン引数を扱います。USI通信は Protocol/Step12_CurrentEngine/UsiProtocol.cs を参照してください。
+// NODE[19]: エンジンの研究・回帰検査コマンド
+// 研究・検証用のコマンドライン引数を扱います。USI通信は Protocol/UsiProtocol.cs を参照してください。
 internal static class DevelopmentCommands
 {
     public static bool TryRun(string[] args)
@@ -49,6 +50,11 @@ internal static class DevelopmentCommands
         if (args.Contains("--probe-perpetual-check"))
         {
             PerpetualResearch.Run(args.Length > 1 ? args[1] : null);
+            return true;
+        }
+        if (args.Contains("--probe-move-policies"))
+        {
+            MovePolicyRegression.Run();
             return true;
         }
         if (args.Contains("--probe-legality"))

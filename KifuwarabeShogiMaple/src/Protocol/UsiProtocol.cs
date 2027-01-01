@@ -1,3 +1,4 @@
+// NODE[17]: USI通信。局面・方策・探索を同じ入出力へつなぐ
 // USIの受信、コマンドの処理、応答を順に読み進めるための入口です。
 internal static class UsiProtocol
 {
@@ -236,7 +237,7 @@ internal static class UsiProtocol
                     if (randomMove)
                     {
                         var legal = position.PracticeCandidates(position.RootMoves(avoidPerpetualCheckLoss).ToArray(), beginner, immediateMateFirstPass);
-                        move = legal.Length == 0 ? null : legal[Random.Shared.Next(legal.Length)];
+                        move = new RandomMovePolicy(position, legal).SelectMove();
                         pendingInfo = null;
                     }
                     else
